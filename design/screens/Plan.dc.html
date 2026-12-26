@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Κατάταξη</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#111827;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#111827}
+input,textarea,button{font:inherit;color:inherit}
+button{cursor:pointer}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:760px;font-size:17px}
+.t th,.t td{border-bottom:1px solid #E3E6EB;padding:18px 14px;text-align:left;vertical-align:middle}
+.t thead th{font-size:14px;font-weight:700;color:#4B5563;white-space:nowrap}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tbody th{font-weight:400}
+</style>
+</helmet>
+<div style="min-height: 1820px; box-sizing: border-box; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<span style="font-size: 22px; font-weight: 800; margin-right: 16px">LotCheck</span>
+<a href="List.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #EEF1F5; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Αναζήτηση</a>
+<a href="Plan.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Κατάταξη</a>
+<span style="margin-left: auto"></span>
+<a href="Dashboard.dc.html" style="min-height: 48px; padding: 0 12px; border-radius: 999px; background: transparent; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Στοκ</a>
+<a href="Settings.dc.html" style="min-height: 48px; padding: 0 12px; border-radius: 999px; background: transparent; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Ρυθμίσεις</a>
+<span style="display: flex; background: #EEF1F5; border-radius: 10px; padding: 4px; font-size: 14px; font-weight: 700" role="group" aria-label="Γλώσσα"><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #FFFFFF">ΕΛ</button><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-weight: 600">EN</button></span>
+</header>
+<main style="width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800">Κατάταξη</h1>
+<span style="font-size: 14px; font-weight: 700; background: #FDE68A; padding: 6px 14px; border-radius: 999px">Δείγμα</span>
+</div>
+<section style="background: #111827; color: #FFFFFF; border-radius: 20px; padding: 22px 26px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center">
+<label for="budget" style="font-size: 20px; font-weight: 800; flex: 0 0 auto">Προϋπολογισμός</label>
+<input id="budget" inputmode="numeric" value="€60.000" style="flex: 0 1 220px; min-width: 0; padding: 16px 18px; border: 0; border-radius: 12px; font-size: 20px; font-weight: 800; color: #111827; background: #FFFFFF; box-sizing: border-box">
+<button type="button" style="min-height: 56px; padding: 0 28px; border: 0; border-radius: 12px; background: #2563EB; color: #FFFFFF; font-size: 18px; font-weight: 700">Πρότεινε αγορές</button>
+</section>
+<section style="background: #FFFFFF; border: 2px solid #15803D; border-radius: 20px; padding: 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800">Πρόταση αγορών</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Δύο αυτοκίνητα χωράνε στον προϋπολογισμό. Δίνουν το μεγαλύτερο κέρδος με καθαρό ιστορικό.</p>
+<div style="overflow-x: auto">
+<table class="t">
+<thead>
+<tr><th scope="col" style="width: 36%">Αυτοκίνητο</th><th scope="col">Προσφορά έως</th><th scope="col">Κόστος στην Κύπρο</th><th scope="col">Πώληση</th><th scope="col">Κέρδος</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row"><span style="font-weight: 700; font-size: 18px">Harrier PHEV Z 4WD</span><div style="font-size: 15px; color: #4B5563">2023 · 41.000 χλμ · σκορ 86</div></th><td style="font-weight: 800; white-space: nowrap">¥3.150.000</td><td style="white-space: nowrap">€27.400</td><td style="white-space: nowrap">€33.800</td><td style="font-weight: 800; color: #166534; white-space: nowrap">€6.400</td></tr>
+<tr><th scope="row"><span style="font-weight: 700; font-size: 18px">Harrier Hybrid Z Leather</span><div style="font-size: 15px; color: #4B5563">2024 · 15.000 χλμ · σκορ 82</div></th><td style="font-weight: 800; white-space: nowrap">¥3.600.000</td><td style="white-space: nowrap">€30.900</td><td style="white-space: nowrap">€36.500</td><td style="font-weight: 800; color: #166534; white-space: nowrap">€5.600</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; background: #ECFDF3; border-radius: 14px; padding: 16px 20px">
+<div style="flex: 1 1 150px"><div style="font-size: 15px; color: #4B5563">Σύνολο</div><div style="font-size: 24px; font-weight: 800">€58.300</div></div><div style="flex: 1 1 150px"><div style="font-size: 15px; color: #4B5563">Μένουν</div><div style="font-size: 24px; font-weight: 800">€1.700</div></div><div style="flex: 1 1 150px"><div style="font-size: 15px; color: #4B5563">Κέρδος</div><div style="font-size: 24px; font-weight: 800">€12.000</div></div><div style="flex: 1 1 150px"><div style="font-size: 15px; color: #4B5563">Απόδοση</div><div style="font-size: 24px; font-weight: 800">20,6%</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 16px">
+<div style="font-size: 16px; font-weight: 700">Έμειναν εκτός</div>
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="font-weight: 700">Harrier PHEV Z 4WD, 33.000 χλμ</span><span style="color: #4B5563">Δεν χωράει στον προϋπολογισμό.</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="font-weight: 700">Harrier Hybrid G</span><span style="color: #4B5563">Μικρό κέρδος, €2.100.</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="font-weight: 700">Harrier PHEV Z, βαθμός R</span><span style="color: #4B5563">Ατύχημα.</span></div>
+</div>
+</section>
+<h2 style="margin: 6px 0 0; font-size: 22px; font-weight: 800">Όλα τα αυτοκίνητα</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border-radius: 20px; padding: 12px 16px 16px; box-sizing: border-box">
+<div style="overflow-x: auto">
+<table class="t">
+<thead>
+<tr>
+<th scope="col" style="width: 12%">Σκορ</th>
+<th scope="col" style="width: 28%">Αυτοκίνητο</th>
+<th scope="col" style="width: 25%">Γιατί</th>
+<th scope="col" style="width: 19%">Προσφορά έως</th>
+<th scope="col" style="width: 16%"><br></th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+<tr>
+<td><span style="display: inline-flex; width: 64px; height: 64px; border-radius: 50%; background: {{ r.bg }}; color: #FFFFFF; font-size: 26px; font-weight: 800; align-items: center; justify-content: center">{{ r.score }}</span></td>
+<th scope="row"><span style="font-weight: 700; font-size: 18px">{{ r.title }}</span><div style="font-size: 15px; color: #4B5563">{{ r.sub }}</div><div style="font-size: 15px; color: #4B5563">{{ r.where }}</div></th>
+<td>{{ r.why }}</td>
+<td><sc-if value="{{ r.bid }}" hint-placeholder-val="{{ true }}"><span style="font-weight: 800; font-size: 19px; white-space: nowrap">{{ r.yen }}</span><div style="font-size: 15px; color: #4B5563">{{ r.eur }}</div></sc-if><sc-if value="{{ r.noBid }}" hint-placeholder-val="{{ false }}"><span style="font-weight: 800; font-size: 19px; color: #B91C1C; white-space: nowrap">Όχι</span></sc-if></td>
+<td><a href="Report.dc.html" style="min-height: 48px; padding: 0 18px; border-radius: 12px; background: #EFF6FF; color: #1D4ED8; font-size: 16px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap">Έλεγχος</a></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<button type="button" style="margin: 12px 0 0 14px; min-height: 56px; padding: 0 28px; border: 0; border-radius: 14px; background: #EEF1F5; font-size: 18px; font-weight: 600">Άλλα 41</button>
+</section>
+<aside style="flex: 1 1 300px; background: #FFFFFF; border-radius: 20px; padding: 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Τι μετράει</h2>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 16px">
+<div><div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 600"><label for="w-need">Ανάγκη στο στοκ</label><span>{{ needP }}</span></div><input type="range" id="w-need" min="0" max="10" step="1" value="{{ needV }}" onChange="{{ needSet }}" style="width: 100%; height: 44px; margin: 0; accent-color: #2563EB; cursor: pointer"></div>
+<div><div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 600"><label for="w-speed">Ταχύτητα πώλησης</label><span>{{ speedP }}</span></div><input type="range" id="w-speed" min="0" max="10" step="1" value="{{ speedV }}" onChange="{{ speedSet }}" style="width: 100%; height: 44px; margin: 0; accent-color: #2563EB; cursor: pointer"></div>
+<div><div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 600"><label for="w-grade">Βαθμός δημοπρασίας</label><span>{{ gradeP }}</span></div><input type="range" id="w-grade" min="0" max="10" step="1" value="{{ gradeV }}" onChange="{{ gradeSet }}" style="width: 100%; height: 44px; margin: 0; accent-color: #2563EB; cursor: pointer"></div>
+<div><div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 600"><label for="w-cond">Κατάσταση και ιστορικό</label><span>{{ condP }}</span></div><input type="range" id="w-cond" min="0" max="10" step="1" value="{{ condV }}" onChange="{{ condSet }}" style="width: 100%; height: 44px; margin: 0; accent-color: #2563EB; cursor: pointer"></div>
+</div>
+<sc-if value="{{ changed }}" hint-placeholder-val="{{ false }}"><div style="font-size: 15px; font-weight: 700; color: #92400E; background: #FEF3C7; border-radius: 10px; padding: 10px 12px">Πάτα Εφαρμογή.</div></sc-if>
+<button type="button" onClick="{{ apply }}" style="min-height: 56px; border: 0; border-radius: 14px; background: #2563EB; color: #FFFFFF; font-size: 18px; font-weight: 700">Εφαρμογή</button>
+<button type="button" onClick="{{ reset }}" style="min-height: 48px; border: 0; border-radius: 12px; background: #EEF1F5; font-size: 16px; font-weight: 600">Επαναφορά</button>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; border-top: 1px solid #E3E6EB; padding-top: 14px">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #15803D; flex: none"></span>80+ Δώσε προσφορά</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #B45309; flex: none"></span>50 έως 79 Με προσοχή</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #B91C1C; flex: none"></span>Κάτω από 50 Άφησέ το</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1820}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const base = { need: 6, speed: 6, grade: 4, cond: 4 };
+const draft = st.draft || base;
+const applied = st.applied || base;
+const share = (w) => { const t = (w.need + w.speed + w.grade + w.cond) || 1; return { need: w.need / t, speed: w.speed / t, grade: w.grade / t, cond: w.cond / t }; };
+const p = share(applied);
+const d = share(draft);
+const cars = [
+{ title: 'Harrier PHEV Z 4WD', sub: '2023 · 41.000 χλμ · βαθμός 4.5', where: 'TAA Kinki · 28 Δεκ', why: 'Καθαρό ιστορικό. Πουλιέται σε 21 μέρες.', yen: '¥3.150.000', eur: '≈ €19.100', need: 0.73, speed: 0.9, grade: 0.9, cond: 0.95 },
+{ title: 'Harrier Hybrid Z Leather', sub: '2024 · 15.000 χλμ · βαθμός 5', where: 'USS Tokyo · 29 Δεκ', why: 'Κορυφαίος βαθμός. Ακριβό.', yen: '¥3.600.000', eur: '≈ €21.800', need: 0.6, speed: 0.8, grade: 1, cond: 1 },
+{ title: 'Harrier PHEV Z 4WD', sub: '2023 · 33.000 χλμ · βαθμός 4.5', where: 'CAA Chubu · 28 Δεκ', why: 'Άλλαξε οίκο δημοπρασιών.', yen: '¥3.300.000', eur: '≈ €20.000', need: 0.73, speed: 0.78, grade: 0.9, cond: 0.55 },
+{ title: 'Harrier Hybrid G', sub: '2023 · 44.000 χλμ · βαθμός 4', where: 'JU Aichi · 30 Δεκ', why: 'Έχεις ήδη 9 Harrier.', yen: '¥2.650.000', eur: '≈ €16.100', need: 0.3, speed: 0.7, grade: 0.8, cond: 0.9 },
+{ title: 'Harrier PHEV Z', sub: '2023 · 29.000 χλμ · βαθμός R', where: 'MIRIVE Saitama · 30 Δεκ', why: 'Ατύχημα. Απούλητο 3 φορές.', yen: '', eur: '', need: 0.73, speed: 0.4, grade: 0.1, cond: 0 }
+];
+const rows = cars.map((c) => {
+const score = Math.round(100 * (p.need * c.need + p.speed * c.speed + p.grade * c.grade + p.cond * c.cond));
+return Object.assign({}, c, { score: score, bg: score >= 80 ? '#15803D' : score >= 50 ? '#B45309' : '#B91C1C', bid: score >= 50, noBid: score < 50 });
+}).sort((a, b) => b.score - a.score);
+const set = (k) => (e) => { const next = Object.assign({}, draft); next[k] = Number(e.target.value); this.setState({ draft: next }); };
+const pc = (x) => Math.round(x * 100) + '%';
+const changed = JSON.stringify(draft) !== JSON.stringify(applied);
+return {
+rows: rows, changed: changed,
+needV: draft.need, speedV: draft.speed, gradeV: draft.grade, condV: draft.cond,
+needP: pc(d.need), speedP: pc(d.speed), gradeP: pc(d.grade), condP: pc(d.cond),
+needSet: set('need'), speedSet: set('speed'), gradeSet: set('grade'), condSet: set('cond'),
+apply: () => this.setState({ applied: draft }),
+reset: () => this.setState({ draft: base, applied: base })
+};
+}
+}
+</script>
+</body>
+</html>

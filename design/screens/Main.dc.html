@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Σύνδεση</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#111827;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#111827}
+input,textarea,button{font:inherit;color:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 800px; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 16px">
+<div style="width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 24px; padding: 44px 40px; box-sizing: border-box; box-shadow: 0 8px 30px rgba(17,24,39,0.08); display: flex; flex-direction: column; gap: 18px; text-align: center">
+<div style="font-size: 26px; font-weight: 800">LotCheck</div>
+<sc-if value="{{ showWelcome }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 8px 0 0; font-size: 34px; font-weight: 800">Καλώς ήρθες</h1>
+<p style="margin: 0; font-size: 18px; color: #4B5563">Σύνδεση με τον λογαριασμό banzai24.</p>
+<button type="button" onClick="{{ toPhone }}" style="min-height: 64px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 21px; font-weight: 700">Σύνδεση</button>
+</div>
+</sc-if>
+<sc-if value="{{ showPhone }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 8px 0 0; font-size: 30px; font-weight: 800">Το κινητό σου</h1>
+<label for="phone" style="font-size: 16px; font-weight: 600; text-align: left">Κινητό</label>
+<input id="phone" inputmode="tel" value="+357 99 123 412" style="margin-top: -10px; padding: 18px; border: 2px solid #CBD2DC; border-radius: 14px; font-size: 22px; font-weight: 700">
+<button type="button" onClick="{{ toCode }}" style="min-height: 64px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 21px; font-weight: 700">Στείλε κωδικό</button>
+<button type="button" onClick="{{ toWelcome }}" style="min-height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 600">Πίσω</button>
+</div>
+</sc-if>
+<sc-if value="{{ showCode }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 8px 0 0; font-size: 30px; font-weight: 800">Βάλε τον κωδικό</h1>
+<p style="margin: 0; font-size: 18px; color: #4B5563">Τον στείλαμε στο WhatsApp.</p>
+<label for="code" style="font-size: 16px; font-weight: 600; text-align: left">Κωδικός</label>
+<input id="code" inputmode="numeric" maxlength="6" value="482913" style="margin-top: -10px; padding: 18px; border: 2px solid #2563EB; border-radius: 14px; font-size: 32px; font-weight: 800; letter-spacing: 0.4em; text-align: center">
+<a href="List.dc.html" style="min-height: 64px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 21px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Συνέχεια</a>
+<button type="button" onClick="{{ toCode }}" style="min-height: 48px; border: 0; background: transparent; color: #1D4ED8; font-size: 17px; font-weight: 600">Νέος κωδικός</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const step = (this.state && this.state.step) || 'welcome';
+return {
+showWelcome: step === 'welcome', showPhone: step === 'phone', showCode: step === 'code',
+toWelcome: () => this.setState({ step: 'welcome' }),
+toPhone: () => this.setState({ step: 'phone' }),
+toCode: () => this.setState({ step: 'code' })
+};
+}
+}
+</script>
+</body>
+</html>

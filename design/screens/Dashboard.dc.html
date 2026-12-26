@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Στοκ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#111827;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#111827}
+input,textarea,button{font:inherit;color:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 1030px; box-sizing: border-box; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<span style="font-size: 22px; font-weight: 800; margin-right: 16px">LotCheck</span>
+<a href="List.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #EEF1F5; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Αναζήτηση</a>
+<a href="Plan.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #EEF1F5; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Κατάταξη</a>
+<span style="margin-left: auto"></span>
+<a href="Dashboard.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Στοκ</a>
+<a href="Settings.dc.html" style="min-height: 48px; padding: 0 12px; border-radius: 999px; background: transparent; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Ρυθμίσεις</a>
+<span style="display: flex; background: #EEF1F5; border-radius: 10px; padding: 4px; font-size: 14px; font-weight: 700" role="group" aria-label="Γλώσσα"><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #FFFFFF">ΕΛ</button><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-weight: 600">EN</button></span>
+</header>
+<main style="width: 100%; max-width: 980px; margin: 0 auto; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800">Το στοκ μου</h1>
+<span style="font-size: 14px; font-weight: 700; background: #FDE68A; padding: 6px 14px; border-radius: 999px">Δείγμα</span>
+</div>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 3px dashed #93C5FD; border-radius: 18px; background: #EFF6FF; padding: 32px 24px; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center">
+<div style="font-size: 24px; font-weight: 800">Σύρε εδώ το Excel</div>
+<button type="button" style="min-height: 64px; padding: 0 40px; border: 0; border-radius: 16px; background: #2563EB; color: #FFFFFF; font-size: 20px; font-weight: 700">Επιλογή αρχείου</button>
+<div style="font-size: 16px; color: #4B5563">Αντικαθιστά το προηγούμενο.</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+<div style="font-size: 17px"><strong>Τώρα:</strong> carpin_cars.xlsx · 2 Νοε · 305 αυτοκίνητα</div>
+<button type="button" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 2px solid #CBD2DC; border-radius: 12px; background: #FFFFFF; font-size: 17px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 11l5 5 5-5"></path><path d="M5 20h14"></path></svg>Template</button>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Στατιστικά</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 180px; background: #F5F6F8; border-radius: 14px; padding: 18px"><div style="font-size: 15px; color: #4B5563">Στο στοκ</div><div style="font-size: 26px; font-weight: 800">57</div><div style="font-size: 14px; color: #4B5563">34 στον δρόμο</div></div>
+<div style="flex: 1 1 180px; background: #F5F6F8; border-radius: 14px; padding: 18px"><div style="font-size: 15px; color: #4B5563">Πουλημένα</div><div style="font-size: 26px; font-weight: 800">214</div><div style="font-size: 14px; color: #4B5563">από Ιαν 2025</div></div>
+<div style="flex: 1 1 180px; background: #F5F6F8; border-radius: 14px; padding: 18px"><div style="font-size: 15px; color: #4B5563">Μέσος χρόνος πώλησης</div><div style="font-size: 26px; font-weight: 800">34 μέρες</div><div style="font-size: 14px; color: #4B5563">από την άφιξη</div></div>
+<div style="flex: 1 1 180px; background: #F5F6F8; border-radius: 14px; padding: 18px"><div style="font-size: 15px; color: #4B5563">Πιο γρήγορο</div><div style="font-size: 26px; font-weight: 800">Yaris Cross</div><div style="font-size: 14px; color: #4B5563">19 μέρες</div></div>
+<div style="flex: 1 1 180px; background: #F5F6F8; border-radius: 14px; padding: 18px"><div style="font-size: 15px; color: #4B5563">Τα περισσότερα</div><div style="font-size: 26px; font-weight: 800">Yaris</div><div style="font-size: 14px; color: #4B5563">15 αυτοκίνητα</div></div>
+<div style="flex: 1 1 180px; background: #F5F6F8; border-radius: 14px; padding: 18px"><div style="font-size: 15px; color: #4B5563">Τελειώνει</div><div style="font-size: 26px; font-weight: 800">Corolla Cross</div><div style="font-size: 14px; color: #4B5563">2 έμειναν</div></div>
+</div>
+</section>
+<a href="List.dc.html" style="align-self: flex-end; min-height: 64px; padding: 0 36px; border-radius: 16px; background: #111827; color: #FFFFFF; font-size: 20px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Στην αναζήτηση</a>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1030}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

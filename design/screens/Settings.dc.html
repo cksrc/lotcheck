@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Ρυθμίσεις</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#111827;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#111827}
+input,textarea,button{font:inherit;color:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 2530px; box-sizing: border-box; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<span style="font-size: 22px; font-weight: 800; margin-right: 16px">LotCheck</span>
+<a href="List.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #EEF1F5; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Αναζήτηση</a>
+<a href="Plan.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #EEF1F5; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Κατάταξη</a>
+<span style="margin-left: auto"></span>
+<a href="Dashboard.dc.html" style="min-height: 48px; padding: 0 12px; border-radius: 999px; background: transparent; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Στοκ</a>
+<a href="Settings.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Ρυθμίσεις</a>
+<span style="display: flex; background: #EEF1F5; border-radius: 10px; padding: 4px; font-size: 14px; font-weight: 700" role="group" aria-label="Γλώσσα"><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #FFFFFF">ΕΛ</button><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-weight: 600">EN</button></span>
+</header>
+<main style="width: 100%; max-width: 920px; margin: 0 auto; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 22px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800">Ρυθμίσεις</h1>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Λογαριασμός banzai24</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<div><div style="font-size: 18px; font-weight: 700">+357 99 ••• 412</div><div style="font-size: 16px; color: #166534; font-weight: 600">Συνδεδεμένος έως 25 Ιαν</div></div>
+<button type="button" style="min-height: 52px; padding: 0 22px; border: 2px solid #CBD2DC; border-radius: 12px; background: #FFFFFF; font-size: 17px; font-weight: 600">Αποσύνδεση</button>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Υπηρεσία AI</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Πάροχος
+<input id="ai-service" value="Anthropic Claude" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Μοντέλο
+<input id="ai-model" value="claude-sonnet-5-6" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Κλειδί
+<input id="ai-key" value="••••••••••••••••4f2a" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button type="button" style="min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 700">Αποθήκευση</button>
+<button type="button" style="min-height: 52px; padding: 0 22px; border: 2px solid #CBD2DC; border-radius: 12px; background: #FFFFFF; font-size: 17px; font-weight: 600">Δοκιμή</button>
+<span style="font-size: 16px; font-weight: 700; color: #166534">Λειτουργεί</span>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Κόστη</h2><span style="font-size: 14px; font-weight: 700; background: #FDE68A; padding: 6px 14px; border-radius: 999px">Δείγμα</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Ισοτιμία ¥ ανά €
+<input id="c-rate" value="165" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Αμοιβή δημοπρασίας ¥
+<input id="c-auction" value="25.000" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Αμοιβή μεσάζοντα ¥
+<input id="c-agent" value="60.000" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Μεταφορά στην Ιαπωνία ¥
+<input id="c-inland" value="20.000" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Ναύλος έως Λεμεσό €
+<input id="c-ship" value="1.400" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Ασφάλεια %
+<input id="c-ins" value="1" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Δασμός %
+<input id="c-duty" value="0" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">ΦΠΑ %
+<input id="c-vat" value="19" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Ταξινόμηση και έλεγχος €
+<input id="c-reg" value="450" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Προετοιμασία €
+<input id="c-prep" value="300" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Ελάχιστο κέρδος %
+<input id="c-margin" value="12" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+</div>
+<div><button type="button" style="min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 700">Αποθήκευση</button></div>
+</section>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; gap: 4px">
+<h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 700">Οδηγίες προς το AI</h2>
+<div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid #E3E6EB"><div style="font-size: 18px; font-weight: 700">Ανάγνωση φύλλου δημοπρασίας</div><button type="button" style="min-height: 48px; padding: 0 22px; border: 2px solid #CBD2DC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 600">Αλλαγή</button></div>
+<div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid #E3E6EB"><div style="font-size: 18px; font-weight: 700">Πλήρης έλεγχος</div><button type="button" style="min-height: 48px; padding: 0 22px; border: 2px solid #CBD2DC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 600">Αλλαγή</button></div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 18px; margin: 4px -8px; border: 2px solid #2563EB; border-radius: 16px; background: #F8FAFF">
+<div style="display: flex; gap: 12px; align-items: center; justify-content: space-between"><label for="p-plan" style="font-size: 18px; font-weight: 700">Πρόταση αγορών</label><span style="font-size: 14px; font-weight: 700; color: #1D4ED8">Σε αλλαγή</span></div>
+<textarea id="p-plan" rows="26" value="{{ prompt }}" onChange="{{ setPrompt }}" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 15px; line-height: 1.5; font-family: ui-monospace, Menlo, monospace; width: 100%; box-sizing: border-box; resize: vertical"></textarea>
+<div style="font-size: 16px; font-weight: 700">Πεδία που συμπληρώνει η εφαρμογή</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ vars }}" as="v" hint-placeholder-count="6"><span style="font-size: 14px; background: #FFFFFF; border: 1px solid #CBD2DC; border-radius: 8px; padding: 6px 10px"><code style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: #1E3A8A">{{ v.name }}</code> {{ v.what }}</span></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 700">Αποθήκευση</button>
+<button type="button" onClick="{{ resetPrompt }}" style="min-height: 52px; padding: 0 22px; border: 2px solid #CBD2DC; border-radius: 12px; background: #FFFFFF; font-size: 17px; font-weight: 600">Επαναφορά</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2530}}'>
+class Component extends DCLogic {
+renderVals() {
+const o = '{' + '{', c = '}' + '}';
+const v = (n) => o + n + c;
+const base = [
+'You plan purchases for a car dealer.',
+'Choose which auction cars to bid on and the highest bid for each.',
+'Goal: the best return on the budget.',
+'',
+'## Budget in EUR. It covers the full cost of each car landed in Cyprus.',
+v('budget'),
+'',
+'## Costs and rules',
+v('costs'),
+'',
+'## Dealer stock now',
+v('stock_summary'),
+'',
+'## Dealer sales statistics',
+v('sales_stats'),
+'',
+'## Candidate cars. All numbers are computed by the app.',
+v('candidates'),
+'',
+'## What matters to this dealer',
+v('weights'),
+'',
+'Use only the data above. Do not redo the arithmetic.',
+'The total landed cost of the picks must not exceed the budget.',
+'Return JSON: picks [lot, max_bid_jpy, reason_el], skipped [lot, reason_el], summary_el (two short Greek sentences).',
+'If data is missing, say so. Do not guess.'
+].join('\n');
+const st = this.state || {};
+return {
+prompt: st.prompt === undefined ? base : st.prompt,
+setPrompt: (e) => this.setState({ prompt: e.target.value }),
+resetPrompt: () => this.setState({ prompt: base }),
+vars: [
+{ name: v('budget'), what: 'ο προϋπολογισμός' },
+{ name: v('costs'), what: 'τα κόστη' },
+{ name: v('stock_summary'), what: 'το στοκ' },
+{ name: v('sales_stats'), what: 'οι πωλήσεις' },
+{ name: v('candidates'), what: 'τα αυτοκίνητα με τα νούμερά τους' },
+{ name: v('weights'), what: 'τι μετράει' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

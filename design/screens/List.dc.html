@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Αναζήτηση</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#111827;background:#F5F6F8}
+a{color:#1D4ED8}a:hover{color:#111827}
+input,textarea,button{font:inherit;color:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 1400px; box-sizing: border-box; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<span style="font-size: 22px; font-weight: 800; margin-right: 16px">LotCheck</span>
+<a href="List.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Αναζήτηση</a>
+<a href="Plan.dc.html" style="min-height: 48px; padding: 0 22px; border-radius: 999px; background: #EEF1F5; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Κατάταξη</a>
+<span style="margin-left: auto"></span>
+<a href="Dashboard.dc.html" style="min-height: 48px; padding: 0 12px; border-radius: 999px; background: transparent; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Στοκ</a>
+<a href="Settings.dc.html" style="min-height: 48px; padding: 0 12px; border-radius: 999px; background: transparent; color: #111827; font-size: 17px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Ρυθμίσεις</a>
+<span style="display: flex; background: #EEF1F5; border-radius: 10px; padding: 4px; font-size: 14px; font-weight: 700" role="group" aria-label="Γλώσσα"><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #FFFFFF">ΕΛ</button><button type="button" style="min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-weight: 600">EN</button></span>
+</header>
+<main style="width: 100%; max-width: 1080px; margin: 0 auto; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 22px">
+<section style="background: #111827; color: #FFFFFF; border-radius: 20px; padding: 22px 26px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center">
+<label for="one-link" style="font-size: 20px; font-weight: 800; flex: 0 0 auto">Έλεγχος ενός αυτοκινήτου</label>
+<input id="one-link" placeholder="Επικόλλησε σύνδεσμο banzai24" style="flex: 1 1 320px; min-width: 0; padding: 16px 18px; border: 0; border-radius: 12px; font-size: 17px; color: #111827; background: #FFFFFF; box-sizing: border-box">
+<a href="Report.dc.html" style="min-height: 56px; padding: 0 28px; border-radius: 12px; background: #2563EB; color: #FFFFFF; font-size: 18px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Έλεγχος</a>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800">Διάλεξε αυτοκίνητα</h1>
+<span style="font-size: 16px; color: #4B5563">Στοκ: 91 αυτοκίνητα, αρχείο 2 Νοε. <a href="Dashboard.dc.html" style="font-weight: 700">Αλλαγή</a></span>
+</div>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 24px">
+<div style="display: flex; gap: 6px; background: #EEF1F5; padding: 6px; border-radius: 14px"><button type="button" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: #FFFFFF; font-size: 17px; font-weight: 700; box-shadow: 0 1px 3px rgba(17,24,39,0.12)">Ιαπωνία</button><button type="button" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 600">Κορέα</button><button type="button" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 600">Κίνα</button></div>
+<div style="display: flex; gap: 6px; background: #EEF1F5; padding: 6px; border-radius: 14px"><button type="button" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: #FFFFFF; font-size: 17px; font-weight: 700; box-shadow: 0 1px 3px rgba(17,24,39,0.12)">Δημοπρασίες</button><button type="button" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 600">One Price</button><button type="button" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 600">Ιστορικό</button></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px">
+<sc-for list="{{ main }}" as="f" hint-placeholder-count="6">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">{{ f.label }}
+<input id="{{ f.id }}" value="{{ f.value }}" placeholder="Όλα" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+</sc-for>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 18px; font-weight: 700">Περισσότερα φίλτρα</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px">
+<sc-for list="{{ more }}" as="f" hint-placeholder-count="15">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">{{ f.label }}
+<input id="{{ f.id }}" value="{{ f.value }}" placeholder="Όλα" style="padding: 14px 16px; border: 2px solid #CBD2DC; border-radius: 12px; font-size: 18px; font-weight: 600; width: 100%; box-sizing: border-box"></label>
+</sc-for>
+<label style="display: flex; gap: 12px; align-items: center; font-size: 17px; font-weight: 600; min-height: 56px; align-self: end">
+<input type="checkbox" id="f-new" style="width: 26px; height: 26px; margin: 0">Μόνο καινούρια</label>
+</div>
+<div style="background: #F5F6F8; border-radius: 12px; padding: 12px 16px; font-size: 13px; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; color: #4B5563">https://banzai24.com/en/TOYOTA/HARRIER?yearStart=2023&amp;mileageEnd=45000&amp;modelType=AXUP85&amp;source=auctions&amp;countryISO=JP</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="min-height: 60px; padding: 0 32px; border: 0; border-radius: 14px; background: #2563EB; color: #FFFFFF; font-size: 19px; font-weight: 700">Εύρεση</button>
+<button type="button" style="min-height: 60px; padding: 0 24px; border: 0; border-radius: 14px; background: #EEF1F5; font-size: 18px; font-weight: 600">Καθαρισμός</button>
+</div>
+</section>
+<section style="background: #ECFDF3; border: 2px solid #15803D; border-radius: 20px; padding: 22px 26px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 26px; font-weight: 800">46 αυτοκίνητα</h2>
+<a href="Plan.dc.html" style="min-height: 64px; padding: 0 36px; border-radius: 16px; background: #111827; color: #FFFFFF; font-size: 20px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Βαθμολόγησε τα 46</a>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1400}}'>
+class Component extends DCLogic {
+renderVals() {
+const f = (id, label, value) => ({ id: 'f-' + id, label: label, value: value || '' });
+return {
+main: [f('make', 'Μάρκα', 'Toyota'), f('model', 'Μοντέλο', 'Harrier'), f('y1', 'Έτος από', '2023'), f('y2', 'Έτος έως'), f('k1', 'Χλμ από'), f('k2', 'Χλμ έως', '45.000')],
+more: [f('wheel', 'Τιμόνι'), f('cc1', 'Κυβικά από'), f('cc2', 'Κυβικά έως'), f('hp1', 'Ίπποι από'), f('hp2', 'Ίπποι έως'), f('gear', 'Κιβώτιο'), f('drive', 'Κίνηση'), f('color', 'Χρώμα'), f('lot', 'Αρ. παρτίδας'), f('house', 'Οίκος δημοπρασιών'), f('mod', 'Έκδοση'), f('body', 'Κωδικός αμαξώματος', 'AXUP85'), f('rating', 'Βαθμός'), f('status', 'Κατάσταση'), f('tag', 'Ετικέτα')]
+};
+}
+}
+</script>
+</body>
+</html>

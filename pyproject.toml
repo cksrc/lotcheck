@@ -1,0 +1,6 @@
+[project]
+name = "lotcheck"
+version = "0.1.0"
+description = "Watches banzai24 auction lots, shows a car's auction history and estimates a bid."
+requires-python = ">=3.10"
+dependencies = ["playwright>=1.45"]
