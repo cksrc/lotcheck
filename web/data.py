@@ -1,8 +1,10 @@
-"""One data layer for the LotCheck front end. Sample data only, from fixtures.json."""
+"""One data layer for the LotCheck front end. Sample data from fixtures.json, except the banzai24 account."""
 import json, os, time, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
+
+import login
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -462,14 +464,12 @@ def settings():
     data = fixtures()
     base = data["settings"]
     store = _settings_store()
-    logged_in = store.get("logged_in")
-    if logged_in is None:
-        logged_in = True
+    account = login_status()
     return {
         "sample": bool(data.get("sample")),
-        "logged_in": bool(logged_in),
-        "phone_masked": base["phone_masked"],
-        "connected_until": base["connected_until"] if logged_in else "",
+        "logged_in": account["logged_in"],
+        "phone_masked": account["phone_masked"],
+        "connected_until": account["connected_until"],
         "ai_provider": store.get("ai_provider") or base["ai_provider"],
         "ai_model": store.get("ai_model") or base["ai_model"],
         "ai_providers": base.get("ai_providers") or [],
@@ -499,8 +499,6 @@ def save_ai(provider, model, key):
         store["ai_provider"] = current["ai_provider"]
         store["ai_model"] = current["ai_model"]
     store["ai_key_masked"] = _mask_key(key, current["ai_key_masked"])
-    if "logged_in" not in store:
-        store["logged_in"] = True
     _save_settings_store(store)
     out = settings()
     out["ok"] = True
@@ -513,10 +511,34 @@ def test_ai():
     return out
 
 
+def login_status():
+    out = login.status()
+    out["phone"] = _settings_store().get("phone") or ""
+    return out
+
+
+def login_start(phone):
+    wanted = login.clean_phone(phone)
+    if wanted:
+        store = _settings_store()
+        store["phone"] = wanted
+        _save_settings_store(store)
+    login.start(phone)
+    return login_status()
+
+
+def login_code(code):
+    login.verify(code)
+    return login_status()
+
+
+def login_cancel():
+    login.cancel()
+    return login_status()
+
+
 def logout():
-    store = _settings_store()
-    store["logged_in"] = False
-    _save_settings_store(store)
+    login.logout()
     out = settings()
     out["ok"] = True
     return out

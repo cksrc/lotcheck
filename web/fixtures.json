@@ -1,10 +1,6 @@
 {
   "sample": true,
   "yen_per_eur": 165,
-  "login": {
-    "phone": "+357 99 123 412",
-    "code": "482913"
-  },
   "stock_line": {
     "count": 91,
     "file_date": "2 Νοε"
@@ -1589,8 +1585,6 @@
     ]
   },
   "settings": {
-    "phone_masked": "+357 99 ••• 412",
-    "connected_until": "25 Ιαν",
     "ai_provider": "Anthropic Claude",
     "ai_model": "claude-sonnet-5-6",
     "ai_providers": [

@@ -887,6 +887,8 @@ async function renderStock() {
 
 async function render() {
   const path = location.pathname;
+  if (path === "/login" || !(await api("/api/login")).logged_in) return renderLogin();
+  showLogin(false);
   if (path === "/" || path === "/cars") return renderCars();
   if (path === "/ranking" || path.startsWith("/ranking")) return renderRanking();
   if (path === "/favourites" || path.startsWith("/favourites")) return renderFavourites();
@@ -958,7 +960,7 @@ async function renderSettings(openId) {
         <div class="settings-account">
           <div>
             <div class="settings-phone">${esc(data.phone_masked)}</div>
-            ${data.logged_in ? `<div class="settings-until">${t("settings_until", { date: data.connected_until })}</div>` : ""}
+            ${data.logged_in ? `<div class="settings-until">${t("settings_until", { date: untilText(data.connected_until) })}</div>` : ""}
           </div>
           <button type="button" class="settings-quiet" id="settings-logout"${data.logged_in ? "" : " disabled"}>${t("settings_logout")}</button>
         </div>
@@ -1004,7 +1006,7 @@ async function renderSettings(openId) {
   });
   document.getElementById("settings-logout").addEventListener("click", async () => {
     await api("/api/settings/logout", {});
-    await renderSettings(editing);
+    location.href = "/login";
   });
   document.getElementById("ai-save").addEventListener("click", async () => {
     await api("/api/settings", {
@@ -1035,6 +1037,102 @@ async function renderSettings(openId) {
     await api("/api/settings/prompt/reset", { id: editing });
     await renderSettings(editing);
   });
+}
+
+const LOGIN_ERRORS = ["bad_phone", "bad_code", "code_refused", "no_request", "no_token", "no_browser",
+  "window_closed", "window_failed", "timeout", "unreachable"];
+
+function untilText(seconds) {
+  return new Date(seconds * 1000).toLocaleDateString(state.lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short" });
+}
+
+function loginErrorHtml(data) {
+  if (!LOGIN_ERRORS.includes(data.error)) return "";
+  const detail = data.detail ? ` (${esc(data.detail)})` : "";
+  return `<p class="login-err" role="alert">${t("login_err_" + data.error)}${detail}</p>`;
+}
+
+function showLogin(on) {
+  document.body.classList.toggle("signed-out", on);
+}
+
+async function renderLogin(view, known) {
+  showLogin(true);
+  const page = document.getElementById("page");
+  const data = known || await api("/api/login");
+  const step = data.step !== "phone" ? data.step : (view || (data.error ? "phone" : "welcome"));
+  const error = loginErrorHtml(data);
+  let body;
+  if (step === "welcome") {
+    body = `<h1>${t("login_welcome")}</h1>
+      <p>${t("login_lead")}</p>
+      <button type="button" class="login-go" id="login-open">${t("login_go")}</button>`;
+  } else if (step === "window") {
+    body = `<h1>${t("login_window_title")}</h1>
+      <p>${t("login_window_lead")}</p>
+      <button type="button" class="login-link" id="login-cancel">${t("login_back")}</button>`;
+  } else if (step === "code") {
+    body = `<h1 class="small">${t("login_code_title")}</h1>
+      <p>${t("login_code_lead")}</p>
+      <form id="login-code-form">
+        <label for="login-code">${t("login_code")}</label>
+        <input id="login-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+        ${error}
+        <button type="submit" class="login-go">${t("login_continue")}</button>
+      </form>
+      <button type="button" class="login-link" id="login-again">${t("login_new_code")}</button>
+      <button type="button" class="login-link" id="login-cancel">${t("login_back")}</button>`;
+  } else {
+    body = `<h1 class="small">${t("login_phone_title")}</h1>
+      <form id="login-phone-form">
+        <label for="login-phone">${t("login_phone")}</label>
+        <input id="login-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(data.phone || "+357 ")}">
+        ${error}
+        <button type="submit" class="login-go">${t("login_send")}</button>
+      </form>
+      <button type="button" class="login-link" id="login-welcome">${t("login_back")}</button>`;
+  }
+  page.innerHTML = `<div class="login"><section class="login-card"><div class="login-brand">LotCheck</div>${body}</section></div>`;
+
+  const on = (id, event, run) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(event, run);
+  };
+  const send = (path, payload, next) => async (ev) => {
+    ev.preventDefault();
+    page.querySelectorAll("button").forEach((btn) => { btn.disabled = true; });
+    const reply = await api(path, payload());
+    if (next) return next(reply);
+    return renderLogin("phone", reply);
+  };
+  on("login-open", "click", () => renderLogin("phone", Object.assign({}, data, { error: "" })));
+  on("login-welcome", "click", () => renderLogin("welcome", Object.assign({}, data, { error: "" })));
+  on("login-cancel", "click", send("/api/login/cancel", () => ({})));
+  on("login-again", "click", send("/api/login", () => ({ phone: data.phone })));
+  on("login-phone-form", "submit", send("/api/login", () => ({ phone: document.getElementById("login-phone").value })));
+  on("login-code-form", "submit", send("/api/login/code", () => ({ code: document.getElementById("login-code").value }), (reply) => {
+    if (reply.logged_in && reply.step === "phone" && !reply.error) {
+      location.href = "/cars";
+      return null;
+    }
+    return renderLogin("phone", reply);
+  }));
+  const field = page.querySelector("input");
+  if (field) field.focus();
+  if (step === "window") waitForLoginWindow();
+}
+
+async function waitForLoginWindow() {
+  const card = document.querySelector(".login-card");
+  while (card.isConnected) {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    if (!card.isConnected) return;
+    const data = await api("/api/login");
+    if (data.step !== "window" && card.isConnected) {
+      await renderLogin("phone", data);
+      return;
+    }
+  }
 }
 
 async function boot() {

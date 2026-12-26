@@ -102,12 +102,25 @@ This list will grow as each screen is built. The back end will later replace the
 - Input: the chosen file name.
 - Output: the same shape as `stock()`, plus `ok`. The sample build keeps the fixture numbers and only remembers the new name. Names that are not `.xlsx`, `.xls`, or `.csv` return `ok: false` and leave the current file unchanged. The later back end reads the file here. The new file replaces the previous one.
 
+## Calls used by Login
+
+This part is real, not sample data. The code is in `web/login.py`. banzai24 wants a fresh captcha for every code, so the code is requested from its own page in a visible window. The app types the phone there. The owner answers anything else the page asks. The window closes when banzai24 confirms the request.
+
+All four calls return `{ "logged_in": bool, "phone", "phone_masked", "connected_until", "step", "error", "detail" }`. `step` is `phone`, `window` or `code`. `connected_until` is in Unix seconds, or null. `error` is empty or the ending of a `login_err_` label. `detail` is banzai24's own message.
+
+- `login_status()`: the current state. The page asks for it while the window is open.
+- `login_start(phone)`: remembers the phone in `web/settings.json` and opens the window. Eight digits without a country code count as +357.
+- `login_code(code)`: checks the WhatsApp code and saves the token in `banzai_token.json`, which `bot.py` also reads.
+- `login_cancel()`: closes the window and drops the request.
+
+A saved token is replaced only when a new one arrives. It lasts 7 days and banzai24 gives no refresh token, so the owner signs in again after that. Without a valid token every page shows Login. `/login` always shows it.
+
 ## Calls used by Settings
 
 ### `settings()`
 
 - Input: none.
-- Output: `{ "sample": bool, "logged_in": bool, "phone_masked", "connected_until", "ai_provider", "ai_model", "ai_providers": [{ "name", "models": [string] }], "ai_key_masked", "ai_ok": bool, "prompts": {sheet, full, plan} }`. Provider and model are chosen from `ai_providers`. The key is always masked. Only the plan prompt has designed text. The other two prompts start empty. Saved edits live in `web/settings.json` on this machine. The raw key is never stored.
+- Output: `{ "sample": bool, "logged_in": bool, "phone_masked", "connected_until", "ai_provider", "ai_model", "ai_providers": [{ "name", "models": [string] }], "ai_key_masked", "ai_ok": bool, "prompts": {sheet, full, plan} }`. Provider and model are chosen from `ai_providers`. The key is always masked. Only the plan prompt has designed text. The other two prompts start empty. Saved edits live in `web/settings.json` on this machine. The raw key is never stored. `logged_in`, `phone_masked` and `connected_until` are real and come from the saved banzai24 token.
 
 ### `save_ai(provider, model, key)`
 
@@ -122,7 +135,7 @@ This list will grow as each screen is built. The back end will later replace the
 ### `logout()`
 
 - Input: none.
-- Output: the same shape as `settings()`, plus `ok`. The sample account is marked logged out. `connected_until` is then empty.
+- Output: the same shape as `settings()`, plus `ok`. Deletes the saved token from this machine.
 
 ### `save_prompt(prompt_id, text)`
 
@@ -158,6 +171,7 @@ The page does not read the fixtures file itself.
 - `GET /api/costs` → `costs()`
 - `GET /api/favourites` → `favourites()`
 - `GET /api/report?id=` → `report(car_id)`
+- `GET /api/login` → `login_status()`
 - `GET /api/settings` → `settings()`
 - `POST /api/search-url` → `{ "url": search_url(form) }`
 - `POST /api/find` → `find_cars(url)` or `find_cars(urls)`
@@ -166,6 +180,9 @@ The page does not read the fixtures file itself.
 - `POST /api/favourites/remove` → `remove_favourite(id)`
 - `POST /api/report` → `request_report(id)`
 - `POST /api/stock` → `replace_stock(file_name)`
+- `POST /api/login` → `login_start(phone)`
+- `POST /api/login/code` → `login_code(code)`
+- `POST /api/login/cancel` → `login_cancel()`
 - `POST /api/settings` → `save_ai(provider, model, key)`
 - `POST /api/settings/test` → `test_ai()`
 - `POST /api/settings/logout` → `logout()`

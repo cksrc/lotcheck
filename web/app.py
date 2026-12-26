@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LotCheck front end. Sample data only. Does not import bot.py."""
+"""LotCheck front end. Sample data, except the banzai24 login. Does not import bot.py."""
 import json, os, sys, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -60,6 +60,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(data.favourites())
         if path == "/api/report":
             return self.send_json(data.report((q.get("id") or [""])[0]))
+        if path == "/api/login":
+            return self.send_json(data.login_status())
         if path == "/api/settings":
             return self.send_json(data.settings())
         if path.startswith("/static/"):
@@ -75,6 +77,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json({"error": "not found"}, 404)
 
     def do_POST(self):
+        origin = self.headers.get("Origin")
+        if origin and urllib.parse.urlsplit(origin).netloc != self.headers.get("Host"):
+            return self.send_json({"error": "other site"}, 403)
         parsed = urllib.parse.urlsplit(self.path)
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length).decode() if length else "{}"
@@ -98,6 +103,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(data.request_report(body.get("id") or ""))
         if parsed.path == "/api/stock":
             return self.send_json(data.replace_stock(body.get("file_name") or ""))
+        if parsed.path == "/api/login":
+            return self.send_json(data.login_start(body.get("phone")))
+        if parsed.path == "/api/login/code":
+            return self.send_json(data.login_code(body.get("code")))
+        if parsed.path == "/api/login/cancel":
+            return self.send_json(data.login_cancel())
         if parsed.path == "/api/settings":
             return self.send_json(data.save_ai(body.get("provider"), body.get("model"), body.get("key")))
         if parsed.path == "/api/settings/test":

@@ -1,6 +1,7 @@
 bot.sqlite3
 .env
 banzai_token.json
+banzai_token.json.tmp
 web/favourites.json
 web/stock.json
 web/settings.json
