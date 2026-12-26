@@ -1,0 +1,175 @@
+# LotCheck front-end data layer
+
+The front end calls only these functions in `web/data.py`. Sample values live in `web/fixtures.json`. Labels live in `web/labels.json`.
+
+This list will grow as each screen is built. The back end will later replace the bodies, not the names.
+
+## Calls used by the shared shell
+
+### `labels(lang)`
+
+- Input: `"el"` or `"en"`.
+- Output: a flat table of UI strings. Missing English strings fall back to Greek.
+
+### `stock_line()`
+
+- Input: none.
+- Output: `{ "count": number, "file_date": string }` for the Cars header line.
+
+### `fixtures()`
+
+- Input: none.
+- Output: the whole sample file. Screens should prefer a named call once one exists.
+
+## Calls used by Cars
+
+### `cars_form()`
+
+- Input: none.
+- Output: main filters, more filters, only_new, found count, filter catalogs, saved `searches`, and the search `url`. Catalogs hold the dropdown and multi-select choices. Country and section stay fixed at Japan auctions. Each saved search is one banzai24 address.
+
+### `search_url(form)`
+
+- Input: the same shape as `cars_form()`, without `found` and `url`.
+- Output: a `https://banzai24.com/` search address.
+- Parameters read from the live banzai24 search page and its script: one make in the path, the first model in the path, extra models as repeated `models`, `yearStart`, `yearEnd`, `mileageStart`, `mileageEnd`, `steeringWheelSide`, `engineCapacityStart`, `engineCapacityEnd`, `enginePowerStart`, `enginePowerEnd`, repeated `transmissions`, `drivetrains`, `color`, `lotNumber`, `auctions`, `modelGrade`, `modelType`, `gradeOrigin`, `status`, `tag`, `source`, `countryISO`. `tag=4` is the new-car choice. Make and steering side stay one choice. Model, gearbox, drive, colour, rating, status, tag, and auction house accept more than one.
+
+### `find_cars(url)`
+
+- Input: one search address, or a list of search addresses.
+- Output: `{ "ok": bool, "found": number, "urls": [string] }`. Sample build returns the fixture count. Addresses outside `https://banzai24.com/` are refused. The later back end can open each address and join the lots.
+
+### `lot_url_ok(url)`
+
+- Input: a pasted car address.
+- Output: true only when it starts with `https://banzai24.com/`.
+
+## Calls used by the Ranking
+
+### `buying_plan(budget)`
+
+- Input: the budget text from the ranking bar.
+- Output: the sample purchase proposal: `{ "sample": bool, "budget", "budget_eur", "summary", "picks": [...], "total_eur", "left_eur", "profit_eur", "return_pct", "skipped": [...] }`. Each pick has `title`, `sub`, `yen`, `cost_eur`, `sale_eur`, `profit_eur`. Each skipped car has `title` and `reason`. The sample build returns the fixture plan and does not use the budget to choose cars.
+
+### `ranking()`
+
+- Input: none.
+- Output: `{ "sample": bool, "weights": {need, speed, grade, cond}, "more_count": number, "cars": [...] }`. Each car has `id`, `title`, `sub`, `where`, `why`, `yen`, `eur`, and the four parts `need`, `speed`, `grade`, `cond` from 0 to 1. The page computes the score from those parts and the applied weights. `yen` and `eur` may be empty.
+
+## Calls used by Favourites
+
+### `favourites()`
+
+- Input: none.
+- Output: `{ "sample": bool, "weights": {need, speed, grade, cond}, "ids": [string], "cars": [...] }`. `cars` are the ranking rows the dealer saved, in the order they were saved. The saved ids live in `web/favourites.json` on this machine.
+
+### `add_favourite(car_id)`
+
+- Input: a ranking car id.
+- Output: the same shape as `favourites()`, plus `ok`. An unknown id returns `ok: false` and leaves the saved cars unchanged. Saving the same id twice keeps one row.
+
+### `remove_favourite(car_id)`
+
+- Input: a car id.
+- Output: the same shape as `favourites()`, plus `ok: true`.
+
+## Calls used by the Full check
+
+### `report(car_id)`
+
+- Input: a car id, or empty.
+- Output: the Full check for that car when it is ready. Empty id returns the one designed sample report. Ready shape: `{ "ok": true, "status": "ready", "progress": 100, "sample": bool, "car_id", "score", "title", "facts", "verdict", "yen", "eur", "summary", "banzai24": [...], "other": [...], "parts": [...], "lot_url", "weights" }`. Each finding has `chip` (`good`, `check`, `pending`, `later`, `fact`), `title`, `text`, and sometimes `href`. Each part has `key`, `points`, `share`, `width`. `yen` and `eur` may be empty. If the report is not ready, `{ "ok": false, "status": "missing" or "loading", "progress": 0..99, "sample": bool, "car_id" }`. `lot_url` must start with `https://banzai24.com/`.
+
+### `request_report(car_id)`
+
+- Input: a car id.
+- Output: the same shape as `report(car_id)`. If that car is in the ranking and its report is not ready, this starts the sample request. The later back end does the real Full check here.
+
+## Calls used by Stock
+
+### `stock()`
+
+- Input: none.
+- Output: `{ "sample": bool, "file_name", "file_date", "file_count", "in_stock", "on_the_way", "sold", "sold_since", "avg_days", "fastest_model", "fastest_days", "most_model", "most_count", "running_out_model", "running_out_left" }`. Sample values come from the fixtures. If a later sample file was chosen, `file_name` is that name.
+
+### `stock_template()`
+
+- Input: none.
+- Output: an empty `.xlsx` file. The first row holds the stock headers from the fixtures: make and model, year, mileage, colour, fuel, gearbox, price, date bought, date landed, date sold.
+
+### `replace_stock(file_name)`
+
+- Input: the chosen file name.
+- Output: the same shape as `stock()`, plus `ok`. The sample build keeps the fixture numbers and only remembers the new name. Names that are not `.xlsx`, `.xls`, or `.csv` return `ok: false` and leave the current file unchanged. The later back end reads the file here. The new file replaces the previous one.
+
+## Calls used by Settings
+
+### `settings()`
+
+- Input: none.
+- Output: `{ "sample": bool, "logged_in": bool, "phone_masked", "connected_until", "ai_provider", "ai_model", "ai_providers": [{ "name", "models": [string] }], "ai_key_masked", "ai_ok": bool, "prompts": {sheet, full, plan} }`. Provider and model are chosen from `ai_providers`. The key is always masked. Only the plan prompt has designed text. The other two prompts start empty. Saved edits live in `web/settings.json` on this machine. The raw key is never stored.
+
+### `save_ai(provider, model, key)`
+
+- Input: provider, model, and key text from the form.
+- Output: the same shape as `settings()`, plus `ok`. Provider and model must come from `ai_providers`. An unknown provider keeps the current pair. A model that is not on that provider becomes the first model of the chosen provider. The key is stored only as a mask.
+
+### `test_ai()`
+
+- Input: none.
+- Output: the same shape as `settings()`, plus `ok`. The sample build returns the fixture result and does not call an AI service.
+
+### `logout()`
+
+- Input: none.
+- Output: the same shape as `settings()`, plus `ok`. The sample account is marked logged out. `connected_until` is then empty.
+
+### `save_prompt(prompt_id, text)`
+
+- Input: one of `sheet`, `full`, `plan`, and the prompt text.
+- Output: the same shape as `settings()`, plus `ok`. An unknown id returns `ok: false`.
+
+### `reset_prompt(prompt_id)`
+
+- Input: a prompt id.
+- Output: the same shape as `settings()`, plus `ok`. The prompt returns to its fixture default.
+
+### `costs()`
+
+- Input: none.
+- Output: `{ "sample": bool, "yen_per_eur", "auction_fee_yen", "agent_fee_yen", "inland_yen", "freight_eur", "insurance_pct", "duty_pct", "vat_pct", "registration_eur", "preparation_eur", "min_profit_pct" }`. Sample values come from the fixtures. Saved values from `web/settings.json` replace them.
+
+### `save_costs(values)`
+
+- Input: the eleven cost fields.
+- Output: the same shape as `costs()`, plus `ok`. The values persist with the other settings. A field that is not a number keeps the current value.
+
+## HTTP used by the browser
+
+The page does not read the fixtures file itself.
+
+- `GET /api/labels?lang=el` → `labels(lang)`
+- `GET /api/stock-line` → `stock_line()`
+- `GET /api/stock` → `stock()`
+- `GET /api/stock-template` → `stock_template()`
+- `GET /api/cars` → `cars_form()`
+- `GET /api/ranking` → `ranking()`
+- `GET /api/plan?budget=` → `buying_plan(budget)`
+- `GET /api/costs` → `costs()`
+- `GET /api/favourites` → `favourites()`
+- `GET /api/report?id=` → `report(car_id)`
+- `GET /api/settings` → `settings()`
+- `POST /api/search-url` → `{ "url": search_url(form) }`
+- `POST /api/find` → `find_cars(url)` or `find_cars(urls)`
+- `POST /api/lot-url` → `{ "ok": lot_url_ok(url) }`
+- `POST /api/favourites` → `add_favourite(id)`
+- `POST /api/favourites/remove` → `remove_favourite(id)`
+- `POST /api/report` → `request_report(id)`
+- `POST /api/stock` → `replace_stock(file_name)`
+- `POST /api/settings` → `save_ai(provider, model, key)`
+- `POST /api/settings/test` → `test_ai()`
+- `POST /api/settings/logout` → `logout()`
+- `POST /api/settings/prompt` → `save_prompt(id, text)`
+- `POST /api/settings/prompt/reset` → `reset_prompt(id)`
+- `POST /api/plan` → `buying_plan(budget)`
+- `POST /api/costs` → `save_costs(values)`

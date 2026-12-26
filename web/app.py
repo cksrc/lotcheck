@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""LotCheck front end. Sample data only. Does not import bot.py."""
+import json, os, sys, urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import data
+
+STATIC = os.path.join(HERE, "static")
+PAGES = {"/", "/cars", "/ranking", "/favourites", "/stock", "/settings", "/login", "/report"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        print("ui:", fmt % args)
+
+    def send_bytes(self, body, content_type, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_json(self, obj, status=200):
+        self.send_bytes(json.dumps(obj, ensure_ascii=False).encode(), "application/json; charset=utf-8", status)
+
+    def send_file(self, path, content_type):
+        with open(path, "rb") as f:
+            self.send_bytes(f.read(), content_type)
+
+    def do_GET(self):
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        q = urllib.parse.parse_qs(parsed.query)
+        if path == "/api/labels":
+            return self.send_json(data.labels((q.get("lang") or ["el"])[0]))
+        if path == "/api/stock-line":
+            return self.send_json(data.stock_line())
+        if path == "/api/stock":
+            return self.send_json(data.stock())
+        if path == "/api/stock-template":
+            body = data.stock_template()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            self.send_header("Content-Disposition", 'attachment; filename="stock-template.xlsx"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/api/cars":
+            return self.send_json(data.cars_form())
+        if path == "/api/ranking":
+            return self.send_json(data.ranking())
+        if path == "/api/plan":
+            return self.send_json(data.buying_plan((q.get("budget") or [""])[0]))
+        if path == "/api/costs":
+            return self.send_json(data.costs())
+        if path == "/api/favourites":
+            return self.send_json(data.favourites())
+        if path == "/api/report":
+            return self.send_json(data.report((q.get("id") or [""])[0]))
+        if path == "/api/settings":
+            return self.send_json(data.settings())
+        if path.startswith("/static/"):
+            name = os.path.basename(path)
+            full = os.path.join(STATIC, name)
+            if not os.path.isfile(full):
+                return self.send_json({"error": "not found"}, 404)
+            types = {".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8",
+                     ".html": "text/html; charset=utf-8"}
+            return self.send_file(full, types.get(os.path.splitext(name)[1], "application/octet-stream"))
+        if path in PAGES or path.startswith("/report"):
+            return self.send_file(os.path.join(STATIC, "index.html"), "text/html; charset=utf-8")
+        self.send_json({"error": "not found"}, 404)
+
+    def do_POST(self):
+        parsed = urllib.parse.urlsplit(self.path)
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length).decode() if length else "{}"
+        try:
+            body = json.loads(raw or "{}")
+        except Exception:
+            return self.send_json({"error": "bad json"}, 400)
+        if parsed.path == "/api/search-url":
+            return self.send_json({"url": data.search_url(body)})
+        if parsed.path == "/api/find":
+            urls = body.get("urls")
+            return self.send_json(data.find_cars(urls if urls is not None else (body.get("url") or "")))
+        if parsed.path == "/api/lot-url":
+            url = body.get("url") or ""
+            return self.send_json({"ok": data.lot_url_ok(url), "url": url})
+        if parsed.path == "/api/favourites":
+            return self.send_json(data.add_favourite(body.get("id") or ""))
+        if parsed.path == "/api/favourites/remove":
+            return self.send_json(data.remove_favourite(body.get("id") or ""))
+        if parsed.path == "/api/report":
+            return self.send_json(data.request_report(body.get("id") or ""))
+        if parsed.path == "/api/stock":
+            return self.send_json(data.replace_stock(body.get("file_name") or ""))
+        if parsed.path == "/api/settings":
+            return self.send_json(data.save_ai(body.get("provider"), body.get("model"), body.get("key")))
+        if parsed.path == "/api/settings/test":
+            return self.send_json(data.test_ai())
+        if parsed.path == "/api/settings/logout":
+            return self.send_json(data.logout())
+        if parsed.path == "/api/settings/prompt":
+            return self.send_json(data.save_prompt(body.get("id"), body.get("text")))
+        if parsed.path == "/api/settings/prompt/reset":
+            return self.send_json(data.reset_prompt(body.get("id")))
+        if parsed.path == "/api/plan":
+            return self.send_json(data.buying_plan(body.get("budget") or ""))
+        if parsed.path == "/api/costs":
+            return self.send_json(data.save_costs(body))
+        self.send_json({"error": "not found"}, 404)
+
+
+def main():
+    host, port = "127.0.0.1", 8770
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    print("LotCheck front end: http://%s:%d/cars" % (host, port), flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        httpd.server_close()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1056 @@
+const state = {
+  lang: localStorage.getItem("lotcheck-lang") || "el",
+  labels: {},
+  cars: null,
+  found: null,
+  searches: null,
+  ranking: null,
+  favouriteIds: [],
+  weightsDraft: null,
+  weightsApplied: null,
+};
+
+function t(key, vars) {
+  let s = state.labels[key] || key;
+  if (vars) Object.keys(vars).forEach((k) => { s = s.replace("{" + k + "}", vars[k]); });
+  return s;
+}
+
+async function api(path, body) {
+  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  const r = await fetch(path, opt);
+  if (!r.ok) throw new Error(path);
+  return r.json();
+}
+
+function applyLabels() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+  });
+  document.querySelector(".lang").setAttribute("aria-label", t("lang"));
+  document.querySelectorAll(".lang button").forEach((btn) => {
+    btn.classList.toggle("on", btn.getAttribute("data-lang") === state.lang);
+  });
+}
+
+function markNav() {
+  const path = location.pathname;
+  const fromFavourites = path.startsWith("/report") && new URLSearchParams(location.search).get("from") === "favourites";
+  const current = path.startsWith("/favourites") || fromFavourites ? "favourites"
+    : path.startsWith("/ranking") || path.startsWith("/report") ? "ranking"
+    : path.startsWith("/stock") ? "stock"
+    : path.startsWith("/settings") ? "settings"
+    : (path.startsWith("/cars") || path === "/") ? "cars"
+    : "";
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    const on = el.getAttribute("data-nav") === current;
+    el.classList.toggle("on", on);
+    const quiet = el.getAttribute("data-nav") === "stock" || el.getAttribute("data-nav") === "settings";
+    el.classList.toggle("quiet", quiet && !on);
+  });
+}
+
+function fieldRow(id) {
+  return (state.cars.main || []).concat(state.cars.more || []).find((f) => f.id === id);
+}
+
+function fieldValue(id) {
+  const row = fieldRow(id);
+  return row ? row.value : "";
+}
+
+function setField(id, value) {
+  const row = fieldRow(id);
+  if (row) row.value = value;
+}
+
+function kindOf(id) {
+  return (state.cars.catalogs.kinds || {})[id] || "text";
+}
+
+function isMulti(id) {
+  const kind = kindOf(id);
+  return kind === "multi" || kind === "search-multi";
+}
+
+function chosenOf(id) {
+  const value = fieldValue(id);
+  if (Array.isArray(value)) return value.filter(Boolean);
+  return value ? [value] : [];
+}
+
+function optionLabel(item) {
+  if (typeof item === "string") return item;
+  if (item.label && state.labels[item.label]) return t(item.label);
+  return item.name || item.label || item.id;
+}
+
+function optionsFor(id) {
+  const cat = state.cars.catalogs;
+  if (id === "make") {
+    const popular = cat.popular_makes || [];
+    const rest = cat.makes.filter((name) => !popular.includes(name));
+    return popular.concat(rest).map((name) => ({ id: name, name }));
+  }
+  if (id === "model") {
+    const make = fieldValue("make");
+    return ((cat.models || {})[make] || []).map((name) => ({ id: name, name }));
+  }
+  if (id === "y1" || id === "y2") return cat.years.map((name) => ({ id: name, name }));
+  if (id === "k1" || id === "k2") return cat.mileage.map((name) => ({ id: name, name: formatKm(name) }));
+  if (id === "cc1" || id === "cc2") return cat.capacity.map((name) => ({ id: name, name }));
+  if (id === "hp1" || id === "hp2") return cat.hp.map((name) => ({ id: name, name }));
+  if (id === "house") return (cat.house || []).map((row) => ({ id: row.id, name: row.name }));
+  return (cat[id] || []).map((row) => ({ id: row.id, name: optionLabel(row) }));
+}
+
+function formatKm(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (!digits) return "";
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function displayValue(id) {
+  const value = fieldValue(id);
+  if (isMulti(id)) {
+    const chosen = chosenOf(id);
+    if (!chosen.length) return t("filter_all");
+    return chosen.map((item) => {
+      const hit = optionsFor(id).find((row) => row.id === item);
+      return hit ? hit.name : item;
+    }).join(", ");
+  }
+  if (!value) return t("filter_all");
+  const hit = optionsFor(id).find((row) => row.id === value);
+  return hit ? hit.name : value;
+}
+
+function readCarsForm() {
+  ["lot", "mod", "body"].forEach((id) => {
+    const el = document.getElementById("f-" + id);
+    if (el) setField(id, el.value.trim());
+  });
+  return {
+    country: state.cars.country,
+    section: state.cars.section,
+    only_new: document.getElementById("f-new").checked,
+    main: state.cars.main.map((f) => ({ id: f.id, value: f.value })),
+    more: state.cars.more.map((f) => ({ id: f.id, value: f.value })),
+  };
+}
+
+function searchKey(form) {
+  const norm = (value) => Array.isArray(value) ? value.map(String).slice().sort() : value;
+  return JSON.stringify({
+    only_new: !!form.only_new,
+    main: (form.main || []).map((row) => ({ id: row.id, value: norm(row.value) })),
+    more: (form.more || []).map((row) => ({ id: row.id, value: norm(row.value) })),
+  });
+}
+
+function boundValue(id) {
+  const raw = fieldValue(id);
+  if (raw === "" || raw == null || Array.isArray(raw)) return null;
+  const n = Number(String(raw).replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+}
+
+function formError() {
+  const pairs = [
+    ["y1", "y2", "check_year"],
+    ["k1", "k2", "check_mileage"],
+    ["cc1", "cc2", "check_capacity"],
+    ["hp1", "hp2", "check_hp"],
+  ];
+  for (const [fromId, toId, key] of pairs) {
+    const from = boundValue(fromId);
+    const to = boundValue(toId);
+    if (from != null && to != null && from > to) return t(key);
+  }
+  return "";
+}
+
+function showCarsError(message) {
+  const err = document.getElementById("cars-err");
+  if (!err) return;
+  err.hidden = !message;
+  err.textContent = message || "";
+}
+
+function clearCarCodes() {
+  setField("mod", "");
+  setField("body", "");
+  const mod = document.getElementById("f-mod");
+  const body = document.getElementById("f-body");
+  if (mod) mod.value = "";
+  if (body) body.value = "";
+}
+
+async function refreshUrl() {
+  const built = await api("/api/search-url", readCarsForm());
+  document.getElementById("search-url").textContent = built.url;
+  showCarsError(formError());
+  return built.url;
+}
+
+function textField(f) {
+  return `<label>${t("filter_" + f.id)}<input id="f-${f.id}" value="${String(f.value || "").replace(/"/g, "&quot;")}" data-i18n-placeholder="filter_all" placeholder="${t("filter_all")}"></label>`;
+}
+
+function pickField(f) {
+  const kind = kindOf(f.id);
+  if (kind === "text") return textField(f);
+  const search = kind === "search" || kind === "search-multi" ? `<input class="pick-search" data-pick-search="${f.id}" placeholder="${t("pick_search")}">` : "";
+  return `<div class="pick" data-pick="${f.id}">
+    <span class="pick-label">${t("filter_" + f.id)}</span>
+    <button type="button" class="pick-btn" id="f-${f.id}" data-pick-btn="${f.id}">${displayValue(f.id)}</button>
+    <div class="pick-menu" hidden>
+      ${search}
+      <div class="pick-list" data-pick-list="${f.id}"></div>
+    </div>
+  </div>`;
+}
+
+function fillPickList(id, query) {
+  const list = document.querySelector(`[data-pick-list="${id}"]`);
+  if (!list) return;
+  const q = (query || "").trim().toUpperCase();
+  const multi = isMulti(id);
+  const chosen = multi ? chosenOf(id) : [fieldValue(id)];
+  const rows = optionsFor(id).filter((row) => !q || row.name.toUpperCase().includes(q) || String(row.id).toUpperCase().includes(q));
+  const anyOn = multi ? !chosen.length : !fieldValue(id);
+  const any = `<button type="button" class="pick-item${anyOn ? " on" : ""}" data-pick-id="${id}" data-value="">${t("filter_all")}</button>`;
+  list.innerHTML = any + rows.map((row) => {
+    const on = chosen.includes(row.id);
+    const mark = multi ? `<input type="checkbox" tabindex="-1"${on ? " checked" : ""}>` : "";
+    return `<button type="button" class="pick-item${on ? " on" : ""}" data-pick-id="${id}" data-value="${String(row.id).replace(/"/g, "&quot;")}">${mark}<span>${row.name}</span></button>`;
+  }).join("");
+}
+
+function closePicks(except) {
+  document.querySelectorAll(".pick").forEach((box) => {
+    if (box.getAttribute("data-pick") !== except) box.querySelector(".pick-menu").hidden = true;
+  });
+}
+
+function syncPickButton(id) {
+  const btn = document.querySelector(`[data-pick-btn="${id}"]`);
+  if (btn) btn.textContent = displayValue(id);
+}
+
+async function choosePick(id, value) {
+  if (isMulti(id)) {
+    if (!value) setField(id, []);
+    else {
+      const chosen = chosenOf(id);
+      const at = chosen.indexOf(value);
+      if (at >= 0) chosen.splice(at, 1);
+      else chosen.push(value);
+      setField(id, chosen);
+    }
+    fillPickList(id, (document.querySelector(`[data-pick-search="${id}"]`) || {}).value);
+    syncPickButton(id);
+    if (id === "model") clearCarCodes();
+  } else {
+    setField(id, value);
+    if (id === "make") {
+      const models = optionsFor("model").map((row) => row.id);
+      setField("model", chosenOf("model").filter((name) => models.includes(name)));
+      syncPickButton("model");
+      clearCarCodes();
+    }
+    syncPickButton(id);
+    closePicks();
+  }
+  await refreshUrl();
+}
+
+function filterBlock(list) {
+  return list.map(pickField).join("");
+}
+
+function searchTitle(form) {
+  const main = {};
+  (form.main || []).forEach((row) => { main[row.id] = row.value; });
+  const models = Array.isArray(main.model) ? main.model : (main.model ? [main.model] : []);
+  return [main.make || t("filter_all")].concat(models).join(" ");
+}
+
+function renderSearchList() {
+  const box = document.getElementById("search-list");
+  if (!box) return;
+  const rows = state.searches || [];
+  box.hidden = !rows.length;
+  box.innerHTML = `<h2>${t("searches_title")}</h2>` + rows.map((row, index) => `
+    <div class="search-row">
+      <strong>${t("search_item", { n: index + 1 })} · ${row.title}</strong>
+      <span class="url">${row.url}</span>
+      <button type="button" class="search-remove" data-remove-search="${index}">${t("remove_search")}</button>
+    </div>`).join("");
+}
+
+async function renderCars() {
+  const page = document.getElementById("page");
+  const stock = await api("/api/stock-line");
+  state.cars = await api("/api/cars");
+  if (state.searches == null) state.searches = state.cars.searches || [];
+  state.found = state.cars.found;
+  page.innerHTML = `
+    <div class="cars">
+      <section class="paste">
+        <label for="one-link" data-i18n="cars_one_title">${t("cars_one_title")}</label>
+        <input id="one-link" data-i18n-placeholder="cars_one_placeholder" placeholder="${t("cars_one_placeholder")}">
+        <button type="button" class="go" id="one-go" data-i18n="cars_one_go">${t("cars_one_go")}</button>
+        <p class="err" id="one-err" hidden></p>
+      </section>
+      <div class="title-row">
+        <h1 data-i18n="cars_title">${t("cars_title")}</h1>
+        <span class="stock-line">${t("cars_stock", { count: stock.count, date: stock.file_date })} <a href="/stock">${t("cars_stock_change")}</a></span>
+      </div>
+      <section class="card">
+        <div class="filters" id="main-filters">${filterBlock(state.cars.main)}</div>
+        <h2 class="more-title" data-i18n="more_filters">${t("more_filters")}</h2>
+        <div class="filters" id="more-filters">
+          ${filterBlock(state.cars.more)}
+          <label class="only-new"><input type="checkbox" id="f-new"${state.cars.only_new ? " checked" : ""}><span data-i18n="filter_new">${t("filter_new")}</span></label>
+        </div>
+        <div class="urlbox" id="search-url">${state.cars.url}</div>
+        <div class="search-list" id="search-list" hidden></div>
+        <p class="err" id="cars-err" hidden></p>
+        <div class="actions">
+          <button type="button" class="btn-find" id="find" data-i18n="find">${t("find")}</button>
+          <button type="button" class="btn-clear" id="add-search" data-i18n="add_search">${t("add_search")}</button>
+          <button type="button" class="btn-clear" id="clear" data-i18n="clear">${t("clear")}</button>
+        </div>
+      </section>
+      <section class="found" id="found-bar">
+        <h2 id="found-count">${t("found", { count: state.found })}</h2>
+        <a href="/ranking" id="score-them">${t("score_them", { count: state.found })}</a>
+      </section>
+    </div>`;
+  bindCars();
+  renderSearchList();
+}
+
+function bindCars() {
+  document.querySelectorAll("[data-pick-btn]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const id = btn.getAttribute("data-pick-btn");
+      const menu = btn.parentElement.querySelector(".pick-menu");
+      const open = menu.hidden;
+      closePicks(id);
+      menu.hidden = !open;
+      if (!menu.hidden) {
+        fillPickList(id, "");
+        const search = menu.querySelector(".pick-search");
+        if (search) { search.value = ""; search.focus(); }
+      }
+    });
+  });
+  document.querySelectorAll(".pick-menu").forEach((menu) => {
+    menu.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const item = ev.target.closest("[data-pick-id]");
+      if (item) choosePick(item.getAttribute("data-pick-id"), item.getAttribute("data-value"));
+    });
+  });
+  document.getElementById("page").onclick = (ev) => {
+    if (!ev.target.closest(".pick")) closePicks();
+  };
+  document.querySelectorAll("[data-pick-search]").forEach((inp) => {
+    inp.addEventListener("input", () => fillPickList(inp.getAttribute("data-pick-search"), inp.value));
+  });
+  document.querySelectorAll("#f-lot, #f-mod, #f-body").forEach((inp) => {
+    inp.addEventListener("input", () => { refreshUrl(); });
+  });
+  document.getElementById("f-new").addEventListener("change", () => { refreshUrl(); });
+  document.getElementById("add-search").addEventListener("click", async () => {
+    const problem = formError();
+    if (problem) {
+      showCarsError(problem);
+      return;
+    }
+    const form = readCarsForm();
+    const key = searchKey(form);
+    const built = await api("/api/search-url", form);
+    if (state.searches.some((row) => row.key === key || row.url === built.url)) {
+      showCarsError(t("check_duplicate"));
+      return;
+    }
+    showCarsError("");
+    state.searches.push({ title: searchTitle(form), url: built.url, key });
+    renderSearchList();
+  });
+  document.getElementById("search-list").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-remove-search]");
+    if (!btn) return;
+    state.searches.splice(Number(btn.getAttribute("data-remove-search")), 1);
+    renderSearchList();
+  });
+  document.getElementById("find").addEventListener("click", async () => {
+    if (!state.searches.length) {
+      const problem = formError();
+      if (problem) {
+        showCarsError(problem);
+        return;
+      }
+    }
+    const urls = state.searches.length ? state.searches.map((row) => row.url) : [await refreshUrl()];
+    const res = await api("/api/find", { urls });
+    state.found = res.found;
+    document.getElementById("found-bar").hidden = !res.ok;
+    document.getElementById("found-count").textContent = t("found", { count: res.found });
+    document.getElementById("score-them").textContent = t("score_them", { count: res.found });
+  });
+  document.getElementById("clear").addEventListener("click", async () => {
+    state.searches = [];
+    state.cars = await api("/api/cars");
+    await renderCars();
+  });
+  document.getElementById("one-go").addEventListener("click", async () => {
+    const url = document.getElementById("one-link").value.trim();
+    const res = await api("/api/lot-url", { url });
+    const err = document.getElementById("one-err");
+    if (!res.ok) {
+      err.hidden = false;
+      err.textContent = t("cars_bad_link");
+      return;
+    }
+    location.href = "/report";
+  });
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function dotted(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function weightShare(weights) {
+  const total = (weights.need + weights.speed + weights.grade + weights.cond) || 1;
+  return {
+    need: weights.need / total,
+    speed: weights.speed / total,
+    grade: weights.grade / total,
+    cond: weights.cond / total,
+  };
+}
+
+function carScore(car, share) {
+  return Math.round(100 * (share.need * car.need + share.speed * car.speed + share.grade * car.grade + share.cond * car.cond));
+}
+
+function scoreColor(score) {
+  if (score >= 80) return "#15803D";
+  if (score >= 50) return "#B45309";
+  return "#B91C1C";
+}
+
+function sameWeights(a, b) {
+  return a.need === b.need && a.speed === b.speed && a.grade === b.grade && a.cond === b.cond;
+}
+
+function eyeLink(href) {
+  return `<a class="eye-link" href="${href}" aria-label="${esc(t("open_report"))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 5c5.2 0 9.3 3.4 10.8 7-1.5 3.6-5.6 7-10.8 7S2.7 15.6 1.2 12C2.7 8.4 6.8 5 12 5zm0 2.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 2.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></svg></a>`;
+}
+
+function heartButton(id) {
+  const on = state.favouriteIds.includes(id);
+  return `<button type="button" class="heart${on ? " on" : ""}" data-heart="${esc(id)}" aria-pressed="${on ? "true" : "false"}" aria-label="${esc(on ? t("remove_favourite") : t("add_favourites"))}">${on ? "♥" : "♡"}</button>`;
+}
+
+function bindHearts(root, after) {
+  root.querySelectorAll("[data-heart]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-heart");
+      const saved = state.favouriteIds.includes(id);
+      const data = await api(saved ? "/api/favourites/remove" : "/api/favourites", { id });
+      state.favouriteIds = data.ids || [];
+      if (after) await after();
+    });
+  });
+}
+
+function renderRankingRows() {
+  const share = weightShare(state.weightsApplied);
+  const rows = state.ranking.cars.map((car) => {
+    const score = carScore(car, share);
+    return Object.assign({}, car, { score });
+  }).sort((a, b) => b.score - a.score);
+  document.getElementById("bid-rows").innerHTML = rows.map((row) => {
+    const bid = row.score >= 50 && row.yen != null
+      ? `<span class="bid-yen">¥${dotted(row.yen)}</span><div class="bid-eur">≈ €${dotted(row.eur)}</div>`
+      : `<span class="bid-no">${t("no_bid")}</span>`;
+    return `<tr>
+      <td><span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span></td>
+      <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(row.sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
+      <td>${esc(row.why)}</td>
+      <td>${bid}</td>
+      <td><div class="fav-actions">${heartButton(row.id)}${eyeLink("/report?id=" + encodeURIComponent(row.id))}</div></td>
+    </tr>`;
+  }).join("");
+  bindHearts(document.getElementById("bid-rows"), () => renderRankingRows());
+}
+
+function paintWeights() {
+  const share = weightShare(state.weightsDraft);
+  ["need", "speed", "grade", "cond"].forEach((key) => {
+    document.getElementById("w-" + key).value = state.weightsDraft[key];
+    document.getElementById("p-" + key).textContent = Math.round(share[key] * 100) + "%";
+  });
+  document.getElementById("apply-hint").hidden = sameWeights(state.weightsDraft, state.weightsApplied);
+}
+
+async function renderRanking() {
+  const page = document.getElementById("page");
+  state.ranking = await api("/api/ranking");
+  state.favouriteIds = (await api("/api/favourites")).ids || [];
+  if (!state.weightsApplied) {
+    state.weightsApplied = Object.assign({}, state.ranking.weights);
+    state.weightsDraft = Object.assign({}, state.ranking.weights);
+  }
+  const sample = state.ranking.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
+  const more = state.ranking.more_count ? `<button type="button" class="more-cars">${t("more_cars", { count: state.ranking.more_count })}</button>` : "";
+  if (!state.budgetText) {
+    const planSeed = await api("/api/plan");
+    state.budgetText = "€" + dotted(planSeed.budget_eur);
+  }
+  page.innerHTML = `
+    <div class="ranking-page">
+      <div class="ranking-head">
+        <h1>${t("ranking_title")}</h1>
+        ${sample}
+      </div>
+      <section class="budget-bar">
+        <label for="budget">${t("budget")}</label>
+        <input id="budget" inputmode="numeric" value="${esc(state.budgetText)}">
+        <button type="button" id="propose-buys">${t("propose_buys")}</button>
+      </section>
+      <section class="plan-card" id="plan-card" hidden></section>
+      <h2 class="all-cars">${t("all_cars")}</h2>
+      <div class="ranking-wrap">
+        <section class="ranking-card">
+          <div class="ranking-scroll">
+            <table class="bid-table">
+              <thead>
+                <tr>
+                  <th scope="col" style="width:12%">${t("col_score")}</th>
+                  <th scope="col" style="width:28%">${t("col_car")}</th>
+                  <th scope="col" style="width:25%">${t("col_why")}</th>
+                  <th scope="col" style="width:19%">${t("col_bid")}</th>
+                  <th scope="col" style="width:18%"></th>
+                </tr>
+              </thead>
+              <tbody id="bid-rows"></tbody>
+            </table>
+          </div>
+          ${more}
+        </section>
+        <aside class="weights">
+          <h2>${t("weights_title")}</h2>
+          <div class="weight-list">
+            ${["need", "speed", "grade", "cond"].map((key) => `
+              <div class="weight-row">
+                <div class="weight-top"><label for="w-${key}">${t("weight_" + key)}</label><span id="p-${key}"></span></div>
+                <input type="range" id="w-${key}" min="0" max="10" step="1">
+              </div>`).join("")}
+          </div>
+          <div class="apply-hint" id="apply-hint" hidden>${t("apply_hint")}</div>
+          <button type="button" class="btn-apply" id="apply-weights">${t("apply")}</button>
+          <button type="button" class="btn-reset" id="reset-weights">${t("reset")}</button>
+          <div class="bands">
+            <div class="band"><i style="background:#15803D"></i>${t("band_high")}</div>
+            <div class="band"><i style="background:#B45309"></i>${t("band_mid")}</div>
+            <div class="band"><i style="background:#B91C1C"></i>${t("band_low")}</div>
+          </div>
+        </aside>
+      </div>
+    </div>`;
+  renderRankingRows();
+  paintWeights();
+  ["need", "speed", "grade", "cond"].forEach((key) => {
+    document.getElementById("w-" + key).addEventListener("input", (ev) => {
+      state.weightsDraft[key] = Number(ev.target.value);
+      paintWeights();
+    });
+  });
+  document.getElementById("apply-weights").addEventListener("click", () => {
+    state.weightsApplied = Object.assign({}, state.weightsDraft);
+    renderRankingRows();
+    paintWeights();
+  });
+  document.getElementById("reset-weights").addEventListener("click", () => {
+    state.weightsDraft = Object.assign({}, state.ranking.weights);
+    state.weightsApplied = Object.assign({}, state.ranking.weights);
+    renderRankingRows();
+    paintWeights();
+  });
+  document.getElementById("propose-buys").addEventListener("click", async () => {
+    state.budgetText = document.getElementById("budget").value;
+    const plan = await api("/api/plan", { budget: state.budgetText });
+    paintPlan(plan);
+  });
+  if (state.planShown) {
+    const plan = await api("/api/plan", { budget: state.budgetText });
+    paintPlan(plan);
+  }
+}
+
+function euroText(n) {
+  return "€" + dotted(n);
+}
+
+function paintPlan(plan) {
+  const card = document.getElementById("plan-card");
+  if (!card) return;
+  state.planShown = true;
+  const ret = String(plan.return_pct).replace(".", ",");
+  card.hidden = false;
+  card.innerHTML = `
+    <h2>${t("plan_title")}</h2>
+    <p>${esc(plan.summary)}</p>
+    <div class="ranking-scroll">
+      <table class="bid-table plan-table">
+        <thead><tr>
+          <th scope="col">${t("plan_car")}</th>
+          <th scope="col">${t("plan_bid")}</th>
+          <th scope="col">${t("plan_cost")}</th>
+          <th scope="col">${t("plan_sale")}</th>
+          <th scope="col">${t("plan_profit")}</th>
+        </tr></thead>
+        <tbody>${(plan.picks || []).map((row) => `<tr>
+          <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(row.sub)}</div></th>
+          <td class="plan-bid">¥${dotted(row.yen)}</td>
+          <td>${euroText(row.cost_eur)}</td>
+          <td>${euroText(row.sale_eur)}</td>
+          <td class="plan-profit">${euroText(row.profit_eur)}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>
+    <div class="plan-totals">
+      <div><div class="k">${t("plan_total")}</div><div class="v">${euroText(plan.total_eur)}</div></div>
+      <div><div class="k">${t("plan_left")}</div><div class="v">${euroText(plan.left_eur)}</div></div>
+      <div><div class="k">${t("plan_profit")}</div><div class="v">${euroText(plan.profit_eur)}</div></div>
+      <div><div class="k">${t("plan_return")}</div><div class="v">${esc(ret)}%</div></div>
+    </div>
+    <div class="plan-skipped">
+      <div class="plan-skipped-title">${t("plan_skipped")}</div>
+      ${(plan.skipped || []).map((row) => `<div><strong>${esc(row.title)}</strong><span>${esc(row.reason)}</span></div>`).join("")}
+    </div>`;
+}
+
+function chipClass(chip) {
+  return ["good", "check", "pending", "later", "fact"].includes(chip) ? chip : "fact";
+}
+
+function findingHtml(row) {
+  const link = row.href ? ` <a href="${esc(row.href)}" target="_blank" rel="noopener">${t("open")}</a>` : "";
+  return `<div class="finding"><span class="chip ${chipClass(row.chip)}">${t("chip_" + chipClass(row.chip))}</span><div><strong>${esc(row.title)}</strong><div class="finding-text">${esc(row.text)}${link}</div></div></div>`;
+}
+
+function rankingRowHtml(row, extra) {
+  const bid = row.score >= 50 && row.yen != null
+    ? `<span class="bid-yen">¥${dotted(row.yen)}</span><div class="bid-eur">≈ €${dotted(row.eur)}</div>`
+    : `<span class="bid-no">${t("no_bid")}</span>`;
+  return `<tr>
+      <td><span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span></td>
+      <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(row.sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
+      <td>${esc(row.why)}</td>
+      <td>${bid}</td>
+      <td>${extra}</td>
+    </tr>`;
+}
+
+async function renderFavourites() {
+  const page = document.getElementById("page");
+  const data = await api("/api/favourites");
+  const weights = state.weightsApplied || data.weights;
+  const share = weightShare(weights);
+  const sample = data.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
+  const rows = (data.cars || []).map((car) => Object.assign({}, car, { score: carScore(car, share) }));
+  const body = rows.length
+    ? `<div class="ranking-scroll"><table class="bid-table"><thead><tr>
+        <th scope="col" style="width:12%">${t("col_score")}</th>
+        <th scope="col" style="width:28%">${t("col_car")}</th>
+        <th scope="col" style="width:25%">${t("col_why")}</th>
+        <th scope="col" style="width:19%">${t("col_bid")}</th>
+        <th scope="col" style="width:16%"></th>
+      </tr></thead><tbody>${rows.map((row) => rankingRowHtml(row,
+        `<div class="fav-actions">${eyeLink("/report?id=" + encodeURIComponent(row.id) + "&from=favourites")}
+         <button type="button" class="remove-favourite" data-remove-favourite="${esc(row.id)}">${t("remove_favourite")}</button></div>`
+      )).join("")}</tbody></table></div>`
+    : `<p class="favourites-empty">${t("favourites_empty")}</p>`;
+  page.innerHTML = `
+    <div class="ranking-page">
+      <div class="ranking-head">
+        <h1>${t("favourites_title")}</h1>
+        ${sample}
+      </div>
+      <section class="ranking-card">${body}</section>
+    </div>`;
+  page.querySelectorAll("[data-remove-favourite]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await api("/api/favourites/remove", { id: btn.getAttribute("data-remove-favourite") });
+      await renderFavourites();
+    });
+  });
+}
+
+function reportShell(backHref, backLabel, sample, body) {
+  return `<div class="report-page"><div class="report-top"><a href="${backHref}">${backLabel}</a>${sample}</div>${body}</div>`;
+}
+
+function paintReportLoading(page, backHref, backLabel, sample, progress) {
+  const width = Math.max(8, Math.min(99, Number(progress) || 8));
+  page.innerHTML = reportShell(backHref, backLabel, sample, `
+    <section class="report-loading">
+      <p>${t("report_loading")}</p>
+      <div class="report-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${width}"><i style="width:${width}%"></i></div>
+    </section>`);
+}
+
+async function waitForReport(id, page, backHref, backLabel) {
+  let report = await api("/api/report?id=" + encodeURIComponent(id));
+  const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
+  if (report.status === "ready") return report;
+  paintReportLoading(page, backHref, backLabel, sample, report.progress);
+  report = await api("/api/report", { id });
+  while (report.status !== "ready") {
+    if (!location.pathname.startsWith("/report")) return null;
+    paintReportLoading(page, backHref, backLabel, sample, report.progress);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    report = await api("/api/report?id=" + encodeURIComponent(id));
+  }
+  return report;
+}
+
+async function renderReport() {
+  const page = document.getElementById("page");
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id") || "";
+  const fromFavourites = params.get("from") === "favourites";
+  const backHref = fromFavourites ? "/favourites" : "/ranking";
+  const backLabel = fromFavourites ? t("back_favourites") : t("back_ranking");
+  paintReportLoading(page, backHref, backLabel, "", 8);
+  const report = await waitForReport(id, page, backHref, backLabel);
+  if (!report) return;
+  const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
+  const lotOk = typeof report.lot_url === "string" && report.lot_url.startsWith("https://banzai24.com/");
+  const saved = ((await api("/api/favourites")).ids || []).includes(report.car_id);
+  const bidOk = report.score >= 50 && report.yen != null;
+  page.innerHTML = `
+    <div class="report-page">
+      <div class="report-top">
+        <a href="${backHref}">${backLabel}</a>
+        ${sample}
+      </div>
+      <section class="report-hero">
+        <div class="report-score" style="background:${scoreColor(report.score)}" role="img" aria-label="${esc(t("score_aria", { score: report.score }))}">
+          <strong>${report.score}</strong><span>${t("score_of")}</span>
+        </div>
+        <div class="report-title">
+          <h1>${esc(report.title)}</h1>
+          <p>${esc(report.facts)}</p>
+        </div>
+        <div class="report-bid">
+          <div class="verdict">${esc(report.verdict)}</div>
+          ${bidOk ? `<div class="upto">${t("bid_upto", { yen: "¥" + dotted(report.yen) })}</div>
+          <div class="costs">${t("bid_costs", { eur: "€" + dotted(report.eur) })}</div>` : `<div class="upto">${t("no_bid")}</div>`}
+        </div>
+      </section>
+      <section class="report-card">
+        <h2>${t("summary_title")}</h2>
+        <p>${esc(report.summary)}</p>
+      </section>
+      <div class="report-cols">
+        <section class="report-card">
+          <h2>${t("from_banzai")}</h2>
+          ${(report.banzai24 || []).map(findingHtml).join("")}
+        </section>
+        <section class="report-card">
+          <h2>${t("from_other")}</h2>
+          ${(report.other || []).map(findingHtml).join("")}
+        </section>
+      </div>
+      <section class="report-card">
+        <h2>${t("score_title")}</h2>
+        <div class="parts">
+          ${(report.parts || []).map((part) => `
+            <div>
+              <div class="part-top"><span>${t("weight_" + part.key)}</span><span>${part.points}/${part.share}</span></div>
+              <div class="bar"><i style="width:${Number(part.width) || 0}%"></i></div>
+            </div>`).join("")}
+        </div>
+      </section>
+      <div class="report-actions">
+        <button type="button" class="btn-apply" id="add-favourites"${saved ? " disabled" : ""}>${t("add_favourites")}</button>
+        ${lotOk ? `<a class="btn-quiet" href="${esc(report.lot_url)}" target="_blank" rel="noopener">${t("open_banzai")}</a>` : ""}
+        <button type="button" class="btn-quiet" id="print-report">${t("print")}</button>
+      </div>
+    </div>`;
+  document.getElementById("add-favourites").addEventListener("click", async () => {
+    const savedNow = await api("/api/favourites", { id: report.car_id });
+    if (savedNow.ok) location.href = "/favourites";
+  });
+  document.getElementById("print-report").addEventListener("click", () => window.print());
+}
+
+function stockFileOk(name) {
+  const lower = String(name || "").toLowerCase();
+  return lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv");
+}
+
+function stockTile(label, value, sub) {
+  return `<div class="stock-tile"><div class="k">${label}</div><div class="v">${esc(value)}</div><div class="s">${sub}</div></div>`;
+}
+
+function stockTemplate() {
+  const link = document.createElement("a");
+  link.href = "/api/stock-template";
+  link.download = "stock-template.xlsx";
+  link.click();
+}
+
+async function takeStockFile(file) {
+  if (!file) return;
+  if (!stockFileOk(file.name)) {
+    const err = document.getElementById("stock-err");
+    if (err) {
+      err.hidden = false;
+      err.textContent = t("stock_bad");
+    }
+    return;
+  }
+  await api("/api/stock", { file_name: file.name });
+  await renderStock();
+}
+
+async function renderStock() {
+  const page = document.getElementById("page");
+  const stock = await api("/api/stock");
+  const sample = stock.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
+  page.innerHTML = `
+    <div class="stock-page">
+      <div class="stock-head">
+        <h1>${t("stock_title")}</h1>
+        ${sample}
+      </div>
+      <section class="stock-card">
+        <div class="stock-drop" id="stock-drop">
+          <strong>${t("stock_drop")}</strong>
+          <button type="button" class="stock-pick" id="stock-pick">${t("stock_pick")}</button>
+          <input id="stock-file" type="file" accept=".xlsx,.xls,.csv" hidden>
+          <p>${t("stock_replace")}</p>
+        </div>
+        <p class="stock-err" id="stock-err" hidden></p>
+        <div class="stock-now">
+          <div><strong>${t("stock_now")}</strong> ${esc(t("stock_file", { name: stock.file_name, date: stock.file_date, count: stock.file_count }))}</div>
+          <button type="button" class="stock-template" id="stock-template"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 11l5 5 5-5"></path><path d="M5 20h14"></path></svg>${t("stock_template")}</button>
+        </div>
+      </section>
+      <section class="stock-card">
+        <h2>${t("stock_shows")}</h2>
+        <div class="stock-tiles">
+          ${stockTile(t("stock_in"), stock.in_stock, t("stock_on_way", { count: stock.on_the_way }))}
+          ${stockTile(t("stock_sold"), stock.sold, t("stock_since", { date: stock.sold_since }))}
+          ${stockTile(t("stock_days"), t("stock_days_n", { count: stock.avg_days }), t("stock_after"))}
+          ${stockTile(t("stock_fast"), stock.fastest_model, t("stock_days_n", { count: stock.fastest_days }))}
+          ${stockTile(t("stock_most"), stock.most_model, t("stock_cars_n", { count: stock.most_count }))}
+          ${stockTile(t("stock_low"), stock.running_out_model, t("stock_left", { count: stock.running_out_left }))}
+        </div>
+      </section>
+      <a class="stock-next" href="/cars">${t("to_cars")}</a>
+    </div>`;
+  const drop = document.getElementById("stock-drop");
+  const input = document.getElementById("stock-file");
+  document.getElementById("stock-pick").addEventListener("click", () => input.click());
+  input.addEventListener("change", () => takeStockFile(input.files && input.files[0]));
+  drop.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    drop.classList.add("over");
+  });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    drop.classList.remove("over");
+    takeStockFile(event.dataTransfer && event.dataTransfer.files[0]);
+  });
+  document.getElementById("stock-template").addEventListener("click", stockTemplate);
+}
+
+async function render() {
+  const path = location.pathname;
+  if (path === "/" || path === "/cars") return renderCars();
+  if (path === "/ranking" || path.startsWith("/ranking")) return renderRanking();
+  if (path === "/favourites" || path.startsWith("/favourites")) return renderFavourites();
+  if (path === "/report" || path.startsWith("/report")) return renderReport();
+  if (path === "/stock" || path.startsWith("/stock")) return renderStock();
+  if (path === "/settings" || path.startsWith("/settings")) return renderSettings();
+  document.getElementById("page").innerHTML = "";
+}
+
+const PROMPT_ORDER = [
+  ["sheet", "prompt_sheet"],
+  ["full", "prompt_full"],
+  ["plan", "prompt_plan"],
+];
+const PROMPT_VARS = [
+  ["{{budget}}", "prompt_var_budget"],
+  ["{{costs}}", "prompt_var_costs"],
+  ["{{stock_summary}}", "prompt_var_stock"],
+  ["{{sales_stats}}", "prompt_var_sales"],
+  ["{{candidates}}", "prompt_var_candidates"],
+  ["{{weights}}", "prompt_var_weights"],
+];
+const COST_FIELDS = [
+  ["yen_per_eur", "cost_rate"],
+  ["auction_fee_yen", "cost_auction"],
+  ["agent_fee_yen", "cost_agent"],
+  ["inland_yen", "cost_inland"],
+  ["freight_eur", "cost_ship"],
+  ["insurance_pct", "cost_ins"],
+  ["duty_pct", "cost_duty"],
+  ["vat_pct", "cost_vat"],
+  ["registration_eur", "cost_reg"],
+  ["preparation_eur", "cost_prep"],
+  ["min_profit_pct", "cost_margin"],
+];
+
+function costShown(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && Math.abs(n) >= 1000 ? dotted(n) : String(value ?? "");
+}
+
+async function renderSettings(openId) {
+  const page = document.getElementById("page");
+  const data = await api("/api/settings");
+  const costs = await api("/api/costs");
+  const editing = openId || "plan";
+  const rows = PROMPT_ORDER.map(([id, label]) => {
+    if (id === editing) {
+      const fields = id === "plan" ? `
+        <div class="prompt-fields-title">${t("prompt_fields")}</div>
+        <div class="prompt-fields">${PROMPT_VARS.map(([name, what]) => `<span><code>${esc(name)}</code> ${t(what)}</span>`).join("")}</div>` : "";
+      return `<div class="prompt-open">
+        <div class="prompt-open-head"><label for="prompt-text">${t(label)}</label><span class="prompt-editing">${t("prompt_editing")}</span></div>
+        <textarea id="prompt-text" rows="${id === "plan" ? 26 : 12}"></textarea>
+        ${fields}
+        <div class="settings-actions">
+          <button type="button" class="settings-save" id="prompt-save">${t("settings_save")}</button>
+          <button type="button" class="settings-quiet" id="prompt-reset">${t("reset")}</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="prompt-row"><strong>${t(label)}</strong><button type="button" class="prompt-edit" data-prompt="${id}">${t("prompt_edit")}</button></div>`;
+  }).join("");
+  page.innerHTML = `
+    <div class="settings-page">
+      <h1>${t("settings_title")}</h1>
+      <section class="settings-card">
+        <h2>${t("settings_account")}</h2>
+        <div class="settings-account">
+          <div>
+            <div class="settings-phone">${esc(data.phone_masked)}</div>
+            ${data.logged_in ? `<div class="settings-until">${t("settings_until", { date: data.connected_until })}</div>` : ""}
+          </div>
+          <button type="button" class="settings-quiet" id="settings-logout"${data.logged_in ? "" : " disabled"}>${t("settings_logout")}</button>
+        </div>
+      </section>
+      <section class="settings-card">
+        <h2>${t("settings_ai")}</h2>
+        <div class="settings-grid">
+          <label>${t("settings_provider")}<select id="ai-service">${(data.ai_providers || []).map((row) => `<option value="${esc(row.name)}"${row.name === data.ai_provider ? " selected" : ""}>${esc(row.name)}</option>`).join("")}</select></label>
+          <label>${t("settings_model")}<select id="ai-model"></select></label>
+        </div>
+        <label>${t("settings_key")}<input id="ai-key" value="${esc(data.ai_key_masked)}"></label>
+        <div class="settings-actions">
+          <button type="button" class="settings-save" id="ai-save">${t("settings_save")}</button>
+          <button type="button" class="settings-quiet" id="ai-test">${t("settings_test")}</button>
+          <span class="settings-ok" id="ai-ok"${data.ai_ok ? "" : " hidden"}>${t("settings_ok")}</span>
+        </div>
+      </section>
+      <section class="settings-card">
+        <div class="settings-costs-head"><h2>${t("settings_costs")}</h2>${costs.sample ? `<span class="sample-tag">${t("sample")}</span>` : ""}</div>
+        <div class="settings-grid">
+          ${COST_FIELDS.map(([key, label]) => `<label>${t(label)}<input id="cost-${key}" value="${esc(costShown(costs[key]))}"></label>`).join("")}
+        </div>
+        <div><button type="button" class="settings-save" id="costs-save">${t("settings_save")}</button></div>
+      </section>
+      <section class="settings-card settings-prompts">
+        <h2>${t("settings_prompts")}</h2>
+        ${rows}
+      </section>
+    </div>`;
+  document.getElementById("prompt-text").value = data.prompts[editing] || "";
+  const providerSelect = document.getElementById("ai-service");
+  const modelSelect = document.getElementById("ai-model");
+  const fillModels = () => {
+    const chosen = (data.ai_providers || []).find((row) => row.name === providerSelect.value);
+    const models = (chosen && chosen.models) || [];
+    const current = models.includes(data.ai_model) ? data.ai_model : models[0] || "";
+    modelSelect.innerHTML = models.map((name) => `<option value="${esc(name)}"${name === current ? " selected" : ""}>${esc(name)}</option>`).join("");
+  };
+  fillModels();
+  providerSelect.addEventListener("change", () => {
+    data.ai_model = "";
+    fillModels();
+  });
+  document.getElementById("settings-logout").addEventListener("click", async () => {
+    await api("/api/settings/logout", {});
+    await renderSettings(editing);
+  });
+  document.getElementById("ai-save").addEventListener("click", async () => {
+    await api("/api/settings", {
+      provider: document.getElementById("ai-service").value,
+      model: document.getElementById("ai-model").value,
+      key: document.getElementById("ai-key").value,
+    });
+    await renderSettings(editing);
+  });
+  document.getElementById("costs-save").addEventListener("click", async () => {
+    const values = {};
+    COST_FIELDS.forEach(([key]) => { values[key] = document.getElementById("cost-" + key).value; });
+    await api("/api/costs", values);
+    await renderSettings(editing);
+  });
+  document.getElementById("ai-test").addEventListener("click", async () => {
+    const result = await api("/api/settings/test", {});
+    document.getElementById("ai-ok").hidden = !result.ok;
+  });
+  page.querySelectorAll("[data-prompt]").forEach((btn) => {
+    btn.addEventListener("click", () => renderSettings(btn.getAttribute("data-prompt")));
+  });
+  document.getElementById("prompt-save").addEventListener("click", async () => {
+    await api("/api/settings/prompt", { id: editing, text: document.getElementById("prompt-text").value });
+    await renderSettings(editing);
+  });
+  document.getElementById("prompt-reset").addEventListener("click", async () => {
+    await api("/api/settings/prompt/reset", { id: editing });
+    await renderSettings(editing);
+  });
+}
+
+async function boot() {
+  state.labels = await api("/api/labels?lang=" + encodeURIComponent(state.lang));
+  applyLabels();
+  markNav();
+  await render();
+  document.querySelectorAll(".lang button").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      state.lang = btn.getAttribute("data-lang");
+      localStorage.setItem("lotcheck-lang", state.lang);
+      state.labels = await api("/api/labels?lang=" + encodeURIComponent(state.lang));
+      applyLabels();
+      await render();
+    });
+  });
+}
+
+boot();

@@ -1,0 +1,9 @@
+bot.sqlite3
+.env
+banzai_token.json
+web/favourites.json
+web/stock.json
+web/settings.json
+__pycache__/
+.venv/
+browser-profile/
