@@ -67,7 +67,7 @@ class RankingTests(unittest.TestCase):
 
     def setUp(self):
         search._pages.clear()
-        search._session.update(cars=[], found=None, incomplete=False, urls=[])
+        search._session.update(cars=[], found=None, incomplete=False, urls=[], form=None, searches=[])
         search.BUDGET = 40
         if os.path.exists(self.fav_path):
             os.remove(self.fav_path)
@@ -179,7 +179,7 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(saved["ids"], [car_id])
         self.stop_server()
         search._pages.clear()
-        search._session.update(cars=[], found=None, incomplete=False, urls=[])
+        search._session.update(cars=[], found=None, incomplete=False, urls=[], form=None, searches=[])
         self.start_server()
         status, body = self.get("/api/favourites")
         self.assertEqual(status, 200)

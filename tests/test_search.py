@@ -47,7 +47,7 @@ class SearchTests(unittest.TestCase):
 
     def setUp(self):
         search._pages.clear()
-        search._session.update(cars=[], found=None, incomplete=False, urls=[])
+        search._session.update(cars=[], found=None, incomplete=False, urls=[], form=None, searches=[])
         search.BUDGET = 40
         with open(self.token_path, "w", encoding="utf-8") as f:
             json.dump({"raw": "", "token": "test-token", "expires_at": time.time() + 3600}, f)
@@ -58,6 +58,13 @@ class SearchTests(unittest.TestCase):
                                      headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
+                return r.status, json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read().decode())
+
+    def get(self, path):
+        try:
+            with urllib.request.urlopen(self.base + path, timeout=20) as r:
                 return r.status, json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read().decode())
@@ -107,8 +114,44 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(body, {"ok": False, "error": "signed_out"})
         self.assertNotIn("found", body)
 
+    def test_reload_shows_the_filters_of_the_remembered_search(self):
+        status, body = self.find("small")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["found"], 1)
+        status, cars = self.get("/api/cars")
+        self.assertEqual(status, 200)
+        main = {row["id"]: row["value"] for row in cars["main"]}
+        self.assertEqual(main["make"], "TOYOTA")
+        self.assertEqual(main["model"], ["AQUA"])
+        self.assertEqual(main["y1"], "2018")
+        self.assertEqual(main["y2"], "2018")
+        self.assertEqual(main["k1"], "150000")
+        self.assertEqual(main["k2"], "160000")
+        self.assertEqual(cars["found"], 1)
+        self.assertIn("/TOYOTA/AQUA", cars["url"])
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/cars", wait_until="domcontentloaded")
+            page.wait_for_selector("#find", timeout=15000)
+            self.assertEqual(page.locator("#f-make").inner_text(), "TOYOTA")
+            self.assertIn("AQUA", page.locator("#f-model").inner_text())
+            self.assertEqual(page.locator("#f-y1").inner_text(), "2018")
+            self.assertIn("1", page.locator("#found-count").inner_text())
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_selector("#find", timeout=15000)
+            self.assertEqual(page.locator("#f-make").inner_text(), "TOYOTA")
+            self.assertIn("AQUA", page.locator("#f-model").inner_text())
+            self.assertIn("150", page.locator("#f-k1").inner_text())
+            self.assertIn("1", page.locator("#found-count").inner_text())
+            page.locator("#clear").click()
+            page.wait_for_function("() => document.getElementById('found-bar').hidden")
+            self.assertEqual(page.locator("#f-make").inner_text(), "Όλα")
+            browser.close()
+
     def test_cars_page_does_not_show_the_sample_count(self):
-        search._session.update(cars=[], found=None, incomplete=False, urls=[])
+        search._session.update(cars=[], found=None, incomplete=False, urls=[], form=None, searches=[])
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             browser = p.chromium.launch()

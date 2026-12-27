@@ -104,7 +104,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"url": data.search_url(body)})
         if parsed.path == "/api/find":
             urls = body.get("urls")
-            return self.send_json(data.find_cars(urls if urls is not None else (body.get("url") or "")))
+            return self.send_json(data.find_cars(urls if urls is not None else (body.get("url") or ""), body.get("form"), body.get("searches")))
+        if parsed.path == "/api/search/clear":
+            return self.send_json(data.clear_search())
         if parsed.path == "/api/lot-url":
             url = body.get("url") or ""
             return self.send_json({"ok": data.lot_url_ok(url), "url": url})

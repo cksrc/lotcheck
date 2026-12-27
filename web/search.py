@@ -15,11 +15,21 @@ BUDGET = 40
 PAUSE = 1.5
 
 _pages = {}
-_session = {"cars": [], "found": None, "incomplete": False, "urls": []}
+_session = {"cars": [], "found": None, "incomplete": False, "urls": [], "form": None, "searches": []}
 
 
 def session():
     return dict(_session)
+
+
+def remember(form, searches):
+    _session["form"] = form
+    _session["searches"] = list(searches or [])
+
+
+def clear():
+    _pages.clear()
+    _session.update(cars=[], found=None, incomplete=False, urls=[], form=None, searches=[])
 
 
 def _download(url):

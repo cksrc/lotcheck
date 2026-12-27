@@ -319,7 +319,8 @@ async function renderCars() {
   const page = document.getElementById("page");
   const stock = await api("/api/stock-line");
   state.cars = await api("/api/cars");
-  if (state.searches == null) state.searches = state.cars.searches || [];
+  if (state.cars.found != null) state.searches = state.cars.searches || [];
+  else if (state.searches == null) state.searches = [];
   state.found = state.cars.found;
   state.incomplete = !!state.cars.incomplete;
   page.innerHTML = `
@@ -427,7 +428,7 @@ function bindCars() {
     bar.innerHTML = loadingHtml(t("found_searching"));
     try {
       const urls = state.searches.length ? state.searches.map((row) => row.url) : [await refreshUrl()];
-      const res = await api("/api/find", { urls });
+      const res = await api("/api/find", { urls, form: readCarsForm(), searches: state.searches });
       state.found = res.found;
       state.incomplete = !!res.incomplete;
       state.rankingAll = false;
@@ -445,7 +446,7 @@ function bindCars() {
     state.searches = [];
     state.found = null;
     state.incomplete = false;
-    state.cars = await api("/api/cars");
+    state.cars = await api("/api/search/clear", {});
     await renderCars();
     document.getElementById("found-bar").hidden = true;
   });

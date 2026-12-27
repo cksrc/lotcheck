@@ -26,7 +26,7 @@ This list will grow as each screen is built. The back end will later replace the
 ### `cars_form()`
 
 - Input: none.
-- Output: main filters, more filters, only_new, found count, `incomplete`, filter catalogs, saved `searches`, and the search `url`. `found` is null until a search has run. Catalogs hold the dropdown and multi-select choices. Country and section stay fixed at Japan auctions. Each saved search is one banzai24 address. The filter lists are still sample data.
+- Output: main filters, more filters, only_new, found count, `incomplete`, filter catalogs, saved `searches`, and the search `url`. `found` is null until a search has run. After a search, the filters, the search list, and the address are the ones that produced that result. Catalogs hold the dropdown and multi-select choices. Country and section stay fixed at Japan auctions. Each saved search is one banzai24 address. The filter lists are still sample data.
 
 ### `search_url(form)`
 
@@ -37,7 +37,8 @@ This list will grow as each screen is built. The back end will later replace the
 ### `find_cars(url)`
 
 - Input: one search address, or a list of search addresses.
-- Output: `{ "ok": bool, "found": number, "incomplete": bool, "urls": [string] }`. The search is downloaded with the saved login. One page holds 20 lots, so a full page is split by mileage, with at most 40 requests per search. Lots from several searches are joined by lot id. `incomplete` is true when the request cap stops the count. Addresses outside `https://banzai24.com/` are refused. The found cars stay for the session. Before the first search, `cars_form()` returns `found: null`.
+- Output: `{ "ok": bool, "found": number, "incomplete": bool, "urls": [string] }`. The search is downloaded with the saved login. One page holds 20 lots, so a full page is split by mileage, with at most 40 requests per search. Lots from several searches are joined by lot id. `incomplete` is true when the request cap stops the count. Addresses outside `https://banzai24.com/` are refused. The found cars, the filters, and the search list stay for the session. Before the first search, `cars_form()` returns `found: null`.
+- `POST /api/search/clear` forgets the session search and returns the empty `cars_form()`.
 
 ### `lot_url_ok(url)`
 
@@ -184,7 +185,8 @@ When there is no valid saved token, every `/api/` call except `/api/labels` and 
 - `GET /api/login` → `login_status()`
 - `GET /api/settings` → `settings()`
 - `POST /api/search-url` → `{ "url": search_url(form) }`
-- `POST /api/find` → `find_cars(url)` or `find_cars(urls)`
+- `POST /api/find` → `find_cars(url)` or `find_cars(urls)`. The body may also send the form and the search list that produced those addresses.
+- `POST /api/search/clear` → `clear_search()`
 - `POST /api/lot-url` → `{ "ok": lot_url_ok(url) }`
 - `POST /api/favourites` → `add_favourite(id)`
 - `POST /api/favourites/remove` → `remove_favourite(id)`

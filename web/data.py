@@ -1,5 +1,5 @@
 """One data layer for the LotCheck front end. Search, ranking, and favourites use the live session. Other screens still use sample data."""
-import json, os, re, time, zipfile
+import json, os, re, time, urllib.parse, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -129,19 +129,113 @@ def replace_stock(file_name):
     return out
 
 
-def cars_form():
+def _blank_form():
     cars = fixtures()["cars"]
     return {
+        "country": cars["country"],
+        "section": cars["section"],
+        "main": [{"id": row["id"], "value": [] if isinstance(row.get("value"), list) else ""} for row in cars["main"]],
+        "more": [{"id": row["id"], "value": [] if isinstance(row.get("value"), list) else ""} for row in cars["more"]],
+        "only_new": False,
+    }
+
+
+def _set_field(rows, field_id, value):
+    for row in rows:
+        if row["id"] == field_id:
+            row["value"] = value
+            return
+
+
+def form_from_url(url):
+    form = _blank_form()
+    parts = urllib.parse.urlsplit(url or "")
+    bits = [urllib.parse.unquote(bit).replace("_", " ") for bit in parts.path.split("/") if bit]
+    if len(bits) >= 2:
+        _set_field(form["main"], "make", bits[1])
+    models = []
+    if len(bits) >= 3:
+        models.append(bits[2])
+    query = urllib.parse.parse_qs(parts.query)
+    for extra in query.get("models") or []:
+        name = urllib.parse.unquote(extra).replace("_", " ")
+        if name and name not in models:
+            models.append(name)
+    if models:
+        _set_field(form["main"], "model", models)
+    pairs = (
+        ("main", "y1", "yearStart"),
+        ("main", "y2", "yearEnd"),
+        ("main", "k1", "mileageStart"),
+        ("main", "k2", "mileageEnd"),
+        ("more", "wheel", "steeringWheelSide"),
+        ("more", "cc1", "engineCapacityStart"),
+        ("more", "cc2", "engineCapacityEnd"),
+        ("more", "hp1", "enginePowerStart"),
+        ("more", "hp2", "enginePowerEnd"),
+        ("more", "lot", "lotNumber"),
+        ("more", "mod", "modelGrade"),
+        ("more", "body", "modelType"),
+    )
+    for group, field_id, key in pairs:
+        values = query.get(key) or []
+        if values:
+            _set_field(form[group], field_id, values[0])
+    many = (
+        ("gear", "transmissions"),
+        ("drive", "drivetrains"),
+        ("color", "color"),
+        ("house", "auctions"),
+        ("rating", "gradeOrigin"),
+        ("status", "status"),
+        ("tag", "tag"),
+    )
+    for field_id, key in many:
+        values = [item for item in (query.get(key) or []) if item]
+        if values:
+            _set_field(form["more"], field_id, values)
+    form["only_new"] = "4" in (query.get("tag") or [])
+    if query.get("countryISO"):
+        form["country"] = query["countryISO"][0]
+    if query.get("source"):
+        form["section"] = query["source"][0]
+    return form
+
+
+def _saved_form():
+    saved = search.session().get("form")
+    if isinstance(saved, dict) and saved.get("main"):
+        return saved
+    urls = search.session().get("urls") or []
+    if urls:
+        return form_from_url(urls[0])
+    return None
+
+
+def cars_form():
+    cars = fixtures()["cars"]
+    saved = _saved_form()
+    form = saved or {
         "country": cars["country"],
         "section": cars["section"],
         "main": cars["main"],
         "more": cars["more"],
         "only_new": cars["only_new"],
+    }
+    searches = search.session().get("searches")
+    if not isinstance(searches, list):
+        searches = []
+    return {
+        "country": form.get("country") or cars["country"],
+        "section": form.get("section") or cars["section"],
+        "main": form["main"],
+        "more": form["more"],
+        "only_new": bool(form.get("only_new")),
         "found": search.session()["found"],
         "incomplete": search.session()["incomplete"],
         "catalogs": cars["catalogs"],
-        "searches": cars.get("searches") or [],
-        "url": search_url(cars),
+        "searches": searches,
+        "url": search_url(form),
     }
 
 
@@ -216,12 +310,23 @@ def search_url(form):
     return "https://banzai24.com" + path + (("?" + "&".join(query)) if query else "")
 
 
-def find_cars(url):
+def find_cars(url, form=None, searches=None):
     urls = url if isinstance(url, list) else [url]
     host_ok = bool(urls) and all(isinstance(item, str) and item.startswith("https://banzai24.com/") for item in urls)
     if not host_ok:
         return {"ok": False, "found": 0, "incomplete": False, "urls": urls}
-    return search.find(urls)
+    result = search.find(urls)
+    kept = form if isinstance(form, dict) and form.get("main") else form_from_url(urls[0])
+    rows = searches if isinstance(searches, list) else []
+    if not rows:
+        rows = [{"title": "", "url": item, "key": item} for item in urls]
+    search.remember(kept, rows)
+    return result
+
+
+def clear_search():
+    search.clear()
+    return cars_form()
 
 
 def lot_url_ok(url):
