@@ -1118,7 +1118,10 @@ async function renderLogin(view, known) {
     return renderLogin("phone", reply);
   }));
   const field = page.querySelector("input");
-  if (field) field.focus();
+  if (field) {
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
   if (step === "window") waitForLoginWindow();
 }
 
