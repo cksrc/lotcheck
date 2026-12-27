@@ -13,15 +13,15 @@
     "main": [
       {
         "id": "make",
-        "value": "TOYOTA"
+        "value": ""
       },
       {
         "id": "model",
-        "value": ["HARRIER"]
+        "value": []
       },
       {
         "id": "y1",
-        "value": "2023"
+        "value": ""
       },
       {
         "id": "y2",
@@ -33,7 +33,7 @@
       },
       {
         "id": "k2",
-        "value": "45000"
+        "value": ""
       }
     ],
     "more": [
@@ -83,7 +83,7 @@
       },
       {
         "id": "body",
-        "value": "AXUP85"
+        "value": ""
       },
       {
         "id": "rating",

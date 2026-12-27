@@ -10,6 +10,21 @@ const state = {
   weightsApplied: null,
 };
 
+function loadingHtml(message, progress) {
+  const known = progress != null && progress !== "";
+  const width = known ? Math.max(8, Math.min(99, Number(progress) || 8)) : 35;
+  const value = known ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${width}"` : "";
+  return `<section class="loading" role="status">
+    <p>${esc(message || "")}</p>
+    <div class="loading-bar${known ? "" : " wait"}" role="progressbar"${value}><i style="width:${width}%"></i></div>
+  </section>`;
+}
+
+function showLoading(message) {
+  const page = document.getElementById("page");
+  if (page) page.innerHTML = loadingHtml(message || "");
+}
+
 function t(key, vars) {
   let s = state.labels[key] || key;
   if (vars) Object.keys(vars).forEach((k) => { s = s.replace("{" + k + "}", vars[k]); });
@@ -280,6 +295,13 @@ function searchTitle(form) {
   return [main.make || t("filter_all")].concat(models).join(" ");
 }
 
+function foundHtml() {
+  if (state.found == null) return "";
+  return `<h2 id="found-count">${t("found", { count: state.found })}</h2>
+    <p class="err" id="found-incomplete" ${state.incomplete ? "" : "hidden"}>${t("found_incomplete")}</p>
+    <a href="/ranking" id="score-them" ${state.found ? "" : "hidden"}>${t("score_them", { count: state.found || 0 })}</a>`;
+}
+
 function renderSearchList() {
   const box = document.getElementById("search-list");
   if (!box) return;
@@ -328,11 +350,7 @@ async function renderCars() {
           <button type="button" class="btn-clear" id="clear" data-i18n="clear">${t("clear")}</button>
         </div>
       </section>
-      <section class="found" id="found-bar" ${state.found == null ? "hidden" : ""}>
-        <h2 id="found-count">${state.found == null ? "" : t("found", { count: state.found })}</h2>
-        <p class="err" id="found-incomplete" ${state.incomplete ? "" : "hidden"}>${t("found_incomplete")}</p>
-        <a href="/ranking" id="score-them" ${state.found ? "" : "hidden"}>${t("score_them", { count: state.found || 0 })}</a>
-      </section>
+      <section class="found" id="found-bar" ${state.found == null ? "hidden" : ""}>${foundHtml()}</section>
     </div>`;
   bindCars();
   renderSearchList();
@@ -402,20 +420,33 @@ function bindCars() {
         return;
       }
     }
-    const urls = state.searches.length ? state.searches.map((row) => row.url) : [await refreshUrl()];
-    const res = await api("/api/find", { urls });
-    state.found = res.found;
-    state.incomplete = !!res.incomplete;
-    document.getElementById("found-bar").hidden = !res.ok;
-    document.getElementById("found-count").textContent = t("found", { count: res.found });
-    document.getElementById("found-incomplete").hidden = !res.incomplete;
-    document.getElementById("score-them").hidden = !res.found;
-    document.getElementById("score-them").textContent = t("score_them", { count: res.found });
+    const button = document.getElementById("find");
+    button.disabled = true;
+    const bar = document.getElementById("found-bar");
+    bar.hidden = false;
+    bar.innerHTML = loadingHtml(t("found_searching"));
+    try {
+      const urls = state.searches.length ? state.searches.map((row) => row.url) : [await refreshUrl()];
+      const res = await api("/api/find", { urls });
+      state.found = res.found;
+      state.incomplete = !!res.incomplete;
+      bar.hidden = !res.ok;
+      bar.innerHTML = foundHtml();
+    } catch (err) {
+      showCarsError(t("found_failed"));
+      bar.hidden = state.found == null;
+      if (state.found != null) bar.innerHTML = foundHtml();
+    } finally {
+      button.disabled = false;
+    }
   });
   document.getElementById("clear").addEventListener("click", async () => {
     state.searches = [];
+    state.found = null;
+    state.incomplete = false;
     state.cars = await api("/api/cars");
     await renderCars();
+    document.getElementById("found-bar").hidden = true;
   });
   document.getElementById("one-go").addEventListener("click", async () => {
     const url = document.getElementById("one-link").value.trim();
@@ -713,12 +744,7 @@ function reportShell(backHref, backLabel, sample, body) {
 }
 
 function paintReportLoading(page, backHref, backLabel, sample, progress) {
-  const width = Math.max(8, Math.min(99, Number(progress) || 8));
-  page.innerHTML = reportShell(backHref, backLabel, sample, `
-    <section class="report-loading">
-      <p>${t("report_loading")}</p>
-      <div class="report-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${width}"><i style="width:${width}%"></i></div>
-    </section>`);
+  page.innerHTML = reportShell(backHref, backLabel, sample, loadingHtml(t("report_loading"), progress));
 }
 
 async function waitForReport(id, page, backHref, backLabel) {
@@ -739,7 +765,7 @@ async function waitForReport(id, page, backHref, backLabel) {
 async function renderListing() {
   const page = document.getElementById("page");
   const url = new URLSearchParams(location.search).get("url") || "";
-  page.innerHTML = "";
+  showLoading(t("loading"));
   const data = await api("/api/listing?url=" + encodeURIComponent(url));
   if (!data.ok) {
     page.innerHTML = `<div class="listing-page"><a href="/cars">${t("back_cars")}</a><p class="listing-err">${t("listing_err_" + (data.error || "unreachable"))}</p></div>`;
@@ -912,6 +938,7 @@ async function renderStock() {
 
 async function render() {
   const path = location.pathname;
+  showLoading(state.labels.loading || "");
   if (!(await api("/api/login")).logged_in) return renderLogin();
   if (path === "/login") return location.replace("/cars");
   showLogin(false);
@@ -1166,6 +1193,7 @@ async function waitForLoginWindow() {
 }
 
 async function boot() {
+  showLoading("");
   state.labels = await api("/api/labels?lang=" + encodeURIComponent(state.lang));
   applyLabels();
   markNav();
