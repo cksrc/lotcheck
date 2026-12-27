@@ -6,6 +6,7 @@ from xml.sax.saxutils import escape
 
 import listing as live
 import login
+import search
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -136,7 +137,8 @@ def cars_form():
         "main": cars["main"],
         "more": cars["more"],
         "only_new": cars["only_new"],
-        "found": cars["found"],
+        "found": search.session()["found"],
+        "incomplete": search.session()["incomplete"],
         "catalogs": cars["catalogs"],
         "searches": cars.get("searches") or [],
         "url": search_url(cars),
@@ -218,8 +220,8 @@ def find_cars(url):
     urls = url if isinstance(url, list) else [url]
     host_ok = bool(urls) and all(isinstance(item, str) and item.startswith("https://banzai24.com/") for item in urls)
     if not host_ok:
-        return {"ok": False, "found": 0, "urls": urls}
-    return {"ok": True, "found": fixtures()["cars"]["found"], "urls": urls}
+        return {"ok": False, "found": 0, "incomplete": False, "urls": urls}
+    return search.find(urls)
 
 
 def lot_url_ok(url):

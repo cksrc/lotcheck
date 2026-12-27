@@ -13,6 +13,11 @@ def scrub(page):
     return text
 
 
+def holds_secret(page):
+    text = page or ""
+    return bool(re.search(r"\+?357\d{8}", text) or re.search(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", text))
+
+
 def save(name, page):
     os.makedirs(RECORDED, exist_ok=True)
     path = os.path.join(RECORDED, name)

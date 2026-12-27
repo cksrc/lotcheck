@@ -1,0 +1,53 @@
+{
+  "small": {
+    "url": "https://banzai24.com/en/TOYOTA/AQUA?yearStart=2018&yearEnd=2018&mileageStart=150000&mileageEnd=160000&source=auctions&countryISO=JP",
+    "found": 1,
+    "ids": [
+      "01a2b0f6-9e56-774d-bc9f-18e8485e5d13"
+    ],
+    "incomplete": false
+  },
+  "many": {
+    "url": "https://banzai24.com/en/TOYOTA/AQUA?source=auctions&countryISO=JP",
+    "found": 30,
+    "ids": [
+      "01a2a6ad-934b-7a8c-9a99-7fc4b3860335",
+      "01a2ac09-040c-741a-8448-9f85c6ec22f3",
+      "01a2ac77-cd0c-7b81-a68e-50208b4e56c8",
+      "01a2ac77-cd1d-7982-8e04-b03702381834",
+      "01a2acae-bdc7-78e8-a2de-138a7a386775",
+      "01a2afe3-f6d1-7e20-b7cc-b369a8d4e3d7",
+      "01a2afe3-f7fe-7d93-86f1-93341c445d10",
+      "01a2afe3-f809-755d-8d09-4cd0efb72cb1",
+      "01a2afe3-f810-79db-8da6-caeb04bb665e",
+      "01a2afe3-f816-7517-9935-145db1e4d3fb",
+      "01a2afe3-f828-7b40-9e65-46c1a1b5a7e8",
+      "01a2afe3-f854-7828-9d90-3c575dae413b",
+      "01a2afe3-f85c-7d88-b33e-a74b57466228",
+      "01a2afe3-f87a-73a6-86cb-2e7f1dbd268b",
+      "01a2afe3-f8a6-70c9-86c8-126c95d36493",
+      "01a2afe3-f8b0-795d-8310-37c61f8b828e",
+      "01a2afe3-f8f5-7c8a-bf28-925d7495497c",
+      "01a2afe3-f926-7103-af74-21c9961aaaf3",
+      "01a2afe3-f92a-704b-8db5-f5d8052b9c8a",
+      "01a2afe3-f932-716e-bd30-cef7d8daace8",
+      "01a2b0c0-9922-7d56-ba1e-8094e49f0f40",
+      "01a2b0f6-9e56-774d-bc9f-18e8485e5d13",
+      "01a2b0f6-9ec5-728a-98d8-203ed9294878",
+      "01a2b164-7d0f-71e7-b0ee-28a971f646c8",
+      "01a2b576-57eb-75ce-8c51-7eee1dc1608c",
+      "01a2b588-a92d-716b-be6b-cc4786af288c",
+      "01a2b58c-7f67-72a6-b008-24afcdadcfa4",
+      "01a2b5ad-4794-7443-8315-c007e4ec1ee6",
+      "01a2b5e4-3668-76c8-864b-c663f61b90d5",
+      "01a2b689-010d-7ef8-954c-c165227d272d"
+    ],
+    "incomplete": false
+  },
+  "none": {
+    "url": "https://banzai24.com/en/TOYOTA/AQUA?yearStart=2023&yearEnd=2023&source=auctions&countryISO=JP",
+    "found": 0,
+    "ids": [],
+    "incomplete": false
+  }
+}

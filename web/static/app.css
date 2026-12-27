@@ -307,6 +307,7 @@ main.page { flex: 1; }
   align-items: center;
   justify-content: space-between;
 }
+.found[hidden], .found a[hidden], .found .err[hidden] { display: none; }
 .found h2 { margin: 0; font-size: 26px; font-weight: 800; }
 .found a {
   min-height: 64px;

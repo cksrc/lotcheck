@@ -1,0 +1,10 @@
+{
+  "https://banzai24.com/en/TOYOTA/AQUA?yearStart=2018&yearEnd=2018&mileageStart=150000&mileageEnd=160000&source=auctions&countryISO=JP": "search-1.html",
+  "https://banzai24.com/en/TOYOTA/AQUA?source=auctions&countryISO=JP": "search-2.html",
+  "https://banzai24.com/en/TOYOTA/AQUA?source=auctions&countryISO=JP&mileageStart=0&mileageEnd=400000": "search-3.html",
+  "https://banzai24.com/en/TOYOTA/AQUA?source=auctions&countryISO=JP&mileageStart=0&mileageEnd=200000": "search-4.html",
+  "https://banzai24.com/en/TOYOTA/AQUA?source=auctions&countryISO=JP&mileageStart=0&mileageEnd=100000": "search-5.html",
+  "https://banzai24.com/en/TOYOTA/AQUA?source=auctions&countryISO=JP&mileageStart=100001&mileageEnd=200000": "search-6.html",
+  "https://banzai24.com/en/TOYOTA/AQUA?source=auctions&countryISO=JP&mileageStart=200001&mileageEnd=400000": "search-7.html",
+  "https://banzai24.com/en/TOYOTA/AQUA?yearStart=2023&yearEnd=2023&source=auctions&countryISO=JP": "search-8.html"
+}

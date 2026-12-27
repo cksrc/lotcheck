@@ -299,6 +299,7 @@ async function renderCars() {
   state.cars = await api("/api/cars");
   if (state.searches == null) state.searches = state.cars.searches || [];
   state.found = state.cars.found;
+  state.incomplete = !!state.cars.incomplete;
   page.innerHTML = `
     <div class="cars">
       <section class="paste">
@@ -327,9 +328,10 @@ async function renderCars() {
           <button type="button" class="btn-clear" id="clear" data-i18n="clear">${t("clear")}</button>
         </div>
       </section>
-      <section class="found" id="found-bar">
-        <h2 id="found-count">${t("found", { count: state.found })}</h2>
-        <a href="/ranking" id="score-them">${t("score_them", { count: state.found })}</a>
+      <section class="found" id="found-bar" ${state.found == null ? "hidden" : ""}>
+        <h2 id="found-count">${state.found == null ? "" : t("found", { count: state.found })}</h2>
+        <p class="err" id="found-incomplete" ${state.incomplete ? "" : "hidden"}>${t("found_incomplete")}</p>
+        <a href="/ranking" id="score-them" ${state.found ? "" : "hidden"}>${t("score_them", { count: state.found || 0 })}</a>
       </section>
     </div>`;
   bindCars();
@@ -403,8 +405,11 @@ function bindCars() {
     const urls = state.searches.length ? state.searches.map((row) => row.url) : [await refreshUrl()];
     const res = await api("/api/find", { urls });
     state.found = res.found;
+    state.incomplete = !!res.incomplete;
     document.getElementById("found-bar").hidden = !res.ok;
     document.getElementById("found-count").textContent = t("found", { count: res.found });
+    document.getElementById("found-incomplete").hidden = !res.incomplete;
+    document.getElementById("score-them").hidden = !res.found;
     document.getElementById("score-them").textContent = t("score_them", { count: res.found });
   });
   document.getElementById("clear").addEventListener("click", async () => {
