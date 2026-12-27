@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import app
 import banzai
+import bot
 import data
 import login
 import pages
@@ -49,7 +50,11 @@ class RankingTests(unittest.TestCase):
         banzai.download = saved_download
         banzai.download_image = lambda url, token=None: (b"\xff\xd8\xff", "image/jpeg")
         data._ai_open = lambda request, timeout=30: (_ for _ in ()).throw(OSError("offline"))
+        cls.real_recall = data._recall_open
+        data._recall_open = lambda url: (_ for _ in ()).throw(OSError("offline"))
         search.PAUSE = 0
+        cls.real_sleep = bot.time.sleep
+        bot.time.sleep = lambda seconds: None
         app.Handler.log_message = lambda *args: None
         cls.start_server()
 
@@ -59,6 +64,8 @@ class RankingTests(unittest.TestCase):
         banzai.download = cls.real_download
         banzai.download_image = cls.real_image
         data._ai_open = cls.real_ai
+        data._recall_open = cls.real_recall
+        bot.time.sleep = cls.real_sleep
         cls.tmp.cleanup()
 
     @classmethod

@@ -1,21 +1,45 @@
 {
   "sheet": {
-    "chassis_number": "6741868",
-    "grade": "R",
-    "interior_grade": "D",
-    "exterior_grade": "C",
-    "damage": [
-      {"panel": "rear left door", "code": "A1"},
-      {"panel": "rear bumper", "code": "A2"}
-    ],
-    "repairs": ["XX", "W1"],
-    "notes": "Επισκευή στο πίσω μέρος."
+    "chassis_number": "NHP10-6741868",
+    "trim": "G",
+    "first_registration": "2018-04, Heisei assumed",
+    "inspection_until": "none",
+    "mileage_km": "149000",
+    "grade_overall": "R",
+    "grade_exterior": "C",
+    "grade_interior": "D",
+    "colour": "pearl white",
+    "colour_code": "070",
+    "use_history": "private",
+    "equipment": ["AAC", "ABS"],
+    "missing_items": [],
+    "marks": [{"panel": "rear bumper", "side": "rear", "code": "A2", "meaning_en": "scratch"}],
+    "repaint_or_repair": [{"sign": "XX", "where": "left rear quarter"}],
+    "notes": [{"japanese": "修復歴A", "english": "repair history A"}],
+    "registration_plate": "PLATE-TEST-9921"
   },
   "full": {
     "verdict": "careful",
-    "reasons": ["Το φύλλο δείχνει σημάδια επισκευής.", "Ο βαθμός είναι R."],
-    "check_by_hand": "Κοίταξε το πίσω μέρος και το πλαίσιο.",
-    "score": 99,
-    "bid": 1000000
+    "reasons": [
+      {"text_el": "Το εσωτερικό είναι βαθμού D.", "tag": "repair_cost"},
+      {"text_el": "Το εσωτερικό είναι βαθμού D.", "tag": "repair_cost"}
+    ],
+    "flags": [
+      {"level": "check", "title_el": "Εσωτερικό", "text_el": "Το εσωτερικό είναι βαθμού D."},
+      {"level": "check", "title_el": "Τιμή", "text_el": "Η τιμή έπεσε στα 530000 JP¥."}
+    ],
+    "photos": {"colour_mismatch": false, "unlisted_damage": []},
+    "sheet_el": {
+      "exterior": "Γρατζουνιές στο πίσω μέρος.",
+      "interior": "Το εσωτερικό είναι φθαρμένο.",
+      "missing": "Δεν λείπει κάτι.",
+      "equipment": "Κλιματισμός και αερόσακοι."
+    },
+    "by_hand": [],
+    "title": ""
+  },
+  "search": {
+    "result_el": "Δεν βρέθηκε ανάκληση.",
+    "href": "https://www.toyota.co.jp/recall-search/dc/search"
   }
 }

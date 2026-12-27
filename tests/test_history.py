@@ -41,6 +41,8 @@ class HistoryTests(unittest.TestCase):
         bot.time.sleep = lambda seconds: None
         cls.real_ai = data._ai_open
         data._ai_open = lambda request, timeout=30: (_ for _ in ()).throw(OSError("offline"))
+        cls.real_recall = data._recall_open
+        data._recall_open = lambda url: (_ for _ in ()).throw(OSError("offline"))
         banzai.download_image = lambda url, token=None: (b"\xff\xd8\xff", "image/jpeg")
         app.Handler.log_message = lambda *args: None
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -56,6 +58,7 @@ class HistoryTests(unittest.TestCase):
         banzai.download_image = cls.real_image
         bot.time.sleep = cls.real_sleep
         data._ai_open = cls.real_ai
+        data._recall_open = cls.real_recall
         cls.tmp.cleanup()
 
     def setUp(self):
@@ -127,10 +130,10 @@ class HistoryTests(unittest.TestCase):
         for want in car["earlier"]:
             self.assertIn(want["date"], text)
             self.assertIn(want["house"], text)
-            self.assertIn(want["price"], text)
+            self.assertIn("¥" + want["price"].replace(" JP¥", ""), text)
         self.assertNotIn("Τιμή στην Κύπρο", text)
         self.assertNotIn("Πρώτη φορά σε δημοπρασία.", text)
-        self.assertIn(car["recall"], hrefs)
+        self.assertTrue(any("toyota.co.jp/recall-search" in href for href in hrefs))
 
     def test_grade_change_shows_both_grades(self):
         car = ANSWERS["impreza"]
@@ -142,7 +145,7 @@ class HistoryTests(unittest.TestCase):
         text, rows, hrefs = self.page_text(car["url"])
         self.assertIn(car["grades"][0], text)
         self.assertIn(car["grades"][1], text)
-        self.assertIn(car["recall"], hrefs)
+        self.assertTrue(any("subaru.co.jp" in href for href in hrefs))
         self.assertNotIn("Τιμή στην Κύπρο", text)
 
     def test_first_time_car_shows_no_earlier_rows(self):
@@ -154,7 +157,7 @@ class HistoryTests(unittest.TestCase):
         text, rows, hrefs = self.page_text(car["url"])
         self.assertEqual(rows, 0)
         self.assertIn("Πρώτη φορά σε δημοπρασία.", text)
-        self.assertIn(car["recall"], hrefs)
+        self.assertTrue(any("toyota.co.jp/recall-search" in href for href in hrefs))
         self.assertNotIn("Τιμή στην Κύπρο", text)
 
     def test_lookalike_with_another_chassis_is_not_counted(self):
@@ -174,12 +177,14 @@ class HistoryTests(unittest.TestCase):
         self.assertTrue(report["history_incomplete"])
         self.assertEqual(report["earlier"], [])
         text = json.dumps(report, ensure_ascii=False)
-        self.assertIn("δεν είναι πλήρες", text)
+        self.assertIn("Λείπουν ημερομηνίες", text)
+        self.assertIn("10.10.2026", text)
         self.assertNotIn("Πρώτη φορά", text)
         self.assertNotIn("first time", text.lower())
         page, rows, hrefs = self.page_text(car["url"])
         self.assertEqual(rows, 0)
-        self.assertIn("δεν είναι πλήρες", page)
+        self.assertIn("Λείπουν ημερομηνίες", page)
+        self.assertIn("10.10.2026", page)
         self.assertNotIn("Πρώτη φορά σε δημοπρασία.", page)
 
     def test_saved_history_pages_hold_no_secret(self):

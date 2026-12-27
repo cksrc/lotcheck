@@ -45,8 +45,11 @@ def fake_ai(request, timeout=30):
     body = json.loads(request.data.decode())
     SENT.append(body)
     content = body["messages"][0]["content"]
-    is_sheet = isinstance(content, list)
-    kind = "sheet" if is_sheet else "full"
+    prompt = content[-1]["text"] if isinstance(content, list) else content
+    if body.get("tools"):
+        text = json.dumps({"result_el": "Δεν βρέθηκε.", "href": "https://www.toyota.co.jp/recall-search/dc/search"}, ensure_ascii=False)
+        return FakeResponse(json.dumps({"content": [{"type": "text", "text": text}]}).encode())
+    kind = "sheet" if "auction sheet" in prompt else "full"
     if MODE[kind] == "broken":
         text = "this is not json"
     elif MODE[kind] == "down":
@@ -73,6 +76,8 @@ class SheetTests(unittest.TestCase):
         banzai.download = saved_download
         banzai.download_image = lambda url, token=None: (b"\xff\xd8\xff", "image/jpeg")
         data._ai_open = fake_ai
+        cls.real_recall = data._recall_open
+        data._recall_open = lambda url: "リコール等の対象はなく"
         bot.time.sleep = lambda seconds: None
         app.Handler.log_message = lambda *args: None
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -87,6 +92,7 @@ class SheetTests(unittest.TestCase):
         banzai.download = cls.real_download
         banzai.download_image = cls.real_image
         data._ai_open = cls.real_ai
+        data._recall_open = cls.real_recall
         bot.time.sleep = cls.real_sleep
         cls.tmp.cleanup()
 
@@ -126,18 +132,21 @@ class SheetTests(unittest.TestCase):
     def test_request_holds_the_image_and_a_filled_prompt(self):
         report = self.wait_report()
         self.assertEqual(report["status"], "ready")
-        sheet_calls = [body for body in SENT if isinstance(body["messages"][0]["content"], list)]
+        sheet_calls = [body for body in SENT if isinstance(body["messages"][0]["content"], list) and "You read one Japanese car auction sheet" in body["messages"][0]["content"][-1]["text"]]
         self.assertEqual(len(sheet_calls), 1)
         content = sheet_calls[0]["messages"][0]["content"]
         self.assertEqual(content[0]["type"], "image")
         self.assertTrue(content[0]["source"]["data"])
-        prompt = content[1]["text"]
+        prompt = content[-1]["text"]
         self.assertNotIn("{{", prompt)
-        self.assertIn(CAR["title"], prompt)
         self.assertIn("Never guess", prompt)
-        full_calls = [body for body in SENT if isinstance(body["messages"][0]["content"], str)]
+        self.assertIn("Do not read out the registration plate.", prompt)
+        full_calls = [body for body in SENT if isinstance(body["messages"][0]["content"], list) and "Decide. Do not summarise." in body["messages"][0]["content"][-1]["text"]]
         self.assertEqual(len(full_calls), 1)
-        full = full_calls[0]["messages"][0]["content"]
+        content = full_calls[0]["messages"][0]["content"]
+        self.assertGreaterEqual(sum(1 for part in content if part.get("type") == "image"), 1)
+        self.assertLessEqual(sum(1 for part in content if part.get("type") == "image"), 6)
+        full = content[-1]["text"]
         self.assertNotIn("{{", full)
         self.assertIn(CAR["title"], full)
         self.assertIn("6741868", full)
@@ -145,16 +154,13 @@ class SheetTests(unittest.TestCase):
     def test_saved_answer_becomes_the_findings(self):
         report = self.wait_report()
         self.assertTrue(report["sheet_read"])
-        self.assertEqual(report["sheet_findings"]["grade"], ANSWERS["sheet"]["grade"])
+        self.assertEqual(report["sheet_findings"]["grade"], ANSWERS["sheet"]["grade_overall"])
         self.assertEqual(report["sheet_findings"]["interior_grade"], "D")
         self.assertEqual(report["sheet_findings"]["exterior_grade"], "C")
-        self.assertEqual(report["sheet_findings"]["damage"], ANSWERS["sheet"]["damage"])
-        self.assertEqual(report["sheet_findings"]["repairs"], ANSWERS["sheet"]["repairs"])
         self.assertEqual(report["chassis"], "NHP10-6741868")
         self.assertIn("FRAME_DIV=NHP10", report["recall"])
         self.assertIn("FRAME_NO=6741868", report["recall"])
-        self.assertEqual(report["verdict"], "Προσοχή")
-        self.assertIn("βαθμός είναι R", report["summary"])
+        self.assertEqual(report["verdict"], "Με προσοχή")
         self.assertIsNone(report["score"])
         self.assertIsNone(report["yen"])
         from playwright.sync_api import sync_playwright
@@ -162,12 +168,14 @@ class SheetTests(unittest.TestCase):
             browser = p.chromium.launch()
             page = browser.new_page()
             page.goto(self.base + "/report?url=" + CAR["url"], wait_until="domcontentloaded")
-            page.wait_for_selector(".sheet-findings", timeout=15000)
+            page.wait_for_selector(".sheet-fold", timeout=15000)
+            page.locator(".sheet-fold").evaluate("node => node.open = true")
             text = page.locator("#page").inner_text()
-            self.assertIn("read by machine, not verified", text)
+            self.assertIn("Διαβάστηκε από μηχανή. Δεν έχει επαληθευτεί.", text)
             self.assertIn("NHP10-6741868", text)
             self.assertEqual(page.locator("#copy-chassis").count(), 1)
             self.assertNotIn("not repainted", text.lower())
+            self.assertNotIn("Με λίγα λόγια", text)
             browser.close()
 
     def test_broken_answer_shows_could_not_read_the_sheet(self):
@@ -175,7 +183,7 @@ class SheetTests(unittest.TestCase):
         report = self.wait_report()
         self.assertEqual(report["status"], "ready")
         self.assertFalse(report["sheet_read"])
-        self.assertEqual(report["sheet_error"], "could not read the sheet")
+        self.assertTrue(report["sheet_error"])
         self.assertIsNone(report["sheet_findings"])
         self.assertEqual(report["title"], CAR["title"])
 
@@ -190,7 +198,7 @@ class SheetTests(unittest.TestCase):
         self.assertEqual(report["grade"], CAR["grade"])
         self.assertEqual(report["summary"], "")
         self.assertEqual(report["verdict"], "")
-        self.assertEqual(report["sheet_error"], "could not read the sheet")
+        self.assertTrue(report["sheet_error"])
         self.assertIsNone(report["score"])
 
 

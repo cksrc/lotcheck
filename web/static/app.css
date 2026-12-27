@@ -646,6 +646,28 @@ main.page { flex: 1; }
 .sheet-machine { margin: 0; font-size: 15px; font-weight: 700; color: #92400E; }
 .sheet-findings p { margin: 0; font-size: 16px; color: #374151; }
 .chassis-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.report-bid.verdict-bid { background: #DCFCE7; }
+.report-bid.verdict-careful { background: #FEF3C7; }
+.report-bid.verdict-skip { background: #FEE2E2; }
+.report-bid.verdict-bid .verdict { color: #166534; }
+.report-bid.verdict-careful .verdict { color: #92400E; }
+.report-bid.verdict-skip .verdict { color: #991B1B; }
+.reason-row, .flag-row { display: flex; gap: 14px; align-items: center; }
+.reason-n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #111827; color: #FFFFFF; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.reason-text { flex: 1; font-size: 18px; font-weight: 600; }
+.reason-tag, .flag-level, .check-status { flex: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.tag-price_down, .level-danger, .status-failed { background: #FEE2E2; color: #991B1B; }
+.tag-repair_cost, .tag-risk, .level-check { background: #FEF3C7; color: #92400E; }
+.tag-plus, .level-good, .status-done { background: #DCFCE7; color: #166534; }
+.status-impossible { background: #E5E7EB; color: #374151; }
+.flag-title { font-size: 17px; font-weight: 700; }
+.flag-text { font-size: 16px; color: #4B5563; }
+.checks-wrap { overflow-x: auto; }
+.checks { width: 100%; border-collapse: collapse; font-size: 16px; }
+.checks th, .checks td { border-bottom: 1px solid #E3E6EB; padding: 12px 8px; text-align: left; vertical-align: middle; }
+.sheet-fold summary { display: flex; justify-content: space-between; gap: 12px; align-items: center; cursor: pointer; font-size: 20px; font-weight: 700; }
+.sheet-fold .sheet-layout { margin-top: 16px; }
+.hand-list { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.6; }
 .report-score {
   width: 112px;
   height: 112px;

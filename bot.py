@@ -253,6 +253,56 @@ def when(lot):
     return "%s-%s-%s %s" % (m.group(3), m.group(2), m.group(1), m.group(4)) if m else ""
 
 
+def _history_dates(listed):
+    dates = []
+    for lot in listed:
+        found = re.search(r"(\d{2}\.\d{2}\.\d{4})", lot.get("where") or "")
+        if found and found.group(1) not in dates:
+            dates.append(found.group(1))
+    dates.sort(key=lambda item: item[6:] + item[3:5] + item[:2])
+    return dates
+
+
+def _history_listed(car, km, year, country):
+    """Archive rows for this model and year. A full page of 20 is split by mileage until each slice is short."""
+    found = {}
+    missing = []
+    budget = [40]
+
+    def grab(lo, hi):
+        q = urllib.parse.urlencode({"modelType": car["vin"].split("-")[0], "yearStart": year, "yearEnd": year,
+                                    "mileageStart": int(max(0, lo)), "mileageEnd": int(hi),
+                                    "source": "archive", "countryISO": country})
+        try:
+            listed = fetch_lots("https://banzai24.com/en/%s/%s?%s" % (car["path"][0], car["path"][1], q))
+        except Exception:
+            dates = _history_dates(found.values())
+            missing.append(dates[0] if dates else "")
+            return True
+        for lot in listed:
+            found[lot["id"]] = lot
+        if len(listed) < PAGE_SIZE or hi - lo <= 1 or budget[0] <= 0:
+            if len(listed) >= PAGE_SIZE:
+                dates = _history_dates(listed)
+                missing.append(dates[0] if dates else "")
+                return True
+            return False
+        budget[0] -= 1
+        mid = (lo + hi) // 2
+        time.sleep(1.5)
+        left = grab(lo, mid)
+        right = grab(mid + 1, hi)
+        return left or right
+
+    capped = grab(int(max(0, km - 2000)), int(km + 1000))
+    dates = _history_dates(found.values())
+    note = ""
+    if capped:
+        oldest = dates[0] if dates else ""
+        note = "missing dates before " + oldest if oldest else "missing dates"
+    return list(found.values()), note
+
+
 def history(lot_url, verify=True):
     """Earlier auctions of the same car, oldest first, from the public sales history. Returns (car, rows, note)."""
     car = parse_detail(fetch(lot_url))
@@ -260,11 +310,7 @@ def history(lot_url, verify=True):
     if not car["vin"] or not car["path"] or km is None or not year.isdigit():
         raise RuntimeError("this lot page hides the details needed (closed auction or changed layout)")
     country = re.search(r"/car/([A-Z]{2})/", lot_url).group(1)
-    q = urllib.parse.urlencode({"modelType": car["vin"].split("-")[0], "yearStart": year, "yearEnd": year,
-                                "mileageStart": int(max(0, km - 2000)), "mileageEnd": int(km + 1000),
-                                "source": "archive", "countryISO": country})
-    listed = fetch_lots("https://banzai24.com/en/%s/%s?%s" % (car["path"][0], car["path"][1], q))
-    note = "The sales history page shows only its 20 latest rows, so older auctions may be missing." if len(listed) >= PAGE_SIZE else ""
+    listed, note = _history_listed(car, km, year, country)
     month = car.get("year", "")[5:7]
     cands = [l for l in listed if not l["closed"] and l["url"] != lot_url
              and l.get("color", "").lower() == car.get("color", "").lower()
