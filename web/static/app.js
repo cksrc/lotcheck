@@ -776,9 +776,10 @@ async function waitForReport(id, page, backHref, backLabel) {
   let report = await api("/api/report?id=" + encodeURIComponent(id));
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   if (report.status === "ready") return report;
+  if (report.status === "missing") return report;
   paintReportLoading(page, backHref, backLabel, sample, report.progress);
   report = await api("/api/report", { id });
-  while (report.status !== "ready") {
+  while (report.status !== "ready" && report.status !== "missing") {
     if (!location.pathname.startsWith("/report")) return null;
     paintReportLoading(page, backHref, backLabel, sample, report.progress);
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -817,6 +818,10 @@ async function renderReport() {
   paintReportLoading(page, backHref, backLabel, "", 8);
   const report = await waitForReport(id, page, backHref, backLabel);
   if (!report) return;
+  if (report.status === "missing") {
+    page.innerHTML = reportShell(backHref, backLabel, "", `<p class="listing-err">${t("report_missing")}</p>`);
+    return;
+  }
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   const lotOk = typeof report.lot_url === "string" && report.lot_url.startsWith("https://banzai24.com/");
   const saved = ((await api("/api/favourites")).ids || []).includes(report.car_id);

@@ -223,6 +223,26 @@ class RankingTests(unittest.TestCase):
             self.assertNotIn("Harrier", text)
             browser.close()
 
+    def test_live_car_report_does_not_stay_on_loading(self):
+        self.find("small")
+        car_id = SHEET["small"]["cars"][0]["id"]
+        status, body = self.post("/api/report", {"id": car_id})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["status"], "missing")
+        self.assertFalse(body["sample"])
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/report?id=" + car_id, wait_until="domcontentloaded")
+            page.wait_for_selector(".listing-err", timeout=15000)
+            text = page.locator("#page").inner_text()
+            self.assertIn("Η αναφορά για αυτό το αυτοκίνητο δεν είναι έτοιμη.", text)
+            self.assertNotIn("Ετοιμάζουμε την αναφορά.", text)
+            self.assertNotIn("Harrier", text)
+            self.assertEqual(page.locator(".sample-tag").count(), 0)
+            browser.close()
+
     def test_saved_ranking_answers_hold_no_secret(self):
         self.assertFalse(pages.holds_secret(json.dumps(SHEET)))
 

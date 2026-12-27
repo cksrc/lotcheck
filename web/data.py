@@ -391,8 +391,12 @@ def _car_parts(car, weights):
     return out
 
 
+def _has_score_parts(car):
+    return all(isinstance(car.get(key), (int, float)) for key in ("need", "speed", "cond")) and isinstance(car.get("grade"), (int, float))
+
+
 def _report_from_car(car):
-    if any(key not in car for key in ("need", "speed", "grade", "cond")):
+    if not _has_score_parts(car):
         return None
     weights = fixtures()["weights"]
     score = _car_score(car, weights)
@@ -435,7 +439,8 @@ def request_report(car_id=""):
     current = report(wanted)
     if current.get("status") == "ready":
         return current
-    if wanted and wanted not in _report_jobs:
+    car = _ranking_car(wanted)
+    if car and _has_score_parts(car) and wanted not in _report_jobs:
         _report_jobs[wanted] = time.time()
     return report(wanted)
 
@@ -448,18 +453,18 @@ def report(car_id=""):
         return _ready_report(row)
     started = _report_jobs.get(wanted)
     car = _ranking_car(wanted)
-    if car and started and time.time() - started >= REPORT_WAIT:
+    if car and _has_score_parts(car) and started and time.time() - started >= REPORT_WAIT:
         built = _report_from_car(car)
         if built:
             return _ready_report(built)
-    if started:
+    if car and _has_score_parts(car) and started:
         progress = min(99, int(100 * (time.time() - started) / REPORT_WAIT))
         return _loading(wanted, progress)
     return {
         "ok": False,
         "status": "missing",
         "progress": 0,
-        "sample": bool(data.get("sample")),
+        "sample": False,
         "car_id": wanted,
     }
 

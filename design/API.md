@@ -83,7 +83,7 @@ This list will grow as each screen is built. The back end will later replace the
 ### `request_report(car_id)`
 
 - Input: a car id.
-- Output: the same shape as `report(car_id)`. If that car is in the ranking and its report is not ready, this starts the sample request. The later back end does the real Full check here.
+- Output: the same shape as `report(car_id)`. If that car is in the ranking and its report is not ready, this starts the sample request. A live ranking car with no score yet returns `status: "missing"`. The later back end does the real Full check here.
 
 ## Calls used by Stock
 
