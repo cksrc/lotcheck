@@ -1,5 +1,5 @@
-"""One data layer for the LotCheck front end. Search, ranking, and favourites use the live session. Other screens still use sample data."""
-import json, os, re, time, urllib.parse, zipfile
+"""One data layer for the LotCheck front end. Search, ranking, favourites, and the Full check use live pages. Other screens still use sample data."""
+import json, os, re, sys, time, urllib.parse, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -9,6 +9,12 @@ import login
 import search
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+import banzai
+import bot
 
 
 def _load(name):
@@ -568,6 +574,138 @@ def _field_map(page):
     return {row["name"]: row["value"] for row in page.get("fields") or []}
 
 
+def _bot_page(url):
+    saved = login.saved_token()
+    if not saved:
+        raise RuntimeError("signed_out")
+    return banzai.download(url, saved["token"])
+
+
+bot.fetch = _bot_page
+
+
+def _auction_bits(where):
+    bits = [part.strip() for part in (where or "").split(",")]
+    house = bits[1] if len(bits) >= 2 else ""
+    found = re.search(r"(\d{2}\.\d{2}\.\d{4})", where or "")
+    return (found.group(1) if found else ""), house
+
+
+def _auction_price(row):
+    for key in ("final price", "last bid", "start price"):
+        value = (row.get(key) or "").strip()
+        if value and value not in ("0 JP¥", "0"):
+            return value
+    return ""
+
+
+def _earlier_row(row):
+    date, house = _auction_bits(row.get("where"))
+    return {
+        "date": date,
+        "house": house,
+        "price": _auction_price(row),
+        "grade": row.get("grade") or "",
+        "where": row.get("where") or "",
+        "url": row.get("url") or "",
+    }
+
+
+def _flag_text(flag, rows):
+    grades = []
+    for row in rows:
+        grade = row.get("grade") or ""
+        if grade and (not grades or grades[-1] != grade):
+            grades.append(grade)
+    both = " και ".join(grades) if len(grades) > 1 else ""
+    if flag.startswith("graded "):
+        grade = flag.split(",")[0].replace("graded ", "")
+        return "Βαθμός %s, καταγεγραμμένη επισκευή ατυχήματος." % grade
+    if flag.startswith("grade went UP"):
+        text = "Ο βαθμός ανέβηκε. " + flag.replace("grade went UP, was ", "Ήταν ").replace(" on ", " στις ")
+        if both and not all(grade in text for grade in grades):
+            text += ". Βαθμοί " + both
+        return text
+    if flag.startswith("grade changed"):
+        text = "Ο βαθμός άλλαξε ανάμεσα στις δημοπρασίες."
+        if both:
+            text += " Βαθμοί " + both + "."
+        elif "per banzai24" in flag:
+            text += " Το banzai24 το σημειώνει."
+        return text
+    if flag.startswith("auction house changed"):
+        return "Το κατάστημα δημοπρασίας άλλαξε."
+    if flag.startswith("offered "):
+        return flag.replace("offered ", "Προσφέρθηκε ").replace(" times before", " φορές πριν").replace(" time before", " φορά πριν")
+    if flag.startswith("start price cut"):
+        return "Η τιμή εκκίνησης έπεσε."
+    return flag
+
+
+def _recall_link(car):
+    path = car.get("path")
+    if not path:
+        return ""
+    maker = urllib.parse.unquote(path[0]).upper()
+    return bot.RECALL.get(maker) or ""
+
+
+def _history_block(url):
+    words = labels("el")
+    car, rows, note = bot.history(url, verify=True)
+    earlier = [_earlier_row(row) for row in rows if row is not car]
+    level, flags = bot.flags_for(car, rows)
+    findings = []
+    if note:
+        findings.append({
+            "chip": "check",
+            "kind": "incomplete",
+            "title": words["history_title"],
+            "text": words["history_incomplete"],
+        })
+    elif not earlier:
+        findings.append({
+            "chip": "good",
+            "kind": "first",
+            "title": words["history_title"],
+            "text": words["history_first"],
+        })
+    for row in earlier:
+        bits = [part for part in (row["price"], ("βαθμός " + row["grade"]) if row["grade"] else "") if part]
+        findings.append({
+            "chip": "fact",
+            "kind": "earlier",
+            "title": " · ".join(part for part in (row["date"], row["house"]) if part),
+            "text": " · ".join(bits),
+        })
+    for flag in flags:
+        findings.append({
+            "chip": "check" if level in ("high", "medium") else "fact",
+            "kind": "flag",
+            "title": words["history_flag"],
+            "text": _flag_text(flag, rows),
+        })
+    other = []
+    link = _recall_link(car)
+    if link:
+        maker = urllib.parse.unquote(car["path"][0])
+        other.append({
+            "chip": "pending",
+            "kind": "recall",
+            "title": words["recall_title"].replace("{maker}", maker.title()),
+            "text": words["recall_text"],
+            "href": link,
+        })
+    return {
+        "banzai24": findings,
+        "other": other,
+        "earlier": earlier,
+        "history_incomplete": bool(note),
+        "flags": [_flag_text(flag, rows) for flag in flags],
+        "recall": link,
+    }
+
+
 def _live_report(page, car_id, url):
     facts = _field_map(page)
     auction = ""
@@ -644,8 +782,25 @@ def _run_report(key, car_id, url):
         if not page.get("ok"):
             job["result"] = _missing(car_id, page.get("error") or "unreachable")
         else:
-            job["progress"] = 90
-            job["result"] = _live_report(page, car_id or _lot_id(url), url)
+            job["progress"] = 80
+            row = _live_report(page, car_id or _lot_id(url), url)
+            try:
+                row.update(_history_block(url))
+            except Exception:
+                words = labels("el")
+                row["banzai24"] = [{
+                    "chip": "check",
+                    "kind": "incomplete",
+                    "title": words["history_title"],
+                    "text": words["history_unread"],
+                }]
+                row["other"] = []
+                row["earlier"] = []
+                row["history_incomplete"] = True
+                row["flags"] = []
+                row["recall"] = ""
+            job["progress"] = 95
+            job["result"] = row
         job["progress"] = 100
     except Exception:
         job["result"] = _missing(car_id, "unreachable")

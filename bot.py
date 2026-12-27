@@ -232,6 +232,7 @@ def read_fields(chunk, lot):
 
 def parse_detail(body):
     """One lot page: its fields, masked VIN and the make/model path used to search the sales history."""
+    body = re.sub(r"<(style|script)\b.*?</\1>", " ", body or "", flags=re.S)
     lot = {}
     read_fields(body, lot)
     t = re.search(r'card__title-main[^>]*>(.*?)</h1>', body, re.S)
@@ -277,8 +278,17 @@ def history(lot_url, verify=True):
             continue
         time.sleep(2)
         try:
-            if parse_detail(fetch(l["url"]))["vin"] == car["vin"]:
-                rows.append(l)
+            found = parse_detail(fetch(l["url"]))
+            if found["vin"] == car["vin"]:
+                # The archive card hides the grade. The lot page, already opened for the VIN, has it.
+                found["url"] = l["url"]
+                found["closed"] = bool(l.get("closed"))
+                if not found.get("where"):
+                    found["where"] = l.get("where") or ""
+                for key in ("start price", "last bid", "final price", "status", "mileage", "year", "color"):
+                    if not found.get(key) and l.get(key):
+                        found[key] = l[key]
+                rows.append(found)
         except Exception as e:
             print("history: could not read", l["url"], e)
     car["url"], car["closed"] = lot_url, False

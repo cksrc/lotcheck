@@ -710,7 +710,8 @@ function chipClass(chip) {
 
 function findingHtml(row) {
   const link = row.href ? ` <a href="${esc(row.href)}" target="_blank" rel="noopener">${t("open")}</a>` : "";
-  return `<div class="finding"><span class="chip ${chipClass(row.chip)}">${t("chip_" + chipClass(row.chip))}</span><div><strong>${esc(row.title)}</strong><div class="finding-text">${esc(row.text)}${link}</div></div></div>`;
+  const extra = row.kind === "earlier" ? " history-row" : "";
+  return `<div class="finding${extra}"><span class="chip ${chipClass(row.chip)}">${t("chip_" + chipClass(row.chip))}</span><div><strong>${esc(row.title)}</strong><div class="finding-text">${esc(row.text)}${link}</div></div></div>`;
 }
 
 function rankingRowHtml(row, extra) {

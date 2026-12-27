@@ -245,7 +245,14 @@
     "back_cars": "Πίσω στην αναζήτηση",
     "listing_err_bad_link": "Χρειάζεται σύνδεσμος αυτοκινήτου του banzai24.",
     "listing_err_signed_out": "Χρειάζεται σύνδεση.",
-    "listing_err_unreachable": "Το banzai24 δεν απάντησε."
+    "listing_err_unreachable": "Το banzai24 δεν απάντησε.",
+    "history_title": "Προηγούμενες δημοπρασίες",
+    "history_first": "Πρώτη φορά σε δημοπρασία.",
+    "history_incomplete": "Το ιστορικό δεν είναι πλήρες. Η σελίδα δείχνει μόνο τις 20 τελευταίες γραμμές, οπότε παλαιότερες δημοπρασίες μπορεί να λείπουν.",
+    "history_unread": "Το ιστορικό δεν διαβάστηκε.",
+    "history_flag": "Έλεγχος",
+    "recall_title": "Ανάκληση {maker}",
+    "recall_text": "Θέλει αριθμό πλαισίου."
   },
   "en": {
     "nav_cars": "Search",
@@ -369,6 +376,13 @@
     "back_cars": "Back to search",
     "listing_err_bad_link": "This needs a banzai24 car link.",
     "listing_err_signed_out": "You need to sign in.",
-    "listing_err_unreachable": "banzai24 did not answer."
+    "listing_err_unreachable": "banzai24 did not answer.",
+    "history_title": "Earlier auctions",
+    "history_first": "First time at auction.",
+    "history_incomplete": "The history is not complete. The page shows only its 20 latest rows, so older auctions may be missing.",
+    "history_unread": "The history could not be read.",
+    "history_flag": "Check",
+    "recall_title": "{maker} recall",
+    "recall_text": "Needs the chassis number."
   }
 }

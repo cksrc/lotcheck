@@ -9,20 +9,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import app
 import banzai
 import data
+import bot
 import login
 import pages
 
 ANSWERS = json.load(open(os.path.join(pages.RECORDED, "car-answers.json"), encoding="utf-8"))
+INDEX = json.load(open(os.path.join(pages.RECORDED, "history-index.json"), encoding="utf-8"))
 DOWNLOADS = []
 
 
 def saved_download(url, token=None):
     DOWNLOADS.append(url)
-    if url == ANSWERS["url"]:
-        return pages.load("car.html")
-    if url == ANSWERS["removed_url"]:
-        return pages.load("car-removed.html")
-    raise AssertionError("no saved page for this car address")
+    name = INDEX.get(url)
+    if not name:
+        raise AssertionError("no saved page for this car address")
+    return pages.load(name)
 
 
 class ReportTests(unittest.TestCase):
@@ -36,6 +37,7 @@ class ReportTests(unittest.TestCase):
         cls.real_download = banzai.download
         cls.real_image = banzai.download_image
         banzai.download = saved_download
+        bot.time.sleep = lambda seconds: None
         banzai.download_image = lambda url, token=None: (_ for _ in ()).throw(ValueError("only https://banzai24.com/ is fetched")) if not str(url).startswith("https://banzai24.com/api/image-service/") else (b"\xff\xd8\xff", "image/jpeg")
         app.Handler.log_message = lambda *args: None
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -80,7 +82,7 @@ class ReportTests(unittest.TestCase):
     def wait_report(self, body):
         status, report = self.post("/api/report", body)
         self.assertEqual(status, 200)
-        for _ in range(40):
+        for _ in range(80):
             if report.get("status") != "loading":
                 return report
             time.sleep(0.05)
@@ -168,6 +170,8 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(pages.holds_secret(pages.load("car.html")))
         self.assertFalse(pages.holds_secret(pages.load("car-removed.html")))
         self.assertFalse(pages.holds_secret(json.dumps(ANSWERS)))
+        for name in sorted(set(INDEX.values())):
+            self.assertFalse(pages.holds_secret(pages.load(name)), name)
 
 
 if __name__ == "__main__":

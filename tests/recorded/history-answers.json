@@ -1,0 +1,35 @@
+{
+  "vitz": {
+    "url": "https://banzai24.com/en/car/JP/01a2afe3-f786-791b-9bff-a9e46b8d6979",
+    "id": "01a2afe3-f786-791b-9bff-a9e46b8d6979",
+    "title": "TOYOTA VITZ, F SAFETY",
+    "earlier": [
+      {"date": "09.12.2026", "house": "CAA Chubu", "price": "530 000 JP¥", "grade": "4"},
+      {"date": "15.12.2026", "house": "JU Saitama", "price": "416 000 JP¥", "grade": "4"},
+      {"date": "22.12.2026", "house": "JU Saitama", "price": "392 000 JP¥", "grade": "4"}
+    ],
+    "recall": "https://www.toyota.co.jp/recall-search/dc/search"
+  },
+  "prius": {
+    "url": "https://banzai24.com/en/car/JP/01a2acae-bdd1-7169-834b-69324ccc05ea",
+    "id": "01a2acae-bdd1-7169-834b-69324ccc05ea",
+    "title": "TOYOTA PRIUS, S",
+    "earlier": [],
+    "lookalike_house": "JU Aichi",
+    "lookalike_date": "12.11.2026",
+    "lookalike_id": "01a1c846-e0ba-7131-aecf-c24408f736e5",
+    "recall": "https://www.toyota.co.jp/recall-search/dc/search"
+  },
+  "impreza": {
+    "url": "https://banzai24.com/en/car/JP/01a2afe3-f77a-7c38-9141-83f1234b92f9",
+    "id": "01a2afe3-f77a-7c38-9141-83f1234b92f9",
+    "title": "SUBARU IMPREZA, SPORT WAGON 4WD ST-G",
+    "grades": ["4", "4.5"],
+    "recall": "http://recall.subaru.co.jp/lqsb/"
+  },
+  "aqua": {
+    "url": "https://banzai24.com/en/car/JP/01a2b0f6-9e56-774d-bc9f-18e8485e5d13",
+    "id": "01a2b0f6-9e56-774d-bc9f-18e8485e5d13",
+    "title": "TOYOTA AQUA, G"
+  }
+}
