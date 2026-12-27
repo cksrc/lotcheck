@@ -6,9 +6,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import data
+import login
 
 STATIC = os.path.join(HERE, "static")
 PAGES = {"/", "/cars", "/ranking", "/favourites", "/stock", "/settings", "/login", "/report", "/listing"}
+OPEN_GET = {"/api/labels", "/api/login"}
+OPEN_POST = {"/api/login", "/api/login/code", "/api/login/cancel"}
+SIGNED_OUT = {"ok": False, "error": "signed_out"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -29,10 +33,15 @@ class Handler(BaseHTTPRequestHandler):
         with open(path, "rb") as f:
             self.send_bytes(f.read(), content_type)
 
+    def signed_out(self):
+        return login.saved_token() is None
+
     def do_GET(self):
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
         q = urllib.parse.parse_qs(parsed.query)
+        if path.startswith("/api/") and path not in OPEN_GET and self.signed_out():
+            return self.send_json(SIGNED_OUT, 401)
         if path == "/api/labels":
             return self.send_json(data.labels((q.get("lang") or ["el"])[0]))
         if path == "/api/stock-line":
@@ -85,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length).decode() if length else "{}"
+        if parsed.path.startswith("/api/") and parsed.path not in OPEN_POST and self.signed_out():
+            return self.send_json(SIGNED_OUT, 401)
         try:
             body = json.loads(raw or "{}")
         except Exception:

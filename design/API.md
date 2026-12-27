@@ -166,6 +166,10 @@ A saved token is replaced only when a new one arrives. It lasts 7 days and banza
 
 The page does not read the fixtures file itself.
 
+When there is no valid saved token, every `/api/` call except `/api/labels` and the login calls returns HTTP 401 and `{ "ok": false, "error": "signed_out" }`. An expired token counts as no token. The login calls are `GET /api/login`, `POST /api/login`, `POST /api/login/code` and `POST /api/login/cancel`. Page addresses still return the app shell. The browser then shows Login.
+
+`web/banzai.py` downloads one `https://banzai24.com/` page. Any other host is refused and no request is made. A saved token is sent as the `__uid` cookie.
+
 - `GET /api/labels?lang=el` → `labels(lang)`
 - `GET /api/stock-line` → `stock_line()`
 - `GET /api/stock` → `stock()`

@@ -1,6 +1,7 @@
 """One live banzai24 car page, read with the saved login."""
-import html, re, urllib.error, urllib.parse, urllib.request
+import html, re, urllib.error
 
+import banzai
 import login
 
 LOT = re.compile(r"^https://banzai24\.com/[a-z]{2}/car/[A-Z]{2}/[0-9a-f-]{36}/?$")
@@ -14,15 +15,6 @@ def lot_url_ok(url):
 
 def _clean(text):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<!--.*?-->|<[^>]+>", " ", text or ""))).strip()
-
-
-def _get(url, token=None):
-    headers = {"User-Agent": "Mozilla/5.0", "Accept": "text/html"}
-    if token:
-        headers["Cookie"] = "__uid=" + token
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
 
 
 def _photos(page):
@@ -66,7 +58,7 @@ def listing(url):
     if not saved:
         return {"ok": False, "error": "signed_out"}
     try:
-        signed = _fields(_get(wanted, saved["token"]))
+        signed = _fields(banzai.download(wanted, saved["token"]))
     except (urllib.error.URLError, TimeoutError, OSError):
         return {"ok": False, "error": "unreachable"}
     signed.update({"ok": True, "url": wanted})
