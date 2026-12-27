@@ -972,6 +972,7 @@ main.page { flex: 1; }
 }
 .settings-quiet:disabled { color: #9CA3AF; }
 .settings-ok { font-size: 16px; font-weight: 700; color: #166534; }
+.settings-bad { font-size: 16px; font-weight: 700; color: #B91C1C; }
 .settings-prompts h2 { margin: 0 0 8px; }
 .prompt-row {
   display: flex;

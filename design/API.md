@@ -126,17 +126,17 @@ A saved token is replaced only when a new one arrives. It lasts 7 days and banza
 ### `settings()`
 
 - Input: none.
-- Output: `{ "sample": bool, "logged_in": bool, "phone_masked", "connected_until", "ai_provider", "ai_model", "ai_providers": [{ "name", "models": [string] }], "ai_key_masked", "ai_ok": bool, "prompts": {sheet, full, plan} }`. Provider and model are chosen from `ai_providers`. The key is always masked. Only the plan prompt has designed text. The other two prompts start empty. Saved edits live in `web/settings.json` on this machine. The raw key is never stored. `logged_in`, `phone_masked` and `connected_until` are real and come from the saved banzai24 token.
+- Output: `{ "sample": bool, "logged_in": bool, "phone_masked", "connected_until", "ai_provider", "ai_model", "ai_providers": [{ "name", "models": [string] }], "ai_key_masked", "ai_ok": bool, "prompts": {sheet, full, plan} }`. Provider and model are chosen from `ai_providers`. The key is always masked. Only the plan prompt has designed text. The other two prompts start empty. Saved prompt edits live in `web/settings.json` on this machine. The raw key is stored in `.env` as `ANTHROPIC_API_KEY` and is never returned. `logged_in`, `phone_masked` and `connected_until` are real and come from the saved banzai24 token.
 
 ### `save_ai(provider, model, key)`
 
 - Input: provider, model, and key text from the form.
-- Output: the same shape as `settings()`, plus `ok`. Provider and model must come from `ai_providers`. An unknown provider keeps the current pair. A model that is not on that provider becomes the first model of the chosen provider. The key is stored only as a mask.
+- Output: the same shape as `settings()`, plus `ok`. Provider and model must come from `ai_providers`. An unknown provider keeps the current pair. A model that is not on that provider becomes the first model of the chosen provider. A new key is written to `.env` as `ANTHROPIC_API_KEY`. The file is created with owner-only permissions if it is missing. Saving the masked form leaves the stored key unchanged. The raw key is not written to `web/settings.json`.
 
 ### `test_ai()`
 
 - Input: none.
-- Output: the same shape as `settings()`, plus `ok`. The sample build returns the fixture result and does not call an AI service.
+- Output: the same shape as `settings()`, plus `ok` and `error`. This makes one small call with the saved provider, model, and key. Success sets `ok` true. A refused call returns the provider's error message. The key is not included.
 
 ### `logout()`
 

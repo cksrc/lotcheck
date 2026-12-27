@@ -1078,6 +1078,7 @@ async function renderSettings(openId) {
           <button type="button" class="settings-save" id="ai-save">${t("settings_save")}</button>
           <button type="button" class="settings-quiet" id="ai-test">${t("settings_test")}</button>
           <span class="settings-ok" id="ai-ok"${data.ai_ok ? "" : " hidden"}>${t("settings_ok")}</span>
+          <span class="settings-bad" id="ai-bad" hidden></span>
         </div>
       </section>
       <section class="settings-card">
@@ -1127,6 +1128,9 @@ async function renderSettings(openId) {
   document.getElementById("ai-test").addEventListener("click", async () => {
     const result = await api("/api/settings/test", {});
     document.getElementById("ai-ok").hidden = !result.ok;
+    const bad = document.getElementById("ai-bad");
+    bad.hidden = !!result.ok;
+    bad.textContent = result.ok ? "" : (result.error || t("settings_bad"));
   });
   page.querySelectorAll("[data-prompt]").forEach((btn) => {
     btn.addEventListener("click", () => renderSettings(btn.getAttribute("data-prompt")));

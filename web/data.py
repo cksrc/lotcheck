@@ -1,5 +1,5 @@
 """One data layer for the LotCheck front end. Search, ranking, favourites, and the Full check use live pages. Other screens still use sample data."""
-import json, os, re, sys, time, urllib.parse, zipfile
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -839,6 +839,8 @@ def report(car_id="", url=""):
 
 
 SETTINGS_FILE = os.path.join(HERE, "settings.json")
+ENV_FILE = os.path.join(ROOT, ".env")
+AI_URL = "https://api.anthropic.com/v1/messages"
 PROMPT_IDS = ("sheet", "full", "plan")
 COST_KEYS = (
     "yen_per_eur",
@@ -872,12 +874,63 @@ def _save_settings_store(store):
         f.write("\n")
 
 
-def _mask_key(value, fallback):
+def _mask_key(value):
     text = str(value or "").strip()
-    if not text or text == fallback or set(text) <= {"•"}:
-        return fallback
+    if not text:
+        return ""
     tail = text[-4:] if len(text) >= 4 else ""
     return ("•" * 16) + tail
+
+
+def _env_values():
+    values = {}
+    if not os.path.isfile(ENV_FILE):
+        return values
+    try:
+        with open(ENV_FILE, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return values
+    for line in lines:
+        text = line.strip()
+        if not text or text.startswith("#") or "=" not in text:
+            continue
+        name, value = text.split("=", 1)
+        values[name.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+def _ai_key():
+    return _env_values().get("ANTHROPIC_API_KEY") or ""
+
+
+def _write_ai_key(key):
+    lines = []
+    if os.path.isfile(ENV_FILE):
+        with open(ENV_FILE, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    written = False
+    out = []
+    for line in lines:
+        if line.startswith("ANTHROPIC_API_KEY="):
+            out.append("ANTHROPIC_API_KEY=" + key)
+            written = True
+        else:
+            out.append(line)
+    if not written:
+        out.append("ANTHROPIC_API_KEY=" + key)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    fd = os.open(ENV_FILE, flags, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("\n".join(out) + "\n")
+    finally:
+        os.chmod(ENV_FILE, 0o600)
+
+
+def _key_unchanged(value, current_mask):
+    text = str(value or "").strip()
+    return (not text) or text == current_mask or set(text) <= {"•"}
 
 
 def _prompt_text(prompt_id, store):
@@ -900,8 +953,8 @@ def settings():
         "ai_provider": store.get("ai_provider") or base["ai_provider"],
         "ai_model": store.get("ai_model") or base["ai_model"],
         "ai_providers": base.get("ai_providers") or [],
-        "ai_key_masked": store.get("ai_key_masked") or base["ai_key_masked"],
-        "ai_ok": bool(base.get("ai_ok")),
+        "ai_key_masked": _mask_key(_ai_key()),
+        "ai_ok": bool(store.get("ai_ok")),
         "prompts": {prompt_id: _prompt_text(prompt_id, store) for prompt_id in PROMPT_IDS},
     }
 
@@ -925,16 +978,84 @@ def save_ai(provider, model, key):
     else:
         store["ai_provider"] = current["ai_provider"]
         store["ai_model"] = current["ai_model"]
-    store["ai_key_masked"] = _mask_key(key, current["ai_key_masked"])
+    store.pop("ai_key_masked", None)
+    store.pop("ai_key", None)
+    if not _key_unchanged(key, current["ai_key_masked"]):
+        _write_ai_key(str(key).strip())
+        store["ai_ok"] = False
     _save_settings_store(store)
     out = settings()
     out["ok"] = True
     return out
 
 
+def _provider_error(raw):
+    try:
+        body = json.loads(raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw)
+    except ValueError:
+        body = {}
+    message = ""
+    if isinstance(body, dict):
+        err = body.get("error")
+        if isinstance(err, dict):
+            message = str(err.get("message") or "")
+        elif isinstance(err, str):
+            message = err
+    return message or "The AI service refused the call."
+
+
+def _ai_open(request, timeout=30):
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
+def ask_ai(prompt, max_tokens=16):
+    """One call to the saved provider and model. The key is read from .env and is not returned."""
+    key = _ai_key()
+    if not key:
+        return {"ok": False, "error": "No AI key is saved."}
+    current = settings()
+    body = {
+        "model": current["ai_model"],
+        "max_tokens": max_tokens,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    req = urllib.request.Request(
+        AI_URL,
+        data=json.dumps(body).encode(),
+        headers={
+            "x-api-key": key,
+            "anthropic-version": "2023-06-01",
+            "content-type": "application/json",
+        },
+    )
+    try:
+        with _ai_open(req, timeout=30) as response:
+            response.read()
+        return {"ok": True, "error": ""}
+    except urllib.error.HTTPError as err:
+        return {"ok": False, "error": _provider_error(err.read())}
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return {"ok": False, "error": "The AI service did not answer."}
+
+
+def send_prompt(prompt_id):
+    """Send the saved prompt. This is the text the model receives."""
+    wanted = str(prompt_id or "").strip()
+    if wanted not in PROMPT_IDS:
+        return {"ok": False, "error": "Unknown prompt."}
+    return ask_ai(_prompt_text(wanted, _settings_store()), max_tokens=64)
+
+
 def test_ai():
+    result = ask_ai("Reply with the word OK.", max_tokens=16)
+    store = _settings_store()
+    store["ai_ok"] = bool(result.get("ok"))
+    store.pop("ai_key_masked", None)
+    store.pop("ai_key", None)
+    _save_settings_store(store)
     out = settings()
-    out["ok"] = bool(out.get("ai_ok"))
+    out["ok"] = bool(result.get("ok"))
+    out["error"] = result.get("error") or ""
     return out
 
 
