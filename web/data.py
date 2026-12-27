@@ -363,6 +363,7 @@ def _live_row(lot):
         "grade": grade,
         "grade_hidden": not grade,
         "when": _auction_when(lot.get("where") or ""),
+        "url": lot.get("url") or "",
     }
 
 
@@ -427,7 +428,8 @@ def add_favourite(car_id):
     wanted = (car_id or "").strip()
     known = {car["id"]: car for car in ranking()["cars"]}
     store = _favourite_store()
-    if wanted not in known and wanted not in store["cars"]:
+    cached = _report_cars.get(wanted)
+    if wanted not in known and wanted not in store["cars"] and not cached:
         out = favourites()
         out["ok"] = False
         return out
@@ -435,6 +437,8 @@ def add_favourite(car_id):
     cars = store["cars"]
     if wanted in known:
         cars[wanted] = known[wanted]
+    elif cached:
+        cars[wanted] = cached
     if wanted not in ids:
         ids.append(wanted)
     _save_favourites(ids, cars)
@@ -454,8 +458,9 @@ def remove_favourite(car_id):
     return out
 
 
-REPORT_WAIT = 2.4
 _report_jobs = {}
+_report_cars = {}
+_report_lock = __import__("threading").Lock()
 
 
 def _ready_report(row):
@@ -534,44 +539,148 @@ def _loading(car_id, progress):
         "ok": False,
         "status": "loading",
         "progress": progress,
-        "sample": bool(fixtures().get("sample")),
+        "sample": False,
         "car_id": car_id,
     }
 
 
-def request_report(car_id=""):
-    wanted = (car_id or "").strip()
-    current = report(wanted)
-    if current.get("status") == "ready":
-        return current
-    car = _ranking_car(wanted)
-    if car and _has_score_parts(car) and wanted not in _report_jobs:
-        _report_jobs[wanted] = time.time()
-    return report(wanted)
+def _lot_id(url):
+    found = re.search(r"/car/[A-Z]{2}/([0-9a-f-]{36})", url or "")
+    return found.group(1) if found else ""
 
 
-def report(car_id=""):
-    data = fixtures()
-    row = data["report"]
-    wanted = (car_id or "").strip()
-    if not wanted or wanted == row.get("car_id"):
-        return _ready_report(row)
-    started = _report_jobs.get(wanted)
-    car = _ranking_car(wanted)
-    if car and _has_score_parts(car) and started and time.time() - started >= REPORT_WAIT:
-        built = _report_from_car(car)
-        if built:
-            return _ready_report(built)
-    if car and _has_score_parts(car) and started:
-        progress = min(99, int(100 * (time.time() - started) / REPORT_WAIT))
-        return _loading(wanted, progress)
+def _lot_url(car_id, url=""):
+    wanted = (url or "").strip()
+    if live.lot_url_ok(wanted):
+        return wanted
+    car = _ranking_car(car_id)
+    if car and live.lot_url_ok(car.get("url") or ""):
+        return car["url"]
+    saved = _favourite_store()["cars"].get(car_id) or {}
+    if live.lot_url_ok(saved.get("url") or ""):
+        return saved["url"]
+    if re.fullmatch(r"[0-9a-f-]{36}", car_id or ""):
+        return "https://banzai24.com/en/car/JP/" + car_id
+    return ""
+
+
+def _field_map(page):
+    return {row["name"]: row["value"] for row in page.get("fields") or []}
+
+
+def _live_report(page, car_id, url):
+    facts = _field_map(page)
+    auction = ""
+    where = page.get("where") or ""
+    bits = [part.strip() for part in where.split(",")]
+    if len(bits) >= 2:
+        auction = bits[1]
+    line = " · ".join(part for part in (
+        facts.get("year") or page.get("year"),
+        facts.get("mileage") or page.get("mileage"),
+        facts.get("color") or page.get("color"),
+        ("βαθμός " + (facts.get("grade") or page.get("grade"))) if (facts.get("grade") or page.get("grade")) else "",
+        auction,
+    ) if part)
+    row = {
+        "ok": True,
+        "status": "ready",
+        "progress": 100,
+        "sample": False,
+        "car_id": car_id,
+        "score": None,
+        "title": page.get("title") or "",
+        "facts": line,
+        "verdict": "",
+        "yen": None,
+        "eur": None,
+        "summary": "",
+        "banzai24": [],
+        "other": [],
+        "parts": [],
+        "lot_url": url,
+        "weights": fixtures()["weights"],
+        "year": facts.get("year") or page.get("year") or "",
+        "mileage": facts.get("mileage") or page.get("mileage") or "",
+        "color": facts.get("color") or page.get("color") or "",
+        "grade": facts.get("grade") or page.get("grade") or "",
+        "auction": auction,
+        "where": where,
+        "photos": page.get("photos") or [],
+        "sheet_url": page.get("sheet_url") or "",
+    }
+    _report_cars[car_id] = {
+        "id": car_id,
+        "title": row["title"],
+        "sub": " · ".join(part for part in (row["year"], row["mileage"]) if part),
+        "where": where,
+        "why": "",
+        "year": row["year"],
+        "mileage": row["mileage"],
+        "grade": row["grade"],
+        "grade_hidden": not row["grade"],
+        "url": url,
+    }
+    return row
+
+
+def _missing(car_id, error):
     return {
         "ok": False,
         "status": "missing",
         "progress": 0,
         "sample": False,
-        "car_id": wanted,
+        "car_id": car_id,
+        "error": error,
     }
+
+
+def _run_report(key, car_id, url):
+    job = _report_jobs[key]
+    try:
+        job["progress"] = 25
+        page = live.listing(url)
+        job["progress"] = 70
+        if not page.get("ok"):
+            job["result"] = _missing(car_id, page.get("error") or "unreachable")
+        else:
+            job["progress"] = 90
+            job["result"] = _live_report(page, car_id or _lot_id(url), url)
+        job["progress"] = 100
+    except Exception:
+        job["result"] = _missing(car_id, "unreachable")
+        job["progress"] = 100
+
+
+def request_report(car_id="", url=""):
+    wanted_url = _lot_url((car_id or "").strip(), url)
+    wanted_id = (car_id or "").strip() or _lot_id(wanted_url)
+    if not wanted_url:
+        return _missing(wanted_id, "bad_link" if (url or car_id) else "missing")
+    key = wanted_id or wanted_url
+    with _report_lock:
+        job = _report_jobs.get(key)
+        if job and job.get("result"):
+            return job["result"]
+        if not job:
+            _report_jobs[key] = {"progress": 10, "result": None}
+            thread = __import__("threading").Thread(target=_run_report, args=(key, wanted_id, wanted_url), daemon=True)
+            thread.start()
+    return report(wanted_id, wanted_url)
+
+
+def report(car_id="", url=""):
+    wanted_id = (car_id or "").strip()
+    wanted_url = _lot_url(wanted_id, url)
+    if not wanted_url:
+        return _missing(wanted_id, "missing")
+    key = wanted_id or _lot_id(wanted_url)
+    job = _report_jobs.get(key)
+    if not job:
+        return _missing(key, "missing")
+    if job.get("result"):
+        return job["result"]
+    return _loading(key, job.get("progress") or 10)
 
 
 SETTINGS_FILE = os.path.join(HERE, "settings.json")

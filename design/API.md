@@ -78,13 +78,13 @@ This list will grow as each screen is built. The back end will later replace the
 
 ### `report(car_id)`
 
-- Input: a car id, or empty.
-- Output: the Full check for that car when it is ready. Empty id returns the one designed sample report. Ready shape: `{ "ok": true, "status": "ready", "progress": 100, "sample": bool, "car_id", "score", "title", "facts", "verdict", "yen", "eur", "summary", "banzai24": [...], "other": [...], "parts": [...], "lot_url", "weights" }`. Each finding has `chip` (`good`, `check`, `pending`, `later`, `fact`), `title`, `text`, and sometimes `href`. Each part has `key`, `points`, `share`, `width`. `yen` and `eur` may be empty. If the report is not ready, `{ "ok": false, "status": "missing" or "loading", "progress": 0..99, "sample": bool, "car_id" }`. `lot_url` must start with `https://banzai24.com/`.
+- Input: a car id, or a banzai24 car address.
+- Output: the Full check for that live car when it is ready. Ready shape: `{ "ok": true, "status": "ready", "progress": 100, "sample": false, "car_id", "score", "title", "facts", "verdict", "yen", "eur", "summary", "banzai24": [...], "other": [...], "parts": [...], "lot_url", "weights", "year", "mileage", "color", "grade", "auction", "where", "photos": [url], "sheet_url" }`. Title, facts, photos and the auction sheet image come from the live car page. Until the score exists, `score` is empty. If the report is not ready, `{ "ok": false, "status": "missing" or "loading", "progress": 0..99, "sample": false, "car_id", "error" }`. A removed car returns `error: "removed"`. `lot_url` and image addresses must start with `https://banzai24.com/`.
 
 ### `request_report(car_id)`
 
-- Input: a car id.
-- Output: the same shape as `report(car_id)`. If that car is in the ranking and its report is not ready, this starts the sample request. A live ranking car with no score yet returns `status: "missing"`. The later back end does the real Full check here.
+- Input: a car id, or a banzai24 car address.
+- Output: the same shape as `report(car_id)`. This downloads the live car page and reads the title, facts, photos and sheet image. The eye on a ranking row and a pasted link open the same report.
 
 ## Calls used by Stock
 
@@ -106,7 +106,7 @@ This list will grow as each screen is built. The back end will later replace the
 ### `listing(url)`
 
 - Input: one banzai24 car address, `https://banzai24.com/<lang>/car/<country>/<id>`.
-- Output: `{ "ok": true, "url", "title", "where", "sheet": bool, "fields": [{ "name", "value" }], "photos": [url] }`. The page is read with the saved login. A bad address, a missing login, or no answer returns `{ "ok": false, "error" }` with `bad_link`, `signed_out` or `unreachable`.
+- Output: `{ "ok": true, "url", "title", "where", "sheet": bool, "sheet_url", "fields": [{ "name", "value" }], "photos": [url] }`. The page is read with the saved login. A bad address, a missing login, a removed car, or no answer returns `{ "ok": false, "error" }` with `bad_link`, `signed_out`, `removed` or `unreachable`. The Full check uses this same reading.
 
 ## Calls used by Login
 
@@ -180,8 +180,9 @@ When there is no valid saved token, every `/api/` call except `/api/labels` and 
 - `GET /api/plan?budget=` → `buying_plan(budget)`
 - `GET /api/costs` → `costs()`
 - `GET /api/favourites` → `favourites()`
-- `GET /api/report?id=` → `report(car_id)`
+- `GET /api/report?id=` or `GET /api/report?url=` → `report(car_id)`
 - `GET /api/listing?url=` → `listing(url)`
+- `GET /api/photo?url=` → one banzai24 car photo or auction sheet image, read with the saved login. Any other host is refused.
 - `GET /api/login` → `login_status()`
 - `GET /api/settings` → `settings()`
 - `POST /api/search-url` → `{ "url": search_url(form) }`

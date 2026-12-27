@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import banzai
 import data
 import login
 
@@ -68,9 +69,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/favourites":
             return self.send_json(data.favourites())
         if path == "/api/report":
-            return self.send_json(data.report((q.get("id") or [""])[0]))
+            return self.send_json(data.report((q.get("id") or [""])[0], (q.get("url") or [""])[0]))
         if path == "/api/listing":
             return self.send_json(data.listing((q.get("url") or [""])[0]))
+        if path == "/api/photo":
+            url = (q.get("url") or [""])[0]
+            saved = login.saved_token()
+            try:
+                body, content_type = banzai.download_image(url, saved["token"] if saved else None)
+            except Exception:
+                return self.send_json({"ok": False, "error": "unreachable"}, 404)
+            return self.send_bytes(body, content_type)
         if path == "/api/login":
             return self.send_json(data.login_status())
         if path == "/api/settings":
@@ -115,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/favourites/remove":
             return self.send_json(data.remove_favourite(body.get("id") or ""))
         if parsed.path == "/api/report":
-            return self.send_json(data.request_report(body.get("id") or ""))
+            return self.send_json(data.request_report(body.get("id") or "", body.get("url") or ""))
         if parsed.path == "/api/stock":
             return self.send_json(data.replace_stock(body.get("file_name") or ""))
         if parsed.path == "/api/login":

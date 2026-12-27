@@ -1,5 +1,5 @@
 """One live banzai24 car page, read with the saved login."""
-import html, re, urllib.error
+import html, json, re, urllib.error
 
 import banzai
 import login
@@ -26,6 +26,43 @@ def _photos(page):
     return found
 
 
+def _nuxt(page):
+    found = re.search(r'<script[^>]*data-nuxt-data[^>]*>(.*?)</script>', page or "", re.S)
+    if not found:
+        return None
+    try:
+        data = json.loads(found.group(1))
+    except ValueError:
+        return None
+    return data if isinstance(data, list) else None
+
+
+def _resolve(data, value):
+    if isinstance(value, int) and 0 <= value < len(data):
+        return data[value]
+    return value
+
+
+def _sheet_and_photos(page):
+    data = _nuxt(page)
+    photos, sheet = [], ""
+    if data:
+        car = next((item for item in data if isinstance(item, dict) and "auctImage" in item and "images" in item), None)
+        if car:
+            sheet_url = _resolve(data, car.get("auctImage"))
+            if isinstance(sheet_url, str) and sheet_url.startswith("https://banzai24.com/"):
+                sheet = sheet_url
+            raw = _resolve(data, car.get("images"))
+            if isinstance(raw, list):
+                for item in raw:
+                    url = _resolve(data, item)
+                    if isinstance(url, str) and url.startswith("https://banzai24.com/") and url not in photos and url != sheet:
+                        photos.append(url)
+    if not photos:
+        photos = [url for url in _photos(page) if url != sheet]
+    return photos, sheet
+
+
 def _fields(page):
     body = re.sub(r"<(style|script)\b.*?</\1>", " ", page, flags=re.S)
     out = {}
@@ -40,12 +77,18 @@ def _fields(page):
         out["grade"] = _clean(grade.group(2))
     title = re.search(r'card__title-main[^>]*>(.*?)</h1>', body, re.S)
     where = re.search(r"Lot [^<]{1,80}?\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}", body)
+    photos, sheet = _sheet_and_photos(page)
     return {
         "title": _clean(title.group(1)) if title else "",
         "where": _clean(where.group()) if where else "",
-        "sheet": "view auction sheet" in _clean(body).lower(),
+        "sheet": bool(sheet) or "view auction sheet" in _clean(body).lower(),
+        "sheet_url": sheet,
         "fields": [{"name": key, "value": out[key]} for key in FIELDS if out.get(key)],
-        "photos": _photos(page),
+        "photos": photos,
+        "year": out.get("year") or "",
+        "mileage": out.get("mileage") or "",
+        "color": out.get("color") or "",
+        "grade": out.get("grade") or "",
     }
 
 
@@ -61,5 +104,7 @@ def listing(url):
         signed = _fields(banzai.download(wanted, saved["token"]))
     except (urllib.error.URLError, TimeoutError, OSError):
         return {"ok": False, "error": "unreachable"}
+    if not signed.get("title"):
+        return {"ok": False, "error": "removed"}
     signed.update({"ok": True, "url": wanted})
     return signed

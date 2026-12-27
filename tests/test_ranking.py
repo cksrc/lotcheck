@@ -20,9 +20,11 @@ INDEX = json.load(open(os.path.join(pages.RECORDED, "search-index.json"), encodi
 
 def saved_download(url, token=None):
     name = INDEX.get(url)
-    if not name:
-        raise AssertionError("no saved page for this search address")
-    return pages.load(name)
+    if name:
+        return pages.load(name)
+    if url.endswith("/car/JP/01a2b0f6-9e56-774d-bc9f-18e8485e5d13"):
+        return pages.load("car.html")
+    raise AssertionError("no saved page for this address")
 
 
 def auction_when(where):
@@ -42,7 +44,9 @@ class RankingTests(unittest.TestCase):
         login.TOKEN_FILE = cls.token_path
         data.FAVOURITES = cls.fav_path
         cls.real_download = banzai.download
+        cls.real_image = banzai.download_image
         banzai.download = saved_download
+        banzai.download_image = lambda url, token=None: (b"\xff\xd8\xff", "image/jpeg")
         search.PAUSE = 0
         app.Handler.log_message = lambda *args: None
         cls.start_server()
@@ -51,6 +55,7 @@ class RankingTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.stop_server()
         banzai.download = cls.real_download
+        banzai.download_image = cls.real_image
         cls.tmp.cleanup()
 
     @classmethod
@@ -228,16 +233,22 @@ class RankingTests(unittest.TestCase):
         car_id = SHEET["small"]["cars"][0]["id"]
         status, body = self.post("/api/report", {"id": car_id})
         self.assertEqual(status, 200)
-        self.assertEqual(body["status"], "missing")
+        for _ in range(40):
+            if body.get("status") != "loading":
+                break
+            time.sleep(0.05)
+            status, body = self.get("/api/report?id=" + car_id)
+        self.assertEqual(body["status"], "ready")
+        self.assertEqual(body["title"], "TOYOTA AQUA, G")
         self.assertFalse(body["sample"])
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page()
             page.goto(self.base + "/report?id=" + car_id, wait_until="domcontentloaded")
-            page.wait_for_selector(".listing-err", timeout=15000)
+            page.wait_for_selector("h1", timeout=15000)
             text = page.locator("#page").inner_text()
-            self.assertIn("Η αναφορά για αυτό το αυτοκίνητο δεν είναι έτοιμη.", text)
+            self.assertIn("TOYOTA AQUA, G", text)
             self.assertNotIn("Ετοιμάζουμε την αναφορά.", text)
             self.assertNotIn("Harrier", text)
             self.assertEqual(page.locator(".sample-tag").count(), 0)

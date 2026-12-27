@@ -635,6 +635,8 @@ main.page { flex: 1; }
   gap: 24px;
   align-items: center;
 }
+.report-score-dash { background: #E5E7EB; color: #4B5563; }
+.sheet-image { width: 100%; border-radius: 12px; background: #E5E7EB; }
 .report-score {
   width: 112px;
   height: 112px;

@@ -459,7 +459,7 @@ function bindCars() {
       err.textContent = t("cars_bad_link");
       return;
     }
-    location.href = "/listing?url=" + encodeURIComponent(url);
+    location.href = "/report?url=" + encodeURIComponent(url);
   });
 }
 
@@ -773,18 +773,22 @@ function paintReportLoading(page, backHref, backLabel, sample, progress) {
   page.innerHTML = reportShell(backHref, backLabel, sample, loadingHtml(t("report_loading"), progress));
 }
 
-async function waitForReport(id, page, backHref, backLabel) {
-  let report = await api("/api/report?id=" + encodeURIComponent(id));
+function reportQuery(id, url) {
+  const params = new URLSearchParams();
+  if (id) params.set("id", id);
+  if (url) params.set("url", url);
+  const text = params.toString();
+  return text ? "/api/report?" + text : "/api/report";
+}
+
+async function waitForReport(id, url, page, backHref, backLabel) {
+  let report = await api("/api/report", { id, url });
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
-  if (report.status === "ready") return report;
-  if (report.status === "missing") return report;
-  paintReportLoading(page, backHref, backLabel, sample, report.progress);
-  report = await api("/api/report", { id });
-  while (report.status !== "ready" && report.status !== "missing") {
+  while (report.status === "loading") {
     if (!location.pathname.startsWith("/report")) return null;
     paintReportLoading(page, backHref, backLabel, sample, report.progress);
     await new Promise((resolve) => setTimeout(resolve, 250));
-    report = await api("/api/report?id=" + encodeURIComponent(id));
+    report = await api(reportQuery(id, url));
   }
   return report;
 }
@@ -813,20 +817,32 @@ async function renderReport() {
   const page = document.getElementById("page");
   const params = new URLSearchParams(location.search);
   const id = params.get("id") || "";
+  const url = params.get("url") || "";
   const fromFavourites = params.get("from") === "favourites";
-  const backHref = fromFavourites ? "/favourites" : "/ranking";
-  const backLabel = fromFavourites ? t("back_favourites") : t("back_ranking");
+  const fromPaste = !!url && !id;
+  const backHref = fromFavourites ? "/favourites" : fromPaste ? "/cars" : "/ranking";
+  const backLabel = fromFavourites ? t("back_favourites") : fromPaste ? t("back_cars") : t("back_ranking");
   paintReportLoading(page, backHref, backLabel, "", 8);
-  const report = await waitForReport(id, page, backHref, backLabel);
+  const report = await waitForReport(id, url, page, backHref, backLabel);
   if (!report) return;
   if (report.status === "missing") {
-    page.innerHTML = reportShell(backHref, backLabel, "", `<p class="listing-err">${t("report_missing")}</p>`);
+    const message = report.error === "removed" ? t("report_removed") : t("report_missing");
+    page.innerHTML = reportShell(backHref, backLabel, "", `<p class="listing-err">${message}</p>`);
     return;
   }
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   const lotOk = typeof report.lot_url === "string" && report.lot_url.startsWith("https://banzai24.com/");
   const saved = ((await api("/api/favourites")).ids || []).includes(report.car_id);
-  const bidOk = report.score >= 50 && report.yen != null;
+  const scored = report.score != null;
+  const bidOk = scored && report.score >= 50 && report.yen != null;
+  const scoreBox = scored
+    ? `<div class="report-score" style="background:${scoreColor(report.score)}" role="img" aria-label="${esc(t("score_aria", { score: report.score }))}"><strong>${report.score}</strong><span>${t("score_of")}</span></div>`
+    : `<div class="report-score report-score-dash" role="img" aria-label="${esc(t("col_score"))}"><strong>—</strong></div>`;
+  const photoSrc = (src) => "/api/photo?url=" + encodeURIComponent(src);
+  const photos = (report.photos || []).filter((src) => typeof src === "string" && src.startsWith("https://banzai24.com/"));
+  const sheet = typeof report.sheet_url === "string" && report.sheet_url.startsWith("https://banzai24.com/")
+    ? `<section class="report-card"><h2>${t("sheet_title")}</h2><img class="sheet-image" src="${esc(photoSrc(report.sheet_url))}" alt="${esc(t("sheet_title"))}"></section>`
+    : "";
   page.innerHTML = `
     <div class="report-page">
       <div class="report-top">
@@ -834,23 +850,20 @@ async function renderReport() {
         ${sample}
       </div>
       <section class="report-hero">
-        <div class="report-score" style="background:${scoreColor(report.score)}" role="img" aria-label="${esc(t("score_aria", { score: report.score }))}">
-          <strong>${report.score}</strong><span>${t("score_of")}</span>
-        </div>
+        ${scoreBox}
         <div class="report-title">
           <h1>${esc(report.title)}</h1>
           <p>${esc(report.facts)}</p>
         </div>
         <div class="report-bid">
-          <div class="verdict">${esc(report.verdict)}</div>
+          <div class="verdict">${esc(report.verdict || "")}</div>
           ${bidOk ? `<div class="upto">${t("bid_upto", { yen: "¥" + dotted(report.yen) })}</div>
-          <div class="costs">${t("bid_costs", { eur: "€" + dotted(report.eur) })}</div>` : `<div class="upto">${t("no_bid")}</div>`}
+          <div class="costs">${t("bid_costs", { eur: "€" + dotted(report.eur) })}</div>` : ""}
         </div>
       </section>
-      <section class="report-card">
-        <h2>${t("summary_title")}</h2>
-        <p>${esc(report.summary)}</p>
-      </section>
+      ${report.summary ? `<section class="report-card"><h2>${t("summary_title")}</h2><p>${esc(report.summary)}</p></section>` : ""}
+      ${photos.length ? `<section class="report-card"><h2>${t("photos_title")}</h2><div class="listing-photos">${photos.map((src) => `<img src="${esc(photoSrc(src))}" alt="">`).join("")}</div></section>` : ""}
+      ${sheet}
       <div class="report-cols">
         <section class="report-card">
           <h2>${t("from_banzai")}</h2>
@@ -861,7 +874,7 @@ async function renderReport() {
           ${(report.other || []).map(findingHtml).join("")}
         </section>
       </div>
-      <section class="report-card">
+      ${(report.parts || []).length ? `<section class="report-card">
         <h2>${t("score_title")}</h2>
         <div class="parts">
           ${(report.parts || []).map((part) => `
@@ -870,7 +883,7 @@ async function renderReport() {
               <div class="bar"><i style="width:${Number(part.width) || 0}%"></i></div>
             </div>`).join("")}
         </div>
-      </section>
+      </section>` : ""}
       <div class="report-actions">
         <button type="button" class="btn-apply" id="add-favourites"${saved ? " disabled" : ""}>${t("add_favourites")}</button>
         ${lotOk ? `<a class="btn-quiet" href="${esc(report.lot_url)}" target="_blank" rel="noopener">${t("open_banzai")}</a>` : ""}
@@ -977,7 +990,10 @@ async function render() {
   if (path === "/ranking" || path.startsWith("/ranking")) return renderRanking();
   if (path === "/favourites" || path.startsWith("/favourites")) return renderFavourites();
   if (path === "/report" || path.startsWith("/report")) return renderReport();
-  if (path === "/listing" || path.startsWith("/listing")) return renderListing();
+  if (path === "/listing" || path.startsWith("/listing")) {
+    const url = new URLSearchParams(location.search).get("url") || "";
+    return location.replace("/report?url=" + encodeURIComponent(url));
+  }
   if (path === "/stock" || path.startsWith("/stock")) return renderStock();
   if (path === "/settings" || path.startsWith("/settings")) return renderSettings();
   document.getElementById("page").innerHTML = "";
