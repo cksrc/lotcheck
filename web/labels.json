@@ -232,7 +232,11 @@
     "login_err_window_closed": "Το παράθυρο έκλεισε πριν σταλεί ο κωδικός.",
     "login_err_window_failed": "Το παράθυρο του banzai24 δεν άνοιξε σωστά. Δοκίμασε ξανά.",
     "login_err_timeout": "Πέρασε η ώρα χωρίς να σταλεί κωδικός.",
-    "login_err_unreachable": "Το banzai24 δεν απαντά. Δοκίμασε ξανά."
+    "login_err_unreachable": "Το banzai24 δεν απαντά. Δοκίμασε ξανά.",
+    "back_cars": "Πίσω στην αναζήτηση",
+    "listing_err_bad_link": "Χρειάζεται σύνδεσμος αυτοκινήτου του banzai24.",
+    "listing_err_signed_out": "Χρειάζεται σύνδεση.",
+    "listing_err_unreachable": "Το banzai24 δεν απάντησε."
   },
   "en": {
     "nav_cars": "Search",
@@ -341,6 +345,10 @@
     "login_err_window_closed": "The window closed before a code was sent.",
     "login_err_window_failed": "The banzai24 window did not work. Try again.",
     "login_err_timeout": "Time ran out before a code was sent.",
-    "login_err_unreachable": "banzai24 is not answering. Try again."
+    "login_err_unreachable": "banzai24 is not answering. Try again.",
+    "back_cars": "Back to search",
+    "listing_err_bad_link": "This needs a banzai24 car link.",
+    "listing_err_signed_out": "You need to sign in.",
+    "listing_err_unreachable": "banzai24 did not answer."
   }
 }

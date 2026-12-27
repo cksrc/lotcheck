@@ -42,7 +42,7 @@ This list will grow as each screen is built. The back end will later replace the
 ### `lot_url_ok(url)`
 
 - Input: a pasted car address.
-- Output: true only when it starts with `https://banzai24.com/`.
+- Output: true only for a banzai24 car address, `https://banzai24.com/<lang>/car/<country>/<id>`.
 
 ## Calls used by the Ranking
 
@@ -101,6 +101,11 @@ This list will grow as each screen is built. The back end will later replace the
 
 - Input: the chosen file name.
 - Output: the same shape as `stock()`, plus `ok`. The sample build keeps the fixture numbers and only remembers the new name. Names that are not `.xlsx`, `.xls`, or `.csv` return `ok: false` and leave the current file unchanged. The later back end reads the file here. The new file replaces the previous one.
+
+### `listing(url)`
+
+- Input: one banzai24 car address, `https://banzai24.com/<lang>/car/<country>/<id>`.
+- Output: `{ "ok": true, "url", "title", "where", "sheet": bool, "fields": [{ "name", "value" }], "photos": [url] }`. The page is read with the saved login. A bad address, a missing login, or no answer returns `{ "ok": false, "error" }` with `bad_link`, `signed_out` or `unreachable`.
 
 ## Calls used by Login
 
@@ -171,6 +176,7 @@ The page does not read the fixtures file itself.
 - `GET /api/costs` → `costs()`
 - `GET /api/favourites` → `favourites()`
 - `GET /api/report?id=` → `report(car_id)`
+- `GET /api/listing?url=` → `listing(url)`
 - `GET /api/login` → `login_status()`
 - `GET /api/settings` → `settings()`
 - `POST /api/search-url` → `{ "url": search_url(form) }`

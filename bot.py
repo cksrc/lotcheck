@@ -102,8 +102,9 @@ def parse_lots(page):
     return lots
 
 
-# The owner's own banzai24 session. Set BANZAI_COOKIE and OWNER_CHAT_ID in .env.
+# The owner's own banzai24 session: the token that web/login.py saved. banzai24 reads it from the cookie named __uid.
 # It is attached only while the bot is working for the owner's chat, so other users never see paid content.
+# OWNER_CHAT_ID in .env names that chat. BANZAI_COOKIE in .env, when set, is sent as well.
 use_session = False
 
 
@@ -111,7 +112,7 @@ def for_chat(chat_id):
     global use_session
     owner = os.environ.get("OWNER_CHAT_ID", "")
     use_session = bool(owner) and str(chat_id) == owner and (
-        bool(os.environ.get("BANZAI_COOKIE")) or os.path.isdir(PROFILE) or os.path.exists(TOKEN_PATH)
+        bool(os.environ.get("BANZAI_COOKIE")) or os.path.exists(TOKEN_PATH)
     )
 
 
@@ -147,11 +148,27 @@ def browser_close():
         _browser.clear()
 
 
+def session_cookies():
+    """The saved login, in the form banzai24's pages read it, plus BANZAI_COOKIE when .env sets one."""
+    cookies = []
+    if os.path.exists(TOKEN_PATH):
+        cookies.append({"name": "__uid", "value": ensure_banzai_token(), "domain": "banzai24.com", "path": "/", "secure": True})
+    for part in (os.environ.get("BANZAI_COOKIE") or "").split(";"):
+        name, eq, value = part.strip().partition("=")
+        if eq and name and name != "__uid":
+            cookies.append({"name": name, "value": value, "domain": "banzai24.com", "path": "/"})
+    return cookies
+
+
+def session_cookie_header():
+    return "; ".join("%s=%s" % (c["name"], c["value"]) for c in session_cookies())
+
+
 def browser_fetch(url, more=False):
-    """Load a page in the signed-in profile and return its HTML. With more=True, press Show more until all lots are loaded."""
-    if use_session:
-        ensure_banzai_token()
+    """Load a page in the owner's browser profile and return its HTML. With more=True, press Show more until all lots are loaded."""
     page = browser_page()
+    if use_session:
+        page.context.add_cookies(session_cookies())
     page.goto(url, wait_until="domcontentloaded", timeout=45000)
     try:
         page.wait_for_selector(".card.card_shadow, .card__title-main", timeout=15000)
@@ -177,8 +194,10 @@ def fetch(url):
     if browser_on() and urllib.parse.urlsplit(url).hostname == "banzai24.com":
         return browser_fetch(url)
     headers = {"User-Agent": UA, "Accept": "text/html"}
-    if use_session and os.environ.get("BANZAI_COOKIE") and urllib.parse.urlsplit(url).hostname == "banzai24.com":
-        headers["Cookie"] = os.environ["BANZAI_COOKIE"]
+    if use_session and urllib.parse.urlsplit(url).hostname == "banzai24.com":
+        cookie = session_cookie_header()
+        if cookie:
+            headers["Cookie"] = cookie
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
         body = r.read().decode("utf-8", "replace")
@@ -644,7 +663,7 @@ def handle(db, tg, chat_id, text):
             return tg.send(chat_id, "Could not reach banzai24 with the session: %s" % e)
         signed_in = not re.search(r">\s*Log in\s*<", body)
         return tg.send(chat_id, "banzai24 treats the bot as signed in." if signed_in else
-                       "banzai24 still shows a Log in button, so the session is missing, expired or not cookie based.")
+                       "banzai24 still shows a Log in button, so the saved login is missing or expired. " + LOGIN_HINT)
     mine = db.execute("SELECT * FROM watches WHERE chat_id=? ORDER BY id", (chat_id,)).fetchall()
     if cmd == "/watch" and len(parts) >= 2:
         u = urllib.parse.urlsplit(parts[1])

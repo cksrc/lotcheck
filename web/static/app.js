@@ -421,7 +421,7 @@ function bindCars() {
       err.textContent = t("cars_bad_link");
       return;
     }
-    location.href = "/report";
+    location.href = "/listing?url=" + encodeURIComponent(url);
   });
 }
 
@@ -731,6 +731,26 @@ async function waitForReport(id, page, backHref, backLabel) {
   return report;
 }
 
+async function renderListing() {
+  const page = document.getElementById("page");
+  const url = new URLSearchParams(location.search).get("url") || "";
+  page.innerHTML = "";
+  const data = await api("/api/listing?url=" + encodeURIComponent(url));
+  if (!data.ok) {
+    page.innerHTML = `<div class="listing-page"><a href="/cars">${t("back_cars")}</a><p class="listing-err">${t("listing_err_" + (data.error || "unreachable"))}</p></div>`;
+    return;
+  }
+  const facts = (data.fields || []).map((row) => `<div><span>${esc(row.name)}</span><strong>${esc(row.value)}</strong></div>`).join("");
+  page.innerHTML = `
+    <div class="listing-page">
+      <a href="/cars">${t("back_cars")}</a>
+      <h1>${esc(data.title)}</h1>
+      <p class="listing-where">${esc(data.where)}</p>
+      <div class="listing-facts">${facts}</div>
+      <div class="listing-photos">${(data.photos || []).map((src) => `<img src="${esc(src)}" alt="">`).join("")}</div>
+    </div>`;
+}
+
 async function renderReport() {
   const page = document.getElementById("page");
   const params = new URLSearchParams(location.search);
@@ -894,6 +914,7 @@ async function render() {
   if (path === "/ranking" || path.startsWith("/ranking")) return renderRanking();
   if (path === "/favourites" || path.startsWith("/favourites")) return renderFavourites();
   if (path === "/report" || path.startsWith("/report")) return renderReport();
+  if (path === "/listing" || path.startsWith("/listing")) return renderListing();
   if (path === "/stock" || path.startsWith("/stock")) return renderStock();
   if (path === "/settings" || path.startsWith("/settings")) return renderSettings();
   document.getElementById("page").innerHTML = "";

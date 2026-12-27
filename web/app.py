@@ -8,7 +8,7 @@ sys.path.insert(0, HERE)
 import data
 
 STATIC = os.path.join(HERE, "static")
-PAGES = {"/", "/cars", "/ranking", "/favourites", "/stock", "/settings", "/login", "/report"}
+PAGES = {"/", "/cars", "/ranking", "/favourites", "/stock", "/settings", "/login", "/report", "/listing"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -60,6 +60,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(data.favourites())
         if path == "/api/report":
             return self.send_json(data.report((q.get("id") or [""])[0]))
+        if path == "/api/listing":
+            return self.send_json(data.listing((q.get("url") or [""])[0]))
         if path == "/api/login":
             return self.send_json(data.login_status())
         if path == "/api/settings":
@@ -72,7 +74,7 @@ class Handler(BaseHTTPRequestHandler):
             types = {".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8",
                      ".html": "text/html; charset=utf-8"}
             return self.send_file(full, types.get(os.path.splitext(name)[1], "application/octet-stream"))
-        if path in PAGES or path.startswith("/report"):
+        if path in PAGES or path.startswith("/report") or path.startswith("/listing"):
             return self.send_file(os.path.join(STATIC, "index.html"), "text/html; charset=utf-8")
         self.send_json({"error": "not found"}, 404)
 

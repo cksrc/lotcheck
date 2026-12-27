@@ -1059,6 +1059,24 @@ main.page { flex: 1; }
   font-weight: 600;
 }
 .login-card .login-err { font-size: 16px; font-weight: 600; color: #B91C1C; text-align: left; }
+.listing-page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.listing-page h1 { margin: 0; font-size: 30px; font-weight: 800; }
+.listing-where { margin: 0; color: #4B5563; }
+.listing-err { color: #B91C1C; font-weight: 700; }
+.listing-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.listing-facts div { background: #FFFFFF; border-radius: 14px; padding: 14px 16px; }
+.listing-facts span { display: block; color: #4B5563; font-size: 14px; font-weight: 600; }
+.listing-facts strong { font-size: 18px; }
+.listing-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.listing-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #E5E7EB; }
 @media print {
   header.app, .report-top, .report-actions { display: none; }
 }

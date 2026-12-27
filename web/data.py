@@ -1,9 +1,10 @@
-"""One data layer for the LotCheck front end. Sample data from fixtures.json, except the banzai24 account."""
+"""One data layer for the LotCheck front end. Sample data from fixtures.json, except the banzai24 account and one live car page."""
 import json, os, time, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 
+import listing as live
 import login
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -222,7 +223,11 @@ def find_cars(url):
 
 
 def lot_url_ok(url):
-    return isinstance(url, str) and url.startswith("https://banzai24.com/")
+    return live.lot_url_ok(url)
+
+
+def listing(url):
+    return live.listing(url)
 
 
 def ranking():
