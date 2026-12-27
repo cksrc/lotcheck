@@ -108,7 +108,7 @@ There is a second way into the Full check. At the top of Cars there is a dark ba
 
 Three states in one card: welcome, phone, code. Skipped when a valid token exists.
 
-`bot.py` already has a token login: `load_stored_token`, `token_expired`, `request_token_curl`, `complete_login`, `ensure_banzai_token`, `serve_login_ui`. That code was written after the design work. The designer did not write or test it. Check that it works before building the screen on it. Also check `main()`: the `login` command there still calls `browser_login`, not the token login.
+The login is built in `web/login.py`. See "Calls used by Login" in `API.md`. `bot.py` only reads the saved token.
 
 The token is saved in `banzai_token.json`. That file is in `.gitignore`. Keep it there.
 
