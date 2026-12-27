@@ -38,6 +38,8 @@ class ReportTests(unittest.TestCase):
         cls.real_image = banzai.download_image
         banzai.download = saved_download
         bot.time.sleep = lambda seconds: None
+        cls.real_ai = data._ai_open
+        data._ai_open = lambda request, timeout=30: (_ for _ in ()).throw(OSError("offline"))
         banzai.download_image = lambda url, token=None: (_ for _ in ()).throw(ValueError("only https://banzai24.com/ is fetched")) if not str(url).startswith("https://banzai24.com/api/image-service/") else (b"\xff\xd8\xff", "image/jpeg")
         app.Handler.log_message = lambda *args: None
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -51,6 +53,7 @@ class ReportTests(unittest.TestCase):
         cls.httpd.server_close()
         banzai.download = cls.real_download
         banzai.download_image = cls.real_image
+        data._ai_open = cls.real_ai
         cls.tmp.cleanup()
 
     def setUp(self):

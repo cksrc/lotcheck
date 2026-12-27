@@ -39,6 +39,8 @@ class HistoryTests(unittest.TestCase):
         cls.real_sleep = bot.time.sleep
         banzai.download = saved_download
         bot.time.sleep = lambda seconds: None
+        cls.real_ai = data._ai_open
+        data._ai_open = lambda request, timeout=30: (_ for _ in ()).throw(OSError("offline"))
         banzai.download_image = lambda url, token=None: (b"\xff\xd8\xff", "image/jpeg")
         app.Handler.log_message = lambda *args: None
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -53,6 +55,7 @@ class HistoryTests(unittest.TestCase):
         banzai.download = cls.real_download
         banzai.download_image = cls.real_image
         bot.time.sleep = cls.real_sleep
+        data._ai_open = cls.real_ai
         cls.tmp.cleanup()
 
     def setUp(self):

@@ -804,14 +804,17 @@ async function renderListing() {
     return;
   }
   const facts = (data.fields || []).map((row) => `<div><span>${esc(row.name)}</span><strong>${esc(row.value)}</strong></div>`).join("");
+  const photoSrc = (src) => "/api/photo?url=" + encodeURIComponent(src);
+  const photos = (data.photos || []).filter((src) => typeof src === "string" && src.startsWith("https://banzai24.com/"));
   page.innerHTML = `
     <div class="listing-page">
       <a href="/cars">${t("back_cars")}</a>
       <h1>${esc(data.title)}</h1>
       <p class="listing-where">${esc(data.where)}</p>
       <div class="listing-facts">${facts}</div>
-      <div class="listing-photos">${(data.photos || []).map((src) => `<img src="${esc(src)}" alt="">`).join("")}</div>
+      <div class="listing-photos">${photos.map((src, index) => `<button type="button" class="photo-open" data-photo="${index}" aria-label="${esc(t("photo_open"))}"><img src="${esc(photoSrc(src))}" alt=""></button>`).join("")}</div>
     </div>`;
+  bindPhotoCarousel(photos.map(photoSrc));
 }
 
 async function renderReport() {
@@ -841,8 +844,23 @@ async function renderReport() {
     : `<div class="report-score report-score-dash" role="img" aria-label="${esc(t("col_score"))}"><strong>—</strong></div>`;
   const photoSrc = (src) => "/api/photo?url=" + encodeURIComponent(src);
   const photos = (report.photos || []).filter((src) => typeof src === "string" && src.startsWith("https://banzai24.com/"));
+  const findings = report.sheet_findings;
+  const damage = findings && Array.isArray(findings.damage)
+    ? findings.damage.map((item) => `${item.panel || ""} ${item.code || ""}`.trim()).filter(Boolean).join(", ")
+    : "";
+  const repairs = findings ? ((findings.repairs || []).filter((item) => item && item !== "unreadable").join(", ") || "no repaint marks read") : "";
+  const chassis = report.chassis || "";
+  const sheetFindings = report.sheet_error
+    ? `<p class="sheet-unread">${esc(t("sheet_unread"))}</p>`
+    : findings ? `
+      <p class="sheet-machine">${esc(t("sheet_machine"))}</p>
+      <div class="chassis-row"><strong>${esc(t("sheet_chassis"))}</strong><span id="chassis-number">${esc(chassis || findings.chassis_number || "")}</span>${chassis || findings.chassis_number ? `<button type="button" class="btn-quiet" id="copy-chassis">${esc(t("sheet_copy"))}</button>` : ""}</div>
+      <p>${esc(t("sheet_grade"))}: ${esc(findings.grade || "")} · ${esc(findings.exterior_grade || "")} / ${esc(findings.interior_grade || "")}</p>
+      <p>${esc(t("sheet_damage"))}: ${esc(damage || "unreadable")}</p>
+      <p>${esc(t("sheet_repairs"))}: ${esc(repairs)}</p>
+      <p>${esc(t("sheet_notes"))}: ${esc(findings.notes || "")}</p>` : "";
   const sheet = typeof report.sheet_url === "string" && report.sheet_url.startsWith("https://banzai24.com/")
-    ? `<section class="report-card"><h2>${t("sheet_title")}</h2><img class="sheet-image" src="${esc(photoSrc(report.sheet_url))}" alt="${esc(t("sheet_title"))}"></section>`
+    ? `<section class="report-card"><h2>${t("sheet_title")}</h2><div class="sheet-layout"><img class="sheet-image" src="${esc(photoSrc(report.sheet_url))}" alt="${esc(t("sheet_title"))}"><div class="sheet-findings">${sheetFindings}</div></div></section>`
     : "";
   page.innerHTML = `
     <div class="report-page">
@@ -862,8 +880,8 @@ async function renderReport() {
           <div class="costs">${t("bid_costs", { eur: "€" + dotted(report.eur) })}</div>` : ""}
         </div>
       </section>
-      ${report.summary ? `<section class="report-card"><h2>${t("summary_title")}</h2><p>${esc(report.summary)}</p></section>` : ""}
-      ${photos.length ? `<section class="report-card"><h2>${t("photos_title")}</h2><div class="listing-photos">${photos.map((src) => `<img src="${esc(photoSrc(src))}" alt="">`).join("")}</div></section>` : ""}
+      ${report.summary ? `<section class="report-card"><h2>${t("summary_title")}</h2><p>${esc(report.summary)}</p>${report.check_by_hand ? `<p>${esc(t("check_hand"))}: ${esc(report.check_by_hand)}</p>` : ""}</section>` : ""}
+      ${photos.length ? `<section class="report-card"><h2>${t("photos_title")}</h2><div class="listing-photos">${photos.map((src, index) => `<button type="button" class="photo-open" data-photo="${index}" aria-label="${esc(t("photo_open"))}"><img src="${esc(photoSrc(src))}" alt=""></button>`).join("")}</div></section>` : ""}
       ${sheet}
       <div class="report-cols">
         <section class="report-card">
@@ -896,6 +914,128 @@ async function renderReport() {
     if (savedNow.ok) location.href = "/favourites";
   });
   document.getElementById("print-report").addEventListener("click", () => window.print());
+  bindPhotoCarousel(photos.map(photoSrc));
+  const copy = document.getElementById("copy-chassis");
+  if (copy) copy.addEventListener("click", async () => {
+    const text = (document.getElementById("chassis-number") || {}).textContent || "";
+    if (text && navigator.clipboard) await navigator.clipboard.writeText(text);
+  });
+}
+
+function bindPhotoCarousel(urls) {
+  document.querySelectorAll(".photo-open").forEach((button) => {
+    button.addEventListener("click", () => openPhotoCarousel(urls, Number(button.dataset.photo) || 0));
+  });
+}
+
+function openPhotoCarousel(urls, start) {
+  if (!urls.length) return;
+  closePhotoCarousel();
+  let index = Math.max(0, Math.min(start, urls.length - 1));
+  let scale = 1;
+  let panX = 0;
+  let panY = 0;
+  const view = document.createElement("div");
+  view.className = "photo-view";
+  view.setAttribute("role", "dialog");
+  view.setAttribute("aria-modal", "true");
+  view.innerHTML = `
+    <div class="photo-zoom">
+      <button type="button" class="photo-zoom-out" aria-label="${esc(t("photo_zoom_out"))}">−</button>
+      <button type="button" class="photo-zoom-in" aria-label="${esc(t("photo_zoom_in"))}">+</button>
+    </div>
+    <button type="button" class="photo-close" aria-label="${esc(t("photo_close"))}">${esc(t("photo_close"))}</button>
+    <button type="button" class="photo-prev" aria-label="${esc(t("photo_prev"))}">‹</button>
+    <div class="photo-stage"><img alt=""></div>
+    <button type="button" class="photo-next" aria-label="${esc(t("photo_next"))}">›</button>
+    <div class="photo-count"></div>`;
+  const image = view.querySelector("img");
+  const count = view.querySelector(".photo-count");
+  const applyZoom = () => {
+    image.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + scale + ")";
+    image.classList.toggle("zoomed", scale > 1);
+    view.querySelector(".photo-zoom-out").disabled = scale <= 1;
+    view.querySelector(".photo-zoom-in").disabled = scale >= 4;
+  };
+  const resetZoom = () => {
+    scale = 1;
+    panX = 0;
+    panY = 0;
+    applyZoom();
+  };
+  const zoomBy = (delta) => {
+    scale = Math.max(1, Math.min(4, Math.round((scale + delta) * 4) / 4));
+    if (scale === 1) {
+      panX = 0;
+      panY = 0;
+    }
+    applyZoom();
+  };
+  const show = () => {
+    image.src = urls[index];
+    count.textContent = (index + 1) + " / " + urls.length;
+    resetZoom();
+  };
+  const step = (delta) => {
+    index = (index + delta + urls.length) % urls.length;
+    show();
+  };
+  view.querySelector(".photo-close").addEventListener("click", closePhotoCarousel);
+  view.querySelector(".photo-prev").addEventListener("click", () => step(-1));
+  view.querySelector(".photo-next").addEventListener("click", () => step(1));
+  view.querySelector(".photo-zoom-in").addEventListener("click", () => zoomBy(0.5));
+  view.querySelector(".photo-zoom-out").addEventListener("click", () => zoomBy(-0.5));
+  view.addEventListener("click", (event) => {
+    if (event.target === view || event.target.classList.contains("photo-stage")) closePhotoCarousel();
+  });
+  view.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    zoomBy(event.deltaY < 0 ? 0.25 : -0.25);
+  }, { passive: false });
+  let drag = null;
+  image.addEventListener("pointerdown", (event) => {
+    if (scale <= 1) return;
+    drag = { x: event.clientX, y: event.clientY, panX, panY };
+    image.setPointerCapture(event.pointerId);
+  });
+  image.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    panX = drag.panX + event.clientX - drag.x;
+    panY = drag.panY + event.clientY - drag.y;
+    applyZoom();
+  });
+  image.addEventListener("pointerup", () => { drag = null; });
+  let touchX = null;
+  view.addEventListener("touchstart", (event) => {
+    touchX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  view.addEventListener("touchend", (event) => {
+    if (touchX == null) return;
+    const dx = event.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (scale === 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  });
+  const onKey = (event) => {
+    if (event.key === "Escape") closePhotoCarousel();
+    if (event.key === "ArrowRight") step(1);
+    if (event.key === "ArrowLeft") step(-1);
+    if (event.key === "+" || event.key === "=") zoomBy(0.5);
+    if (event.key === "-" || event.key === "_") zoomBy(-0.5);
+  };
+  view._onKey = onKey;
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(view);
+  document.body.style.overflow = "hidden";
+  show();
+  view.querySelector(".photo-close").focus();
+}
+
+function closePhotoCarousel() {
+  const view = document.querySelector(".photo-view");
+  if (!view) return;
+  if (view._onKey) document.removeEventListener("keydown", view._onKey);
+  view.remove();
+  document.body.style.overflow = "";
 }
 
 function stockFileOk(name) {

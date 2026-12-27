@@ -706,6 +706,173 @@ def _history_block(url):
     }
 
 
+def fill_prompt(template, fields):
+    text = template or ""
+    for name, value in fields.items():
+        shown = value if isinstance(value, str) and value.strip() else "unknown"
+        text = text.replace("{{" + name + "}}", shown)
+    return re.sub(r"\{\{[a-z_]+\}\}", "unknown", text)
+
+
+def _json_object(text):
+    raw = text or ""
+    start = raw.find("{")
+    end = raw.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("no json")
+    data = json.loads(raw[start:end + 1])
+    if not isinstance(data, dict):
+        raise ValueError("no json")
+    return data
+
+
+def _sheet_findings(answer):
+    data = _json_object(answer)
+    damage = data.get("damage")
+    repairs = data.get("repairs")
+    if not isinstance(damage, list) or not isinstance(repairs, list):
+        raise ValueError("bad sheet")
+    findings = {
+        "chassis_number": str(data.get("chassis_number") or "unreadable"),
+        "grade": str(data.get("grade") or "unreadable"),
+        "interior_grade": str(data.get("interior_grade") or "unreadable"),
+        "exterior_grade": str(data.get("exterior_grade") or "unreadable"),
+        "damage": damage,
+        "repairs": [str(item) for item in repairs],
+        "notes": str(data.get("notes") or "unreadable"),
+    }
+    return findings
+
+
+def _full_chassis(page_vin, sheet_chassis):
+    read = (sheet_chassis or "").strip().upper()
+    if not read or read == "UNREADABLE":
+        return ""
+    if "-" in read:
+        return read
+    masked = (page_vin or "").strip().upper()
+    if "-" not in masked:
+        return read
+    prefix, serial = masked.split("-", 1)
+    visible = serial.replace("*", "")
+    if visible and read.startswith(serial[:2].replace("*", "")) and read.endswith(serial[-2:].replace("*", "")):
+        return prefix + "-" + read
+    if "*" not in serial and serial == read:
+        return prefix + "-" + read
+    return read
+
+
+def _filled_recall(link, chassis):
+    if not link or not chassis or "-" not in chassis:
+        return link
+    if "toyota.co.jp/recall-search" not in link:
+        return link
+    left, right = chassis.split("-", 1)
+    return "https://www.toyota.co.jp/recall-search/dc/result?" + urllib.parse.urlencode({"FRAME_DIV": left, "FRAME_NO": right})
+
+
+def _repaint_text(repairs):
+    marks = [item for item in repairs if item and item != "unreadable"]
+    if not marks:
+        return "no repaint marks read"
+    return ", ".join(marks)
+
+
+def _sheet_and_judgment(row):
+    words = labels("el")
+    car_field = json.dumps({
+        "title": row.get("title") or "",
+        "year": row.get("year") or "",
+        "mileage": row.get("mileage") or "",
+        "color": row.get("color") or "",
+        "grade": row.get("grade") or "",
+        "auction": row.get("auction") or "",
+        "where": row.get("where") or "",
+    }, ensure_ascii=False)
+    sheet_url = row.get("sheet_url") or ""
+    findings = None
+    sheet_error = ""
+    if sheet_url.startswith("https://banzai24.com/"):
+        saved = login.saved_token()
+        try:
+            image, media = banzai.download_image(sheet_url, saved["token"] if saved else None)
+            if image.startswith(b"\xff\xd8"):
+                media = "image/jpeg"
+            elif image.startswith(b"\x89PNG"):
+                media = "image/png"
+            prompt = fill_prompt(_prompt_text("sheet", _settings_store()), {"car": car_field})
+            encoded = __import__("base64").b64encode(image).decode()
+            for _ in range(2):
+                result = ask_ai(prompt, max_tokens=4000, image=encoded, media_type=media or "image/jpeg")
+                if not result.get("ok"):
+                    sheet_error = "could not read the sheet"
+                    continue
+                try:
+                    findings = _sheet_findings(result.get("text") or "")
+                    sheet_error = ""
+                    break
+                except Exception:
+                    findings = None
+                    sheet_error = "could not read the sheet"
+        except Exception:
+            sheet_error = "could not read the sheet"
+    else:
+        sheet_error = "could not read the sheet"
+    out = {
+        "sheet_read": bool(findings),
+        "sheet_error": sheet_error,
+        "sheet_findings": findings,
+        "chassis": "",
+        "score": None,
+        "yen": None,
+        "eur": None,
+    }
+    if findings:
+        out["chassis"] = _full_chassis(row.get("vin") or "", findings.get("chassis_number"))
+        link = _filled_recall(row.get("recall") or "", out["chassis"])
+        out["recall"] = link
+        other = []
+        for item in row.get("other") or []:
+            item = dict(item)
+            if item.get("kind") == "recall":
+                item["href"] = link or item.get("href")
+                item["text"] = out["chassis"] or words["recall_text"]
+            other.append(item)
+        out["other"] = other
+    history = json.dumps(row.get("earlier") or [], ensure_ascii=False)
+    flags = json.dumps(row.get("flags") or [], ensure_ascii=False)
+    sheet_field = json.dumps(findings, ensure_ascii=False) if findings else "could not read the sheet"
+    prompt = fill_prompt(_prompt_text("full", _settings_store()), {
+        "car": car_field,
+        "history": history,
+        "flags": flags,
+        "auction_sheet": sheet_field,
+    })
+    out["summary"] = ""
+    out["verdict"] = ""
+    out["reasons"] = []
+    out["check_by_hand"] = ""
+    for _ in range(2):
+        judged = ask_ai(prompt, max_tokens=2000)
+        if not judged.get("ok"):
+            continue
+        try:
+            answer = _json_object(judged.get("text") or "")
+            verdict = str(answer.get("verdict") or "")
+            if verdict not in ("bid", "careful", "skip"):
+                raise ValueError("bad verdict")
+            reasons = answer.get("reasons") if isinstance(answer.get("reasons"), list) else []
+            reasons = [str(item) for item in reasons[:3]]
+            out["verdict"] = {"bid": "Προσφορά", "careful": "Προσοχή", "skip": "Όχι"}[verdict]
+            out["reasons"] = reasons
+            out["check_by_hand"] = str(answer.get("check_by_hand") or "")
+            out["summary"] = " ".join(reasons)
+            break
+        except Exception:
+            continue
+    return out
+
+
 def _live_report(page, car_id, url):
     facts = _field_map(page)
     auction = ""
@@ -746,6 +913,7 @@ def _live_report(page, car_id, url):
         "where": where,
         "photos": page.get("photos") or [],
         "sheet_url": page.get("sheet_url") or "",
+        "vin": facts.get("body number/vin") or "",
     }
     _report_cars[car_id] = {
         "id": car_id,
@@ -799,6 +967,15 @@ def _run_report(key, car_id, url):
                 row["history_incomplete"] = True
                 row["flags"] = []
                 row["recall"] = ""
+            job["progress"] = 88
+            try:
+                row.update(_sheet_and_judgment(row))
+            except Exception:
+                row["sheet_read"] = False
+                row["sheet_error"] = "could not read the sheet"
+                row["sheet_findings"] = None
+                row["summary"] = ""
+                row["verdict"] = ""
             job["progress"] = 95
             job["result"] = row
         job["progress"] = 100
@@ -1008,16 +1185,23 @@ def _ai_open(request, timeout=30):
     return urllib.request.urlopen(request, timeout=timeout)
 
 
-def ask_ai(prompt, max_tokens=16):
+def ask_ai(prompt, max_tokens=16, image=None, media_type="image/jpeg"):
     """One call to the saved provider and model. The key is read from .env and is not returned."""
     key = _ai_key()
     if not key:
-        return {"ok": False, "error": "No AI key is saved."}
+        return {"ok": False, "error": "No AI key is saved.", "text": ""}
     current = settings()
+    if image:
+        content = [
+            {"type": "image", "source": {"type": "base64", "media_type": media_type or "image/jpeg", "data": image}},
+            {"type": "text", "text": prompt},
+        ]
+    else:
+        content = prompt
     body = {
         "model": current["ai_model"],
         "max_tokens": max_tokens,
-        "messages": [{"role": "user", "content": prompt}],
+        "messages": [{"role": "user", "content": content}],
     }
     req = urllib.request.Request(
         AI_URL,
@@ -1029,13 +1213,14 @@ def ask_ai(prompt, max_tokens=16):
         },
     )
     try:
-        with _ai_open(req, timeout=30) as response:
-            response.read()
-        return {"ok": True, "error": ""}
+        with _ai_open(req, timeout=90) as response:
+            payload = json.loads(response.read().decode("utf-8", "replace"))
+        text = "".join(part.get("text", "") for part in payload.get("content") or [] if isinstance(part, dict))
+        return {"ok": True, "error": "", "text": text}
     except urllib.error.HTTPError as err:
-        return {"ok": False, "error": _provider_error(err.read())}
-    except (urllib.error.URLError, TimeoutError, OSError):
-        return {"ok": False, "error": "The AI service did not answer."}
+        return {"ok": False, "error": _provider_error(err.read()), "text": ""}
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return {"ok": False, "error": "The AI service did not answer.", "text": ""}
 
 
 def send_prompt(prompt_id):

@@ -131,6 +131,17 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(body["messages"][0]["content"], edited)
         self.assertEqual(body["model"], "claude-sonnet-5-6")
 
+    def test_model_list_offers_more_than_sonnet(self):
+        status, shown = self.get("/api/settings")
+        self.assertEqual(status, 200)
+        models = shown["ai_providers"][0]["models"]
+        self.assertGreater(len(models), 1)
+        self.assertIn("claude-sonnet-5-6", models)
+        self.assertIn("claude-opus-5-6", models)
+        status, saved = self.post("/api/settings", {"provider": "Anthropic Claude", "model": "claude-opus-5-6", "key": ""})
+        self.assertEqual(status, 200)
+        self.assertEqual(saved["ai_model"], "claude-opus-5-6")
+
     def test_reset_restores_the_default_prompt(self):
         default = data.fixtures()["prompts"]["plan"]
         self.post("/api/settings/prompt", {"id": "plan", "text": "A changed prompt."})

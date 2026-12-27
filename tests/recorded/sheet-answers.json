@@ -1,0 +1,21 @@
+{
+  "sheet": {
+    "chassis_number": "6741868",
+    "grade": "R",
+    "interior_grade": "D",
+    "exterior_grade": "C",
+    "damage": [
+      {"panel": "rear left door", "code": "A1"},
+      {"panel": "rear bumper", "code": "A2"}
+    ],
+    "repairs": ["XX", "W1"],
+    "notes": "Επισκευή στο πίσω μέρος."
+  },
+  "full": {
+    "verdict": "careful",
+    "reasons": ["Το φύλλο δείχνει σημάδια επισκευής.", "Ο βαθμός είναι R."],
+    "check_by_hand": "Κοίταξε το πίσω μέρος και το πλαίσιο.",
+    "score": 99,
+    "bid": 1000000
+  }
+}

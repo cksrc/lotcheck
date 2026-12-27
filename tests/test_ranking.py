@@ -45,8 +45,10 @@ class RankingTests(unittest.TestCase):
         data.FAVOURITES = cls.fav_path
         cls.real_download = banzai.download
         cls.real_image = banzai.download_image
+        cls.real_ai = data._ai_open
         banzai.download = saved_download
         banzai.download_image = lambda url, token=None: (b"\xff\xd8\xff", "image/jpeg")
+        data._ai_open = lambda request, timeout=30: (_ for _ in ()).throw(OSError("offline"))
         search.PAUSE = 0
         app.Handler.log_message = lambda *args: None
         cls.start_server()
@@ -56,6 +58,7 @@ class RankingTests(unittest.TestCase):
         cls.stop_server()
         banzai.download = cls.real_download
         banzai.download_image = cls.real_image
+        data._ai_open = cls.real_ai
         cls.tmp.cleanup()
 
     @classmethod
