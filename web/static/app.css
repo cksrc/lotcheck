@@ -463,6 +463,16 @@ main.page { flex: 1; }
   align-items: center;
   justify-content: center;
 }
+.score-dash {
+  display: inline-flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  color: #4B5563;
+  font-size: 26px;
+  font-weight: 800;
+}
 .car-title { font-weight: 700; font-size: 18px; }
 .car-sub { font-size: 15px; color: #4B5563; }
 .bid-yen { font-weight: 800; font-size: 19px; white-space: nowrap; }
@@ -510,6 +520,10 @@ main.page { flex: 1; }
   margin: 0;
   accent-color: #2563EB;
   cursor: pointer;
+}
+.weight-row input[type="range"]:disabled {
+  cursor: default;
+  opacity: 0.45;
 }
 .apply-hint {
   font-size: 15px;

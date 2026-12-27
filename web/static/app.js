@@ -430,6 +430,7 @@ function bindCars() {
       const res = await api("/api/find", { urls });
       state.found = res.found;
       state.incomplete = !!res.incomplete;
+      state.rankingAll = false;
       bar.hidden = !res.ok;
       bar.innerHTML = foundHtml();
     } catch (err) {
@@ -516,17 +517,25 @@ function bindHearts(root, after) {
 
 function renderRankingRows() {
   const share = weightShare(state.weightsApplied);
+  const scored = !!state.ranking.scored;
   const rows = state.ranking.cars.map((car) => {
-    const score = carScore(car, share);
+    const score = scored ? carScore(car, share) : null;
     return Object.assign({}, car, { score });
-  }).sort((a, b) => b.score - a.score);
-  document.getElementById("bid-rows").innerHTML = rows.map((row) => {
-    const bid = row.score >= 50 && row.yen != null
+  });
+  if (scored) rows.sort((a, b) => b.score - a.score);
+  const shown = state.rankingAll ? rows : rows.slice(0, 20);
+  document.getElementById("bid-rows").innerHTML = shown.map((row) => {
+    const grade = row.grade_hidden ? t("grade_hidden") : (row.grade || "");
+    const sub = [row.sub, grade].filter(Boolean).join(" · ");
+    const score = scored
+      ? `<span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span>`
+      : `<span class="score-dash">—</span>`;
+    const bid = scored && row.score >= 50 && row.yen != null
       ? `<span class="bid-yen">¥${dotted(row.yen)}</span><div class="bid-eur">≈ €${dotted(row.eur)}</div>`
-      : `<span class="bid-no">${t("no_bid")}</span>`;
+      : "";
     return `<tr>
-      <td><span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span></td>
-      <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(row.sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
+      <td>${score}</td>
+      <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
       <td>${esc(row.why)}</td>
       <td>${bid}</td>
       <td><div class="fav-actions">${heartButton(row.id)}${eyeLink("/report?id=" + encodeURIComponent(row.id))}</div></td>
@@ -553,7 +562,8 @@ async function renderRanking() {
     state.weightsDraft = Object.assign({}, state.ranking.weights);
   }
   const sample = state.ranking.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
-  const more = state.ranking.more_count ? `<button type="button" class="more-cars">${t("more_cars", { count: state.ranking.more_count })}</button>` : "";
+  const moreLeft = state.rankingAll ? 0 : state.ranking.more_count;
+  const more = moreLeft ? `<button type="button" class="more-cars" id="more-cars">${t("more_cars", { count: moreLeft })}</button>` : "";
   if (!state.budgetText) {
     const planSeed = await api("/api/plan");
     state.budgetText = "€" + dotted(planSeed.budget_eur);
@@ -611,12 +621,17 @@ async function renderRanking() {
     </div>`;
   renderRankingRows();
   paintWeights();
+  const slidersOff = !state.ranking.scored;
   ["need", "speed", "grade", "cond"].forEach((key) => {
-    document.getElementById("w-" + key).addEventListener("input", (ev) => {
+    const slider = document.getElementById("w-" + key);
+    slider.disabled = slidersOff;
+    slider.addEventListener("input", (ev) => {
       state.weightsDraft[key] = Number(ev.target.value);
       paintWeights();
     });
   });
+  document.getElementById("apply-weights").disabled = slidersOff;
+  document.getElementById("reset-weights").disabled = slidersOff;
   document.getElementById("apply-weights").addEventListener("click", () => {
     state.weightsApplied = Object.assign({}, state.weightsDraft);
     renderRankingRows();
@@ -627,6 +642,12 @@ async function renderRanking() {
     state.weightsApplied = Object.assign({}, state.ranking.weights);
     renderRankingRows();
     paintWeights();
+  });
+  const moreButton = document.getElementById("more-cars");
+  if (moreButton) moreButton.addEventListener("click", () => {
+    state.rankingAll = true;
+    renderRankingRows();
+    moreButton.remove();
   });
   document.getElementById("propose-buys").addEventListener("click", async () => {
     state.budgetText = document.getElementById("budget").value;
@@ -692,13 +713,19 @@ function findingHtml(row) {
 }
 
 function rankingRowHtml(row, extra) {
-  const bid = row.score >= 50 && row.yen != null
+  const scored = row.score != null;
+  const grade = row.grade_hidden ? t("grade_hidden") : (row.grade || "");
+  const sub = [row.sub, grade].filter(Boolean).join(" · ");
+  const score = scored
+    ? `<span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span>`
+    : `<span class="score-dash">—</span>`;
+  const bid = scored && row.score >= 50 && row.yen != null
     ? `<span class="bid-yen">¥${dotted(row.yen)}</span><div class="bid-eur">≈ €${dotted(row.eur)}</div>`
-    : `<span class="bid-no">${t("no_bid")}</span>`;
+    : "";
   return `<tr>
-      <td><span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span></td>
-      <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(row.sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
-      <td>${esc(row.why)}</td>
+      <td>${score}</td>
+      <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
+      <td>${esc(row.why || "")}</td>
       <td>${bid}</td>
       <td>${extra}</td>
     </tr>`;
@@ -707,10 +734,8 @@ function rankingRowHtml(row, extra) {
 async function renderFavourites() {
   const page = document.getElementById("page");
   const data = await api("/api/favourites");
-  const weights = state.weightsApplied || data.weights;
-  const share = weightShare(weights);
   const sample = data.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
-  const rows = (data.cars || []).map((car) => Object.assign({}, car, { score: carScore(car, share) }));
+  const rows = (data.cars || []).map((car) => Object.assign({}, car, { score: null }));
   const body = rows.length
     ? `<div class="ranking-scroll"><table class="bid-table"><thead><tr>
         <th scope="col" style="width:12%">${t("col_score")}</th>

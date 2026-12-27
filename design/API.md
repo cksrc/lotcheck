@@ -54,19 +54,19 @@ This list will grow as each screen is built. The back end will later replace the
 ### `ranking()`
 
 - Input: none.
-- Output: `{ "sample": bool, "weights": {need, speed, grade, cond}, "more_count": number, "cars": [...] }`. Each car has `id`, `title`, `sub`, `where`, `why`, `yen`, `eur`, and the four parts `need`, `speed`, `grade`, `cond` from 0 to 1. The page computes the score from those parts and the applied weights. `yen` and `eur` may be empty.
+- Output: `{ "sample": false, "scored": false, "weights": {need, speed, grade, cond}, "more_count": number, "cars": [...] }`. Cars are the session search, ordered by auction date. Each car has the banzai24 lot `id`, `title`, `sub`, `where`, `year`, `mileage`, `grade`, and `grade_hidden`. Until the score exists, `why` is empty, `yen` and `eur` are empty, and the page shows a dash. A grade that the search card does not show is `grade_hidden: true`. `more_count` is how many cars sit past the first 20. `sample` is false.
 
 ## Calls used by Favourites
 
 ### `favourites()`
 
 - Input: none.
-- Output: `{ "sample": bool, "weights": {need, speed, grade, cond}, "ids": [string], "cars": [...] }`. `cars` are the ranking rows the dealer saved, in the order they were saved. The saved ids live in `web/favourites.json` on this machine.
+- Output: `{ "sample": false, "weights": {need, speed, grade, cond}, "ids": [string], "cars": [...] }`. `cars` are the live ranking rows the dealer saved, in the order they were saved. The ids and the car facts live in `web/favourites.json` on this machine, so a saved car is still shown after a restart.
 
 ### `add_favourite(car_id)`
 
 - Input: a ranking car id.
-- Output: the same shape as `favourites()`, plus `ok`. An unknown id returns `ok: false` and leaves the saved cars unchanged. Saving the same id twice keeps one row.
+- Output: the same shape as `favourites()`, plus `ok`. An unknown id returns `ok: false` and leaves the saved cars unchanged. Saving the same id twice keeps one row. The saved row keeps the car facts from the live ranking.
 
 ### `remove_favourite(car_id)`
 

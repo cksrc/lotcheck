@@ -1,5 +1,5 @@
-"""One data layer for the LotCheck front end. Sample data from fixtures.json, except the banzai24 account and one live car page."""
-import json, os, time, zipfile
+"""One data layer for the LotCheck front end. Search, ranking, and favourites use the live session. Other screens still use sample data."""
+import json, os, re, time, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -232,67 +232,107 @@ def listing(url):
     return live.listing(url)
 
 
-def ranking():
-    data = fixtures()
-    row = data["ranking"]
+def _auction_when(where):
+    found = re.search(r"(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?", where or "")
+    if not found:
+        return ""
+    day, month, year, hour, minute = found.groups()
+    return "%s-%s-%s %s:%s" % (year, month, day, hour or "00", minute or "00")
+
+
+def _live_row(lot):
+    grade = lot.get("grade") or ""
+    year = lot.get("year") or ""
+    mileage = lot.get("mileage") or ""
+    bits = [part for part in (year, mileage) if part]
     return {
-        "sample": bool(data.get("sample")),
-        "weights": data["weights"],
-        "more_count": row["more_count"],
-        "cars": row["cars"],
+        "id": lot["id"],
+        "title": lot.get("title") or "",
+        "sub": " · ".join(bits),
+        "where": lot.get("where") or "",
+        "why": "",
+        "yen": None,
+        "eur": None,
+        "year": year,
+        "mileage": mileage,
+        "grade": grade,
+        "grade_hidden": not grade,
+        "when": _auction_when(lot.get("where") or ""),
+    }
+
+
+def ranking():
+    cars = [_live_row(lot) for lot in search.session()["cars"]]
+    cars.sort(key=lambda car: (car["when"] == "", car["when"], car["id"]))
+    return {
+        "sample": False,
+        "scored": False,
+        "weights": fixtures()["weights"],
+        "more_count": max(0, len(cars) - 20),
+        "cars": cars,
     }
 
 
 FAVOURITES = os.path.join(HERE, "favourites.json")
 
 
-def _favourite_ids():
+def _favourite_store():
     if not os.path.isfile(FAVOURITES):
-        return []
+        return {"ids": [], "cars": {}}
     try:
         with open(FAVOURITES, encoding="utf-8") as f:
             raw = json.load(f)
     except (OSError, ValueError):
-        return []
-    ids = raw.get("ids") if isinstance(raw, dict) else []
-    known = {car["id"] for car in ranking()["cars"]}
-    out = []
-    for item in ids if isinstance(ids, list) else []:
-        car_id = str(item).strip()
-        if car_id in known and car_id not in out:
-            out.append(car_id)
-    return out
+        return {"ids": [], "cars": {}}
+    if not isinstance(raw, dict):
+        return {"ids": [], "cars": {}}
+    ids = [str(item).strip() for item in raw.get("ids") or [] if str(item).strip()]
+    cars = raw.get("cars") if isinstance(raw.get("cars"), dict) else {}
+    return {"ids": ids, "cars": cars}
 
 
-def _save_favourite_ids(ids):
+def _favourite_ids():
+    return _favourite_store()["ids"]
+
+
+def _save_favourites(ids, cars):
     with open(FAVOURITES, "w", encoding="utf-8") as f:
-        json.dump({"ids": ids}, f, ensure_ascii=False, indent=2)
+        json.dump({"ids": ids, "cars": cars}, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
 
 def favourites():
     data = ranking()
-    by_id = {car["id"]: car for car in data["cars"]}
-    ids = _favourite_ids()
+    store = _favourite_store()
+    live = {car["id"]: car for car in data["cars"]}
+    rows = []
+    for car_id in store["ids"]:
+        car = live.get(car_id) or store["cars"].get(car_id)
+        if car:
+            rows.append(car)
     return {
-        "sample": data["sample"],
+        "sample": False,
         "weights": data["weights"],
-        "ids": ids,
-        "cars": [by_id[car_id] for car_id in ids],
+        "ids": [car["id"] for car in rows],
+        "cars": rows,
     }
 
 
 def add_favourite(car_id):
     wanted = (car_id or "").strip()
-    known = {car["id"] for car in ranking()["cars"]}
-    if wanted not in known:
+    known = {car["id"]: car for car in ranking()["cars"]}
+    store = _favourite_store()
+    if wanted not in known and wanted not in store["cars"]:
         out = favourites()
         out["ok"] = False
         return out
-    ids = _favourite_ids()
+    ids = store["ids"]
+    cars = store["cars"]
+    if wanted in known:
+        cars[wanted] = known[wanted]
     if wanted not in ids:
         ids.append(wanted)
-        _save_favourite_ids(ids)
+    _save_favourites(ids, cars)
     out = favourites()
     out["ok"] = True
     return out
@@ -300,8 +340,10 @@ def add_favourite(car_id):
 
 def remove_favourite(car_id):
     wanted = (car_id or "").strip()
-    ids = [item for item in _favourite_ids() if item != wanted]
-    _save_favourite_ids(ids)
+    store = _favourite_store()
+    ids = [item for item in store["ids"] if item != wanted]
+    cars = {key: value for key, value in store["cars"].items() if key != wanted}
+    _save_favourites(ids, cars)
     out = favourites()
     out["ok"] = True
     return out
@@ -350,6 +392,8 @@ def _car_parts(car, weights):
 
 
 def _report_from_car(car):
+    if any(key not in car for key in ("need", "speed", "grade", "cond")):
+        return None
     weights = fixtures()["weights"]
     score = _car_score(car, weights)
     words = labels("el")
@@ -405,7 +449,9 @@ def report(car_id=""):
     started = _report_jobs.get(wanted)
     car = _ranking_car(wanted)
     if car and started and time.time() - started >= REPORT_WAIT:
-        return _ready_report(_report_from_car(car))
+        built = _report_from_car(car)
+        if built:
+            return _ready_report(built)
     if started:
         progress = min(99, int(100 * (time.time() - started) / REPORT_WAIT))
         return _loading(wanted, progress)

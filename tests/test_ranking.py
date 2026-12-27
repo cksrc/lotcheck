@@ -1,0 +1,231 @@
+"""R1. Live ranking and favourites from saved search pages. The owner's token file is not used."""
+import json, os, re, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
+from http.server import ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "web"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import app
+import banzai
+import data
+import login
+import pages
+import search
+
+ANSWERS = json.load(open(os.path.join(pages.RECORDED, "search-answers.json"), encoding="utf-8"))
+SHEET = json.load(open(os.path.join(pages.RECORDED, "ranking-answers.json"), encoding="utf-8"))
+INDEX = json.load(open(os.path.join(pages.RECORDED, "search-index.json"), encoding="utf-8"))
+
+
+def saved_download(url, token=None):
+    name = INDEX.get(url)
+    if not name:
+        raise AssertionError("no saved page for this search address")
+    return pages.load(name)
+
+
+def auction_when(where):
+    found = re.search(r"(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?", where or "")
+    if not found:
+        return ""
+    day, month, year, hour, minute = found.groups()
+    return "%s-%s-%s %s:%s" % (year, month, day, hour or "00", minute or "00")
+
+
+class RankingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.token_path = os.path.join(cls.tmp.name, "token.json")
+        cls.fav_path = os.path.join(cls.tmp.name, "favourites.json")
+        login.TOKEN_FILE = cls.token_path
+        data.FAVOURITES = cls.fav_path
+        cls.real_download = banzai.download
+        banzai.download = saved_download
+        search.PAUSE = 0
+        app.Handler.log_message = lambda *args: None
+        cls.start_server()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.stop_server()
+        banzai.download = cls.real_download
+        cls.tmp.cleanup()
+
+    @classmethod
+    def start_server(cls):
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        cls.base = "http://127.0.0.1:%d" % cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def stop_server(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def setUp(self):
+        search._pages.clear()
+        search._session.update(cars=[], found=None, incomplete=False, urls=[])
+        search.BUDGET = 40
+        if os.path.exists(self.fav_path):
+            os.remove(self.fav_path)
+        with open(self.token_path, "w", encoding="utf-8") as f:
+            json.dump({"raw": "", "token": "test-token", "expires_at": time.time() + 3600}, f)
+
+    def get(self, path):
+        try:
+            with urllib.request.urlopen(self.base + path, timeout=20) as r:
+                return r.status, json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read().decode())
+
+    def post(self, path, body):
+        data_body = json.dumps(body).encode()
+        req = urllib.request.Request(self.base + path, data=data_body, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.status, json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read().decode())
+
+    def find(self, key):
+        status, body = self.post("/api/find", {"urls": [ANSWERS[key]["url"]]})
+        self.assertEqual(status, 200)
+        return body
+
+    def ranking(self):
+        status, body = self.get("/api/ranking")
+        self.assertEqual(status, 200)
+        return body
+
+    def test_ranking_ids_and_facts_match_the_answer_sheet(self):
+        self.find("many")
+        body = self.ranking()
+        self.assertFalse(body["sample"])
+        self.assertFalse(body["scored"])
+        self.assertEqual(sorted(car["id"] for car in body["cars"]), sorted(ANSWERS["many"]["ids"]))
+        by_id = {car["id"]: car for car in body["cars"]}
+        for row in SHEET["many"]["cars"]:
+            car = by_id[row["id"]]
+            self.assertEqual(car["year"], row["year"], row["id"])
+            self.assertEqual(car["mileage"], row["mileage"], row["id"])
+            self.assertEqual(car["grade"], row["grade"], row["id"])
+            self.assertEqual(car["why"], "")
+            self.assertIsNone(car["yen"])
+            self.assertIsNone(car["eur"])
+        dates = [auction_when(car["where"]) for car in body["cars"]]
+        self.assertEqual(dates, sorted(dates))
+        self.assertTrue(all(dates))
+
+    def test_hidden_grade_shows_as_hidden(self):
+        self.find("small")
+        body = self.ranking()
+        self.assertEqual(len(body["cars"]), 1)
+        car = body["cars"][0]
+        self.assertEqual(car["id"], SHEET["small"]["cars"][0]["id"])
+        self.assertEqual(car["year"], "2018")
+        self.assertEqual(car["mileage"], "151 000 km")
+        self.assertEqual(car["grade"], "")
+        self.assertTrue(car["grade_hidden"])
+        self.assertNotIn("4.5", json.dumps(car))
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/ranking", wait_until="domcontentloaded")
+            page.wait_for_selector("#bid-rows tr", timeout=15000)
+            text = page.locator("#page").inner_text()
+            self.assertIn("βαθμός κρυφός", text)
+            self.assertIn("2018", text)
+            self.assertIn("151 000 km", text)
+            self.assertIn("—", text)
+            self.assertNotIn("Harrier", text)
+            self.assertNotIn("4.5", text)
+            self.assertTrue(page.locator("#w-need").is_disabled())
+            self.assertTrue(page.locator("#apply-weights").is_disabled())
+            row = page.locator("#bid-rows tr").first
+            self.assertEqual(row.locator("td").nth(1).inner_text().strip(), "")
+            self.assertEqual(row.locator("td").nth(2).inner_text().strip(), "")
+            browser.close()
+
+    def test_more_cars_reaches_the_full_count(self):
+        self.find("many")
+        body = self.ranking()
+        self.assertEqual(len(body["cars"]), 30)
+        self.assertEqual(body["more_count"], 10)
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/ranking", wait_until="domcontentloaded")
+            page.wait_for_selector("#more-cars", timeout=15000)
+            self.assertEqual(page.locator("#bid-rows tr").count(), 20)
+            self.assertIn("Άλλα 10", page.locator("#more-cars").inner_text())
+            page.locator("#more-cars").click()
+            page.wait_for_function("() => document.querySelectorAll('#bid-rows tr').length === 30")
+            self.assertEqual(page.locator("#bid-rows tr").count(), 30)
+            self.assertEqual(page.locator("#more-cars").count(), 0)
+            browser.close()
+
+    def test_favourite_survives_a_restart(self):
+        self.find("small")
+        car_id = SHEET["small"]["cars"][0]["id"]
+        status, saved = self.post("/api/favourites", {"id": car_id})
+        self.assertEqual(status, 200)
+        self.assertTrue(saved["ok"])
+        self.assertEqual(saved["ids"], [car_id])
+        self.stop_server()
+        search._pages.clear()
+        search._session.update(cars=[], found=None, incomplete=False, urls=[])
+        self.start_server()
+        status, body = self.get("/api/favourites")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["ids"], [car_id])
+        self.assertEqual(len(body["cars"]), 1)
+        self.assertEqual(body["cars"][0]["id"], car_id)
+        self.assertEqual(body["cars"][0]["year"], "2018")
+        self.assertEqual(body["cars"][0]["mileage"], "151 000 km")
+        self.assertTrue(body["cars"][0]["grade_hidden"])
+        ranking = self.ranking()
+        self.assertEqual(ranking["cars"], [])
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/favourites", wait_until="domcontentloaded")
+            page.wait_for_selector(".car-title", timeout=15000)
+            text = page.locator("#page").inner_text()
+            self.assertIn("TOYOTA AQUA, G", text)
+            self.assertIn("βαθμός κρυφός", text)
+            self.assertNotIn("Harrier", text)
+            browser.close()
+
+    def test_new_search_replaces_the_table(self):
+        self.find("many")
+        first = self.ranking()
+        self.assertEqual(len(first["cars"]), 30)
+        self.find("small")
+        second = self.ranking()
+        self.assertEqual([car["id"] for car in second["cars"]], [SHEET["small"]["cars"][0]["id"]])
+        self.assertEqual(second["more_count"], 0)
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/ranking", wait_until="domcontentloaded")
+            page.wait_for_selector("#bid-rows tr", timeout=15000)
+            self.assertEqual(page.locator("#bid-rows tr").count(), 1)
+            text = page.locator("#page").inner_text()
+            self.assertIn("TOYOTA AQUA, G", text)
+            self.assertNotIn("Harrier", text)
+            browser.close()
+
+    def test_saved_ranking_answers_hold_no_secret(self):
+        self.assertFalse(pages.holds_secret(json.dumps(SHEET)))
+
+
+if __name__ == "__main__":
+    unittest.main()
