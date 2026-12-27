@@ -11,6 +11,17 @@ import banzai
 import login
 import pages
 
+
+class ChallengeTests(unittest.TestCase):
+    def test_choice_reply_is_not_a_sent_code(self):
+        reply = {"data": {"key": "choice-key", "provider": "null", "sign": True}}
+        self.assertIsNone(login._challenge(reply))
+        self.assertIsNone(login._challenge({"data": {"key": "choice-key", "provider": None}}))
+
+    def test_sent_code_reply_keeps_the_provider(self):
+        reply = {"data": {"key": "sent-key", "provider": "whatsApp"}}
+        self.assertEqual(login._challenge(reply), {"key": "sent-key", "provider": "whatsApp"})
+
 DATA_GET = ("/api/cars", "/api/ranking", "/api/settings", "/api/listing?url=https://banzai24.com/en/car/JP/01a2afe3-f82d-75cf-bc3c-6071f288f195")
 
 

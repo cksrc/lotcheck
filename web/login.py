@@ -10,6 +10,7 @@ TOKEN_FILE = os.path.join(ROOT, "banzai_token.json")  # same file and shape that
 SITE = "https://banzai24.com"
 API = SITE + "/api/pas-service/"
 WINDOW_SECONDS = 240
+PROFILE = os.path.join(ROOT, "browser-profile")
 
 _lock = threading.Lock()
 _flow = {"step": "phone", "phone": "", "error": "", "detail": "", "challenge": None, "run": 0}
@@ -129,8 +130,10 @@ def _error_text(payload):
 
 def _challenge(payload):
     data = payload.get("data") if isinstance(payload, dict) and isinstance(payload.get("data"), dict) else payload
-    if isinstance(data, dict) and data.get("key"):
-        return {"key": data["key"], "provider": data.get("provider") or "whatsApp"}
+    # The first reply includes a key and provider "null". That only opens the choice of how to send the code.
+    provider = data.get("provider") if isinstance(data, dict) else None
+    if isinstance(data, dict) and data.get("key") and provider and provider != "null":
+        return {"key": data["key"], "provider": provider}
     return None
 
 
@@ -150,13 +153,21 @@ def _browser_challenge(run, phone):
         from playwright.sync_api import Error, sync_playwright
     except ImportError:
         raise LoginError("no_browser")
+    os.makedirs(PROFILE, exist_ok=True)
     with sync_playwright() as pw:
         try:
-            browser = pw.chromium.launch(headless=False, args=["--window-size=1100,860"])
+            context = pw.chromium.launch_persistent_context(
+                PROFILE,
+                channel="chrome",
+                headless=False,
+                viewport={"width": 1100, "height": 760},
+                ignore_default_args=["--enable-automation"],
+                args=["--disable-blink-features=AutomationControlled", "--window-size=1100,860"],
+            )
         except Error as e:
-            raise LoginError("no_browser" if "Executable doesn't exist" in str(e) else "window_failed")
+            raise LoginError("no_browser" if "Executable doesn't exist" in str(e) or "chrome" in str(e).lower() else "window_failed")
         try:
-            page = browser.new_page(viewport={"width": 1100, "height": 760})
+            page = context.pages[0] if context.pages else context.new_page()
             replies = []
             page.on("response", lambda r: replies.append(r) if r.url.startswith(API + "request-code") else None)
             detail = ""
@@ -182,12 +193,12 @@ def _browser_challenge(run, phone):
                             return found
                         detail = _error_text(payload) or detail
             except Error:
-                if page.is_closed() or not browser.is_connected():
+                if page.is_closed():
                     raise LoginError("window_closed", detail)
                 raise
             raise LoginError("timeout", detail)
         finally:
-            browser.close()
+            context.close()
 
 
 def _fill_phone(page, phone):

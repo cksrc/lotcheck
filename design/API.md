@@ -26,7 +26,7 @@ This list will grow as each screen is built. The back end will later replace the
 ### `cars_form()`
 
 - Input: none.
-- Output: main filters, more filters, only_new, found count, filter catalogs, saved `searches`, and the search `url`. Catalogs hold the dropdown and multi-select choices. Country and section stay fixed at Japan auctions. Each saved search is one banzai24 address.
+- Output: main filters, more filters, only_new, found count, `incomplete`, filter catalogs, saved `searches`, and the search `url`. `found` is null until a search has run. Catalogs hold the dropdown and multi-select choices. Country and section stay fixed at Japan auctions. Each saved search is one banzai24 address. The filter lists are still sample data.
 
 ### `search_url(form)`
 
@@ -37,7 +37,7 @@ This list will grow as each screen is built. The back end will later replace the
 ### `find_cars(url)`
 
 - Input: one search address, or a list of search addresses.
-- Output: `{ "ok": bool, "found": number, "urls": [string] }`. Sample build returns the fixture count. Addresses outside `https://banzai24.com/` are refused. The later back end can open each address and join the lots.
+- Output: `{ "ok": bool, "found": number, "incomplete": bool, "urls": [string] }`. The search is downloaded with the saved login. One page holds 20 lots, so a full page is split by mileage, with at most 40 requests per search. Lots from several searches are joined by lot id. `incomplete` is true when the request cap stops the count. Addresses outside `https://banzai24.com/` are refused. The found cars stay for the session. Before the first search, `cars_form()` returns `found: null`.
 
 ### `lot_url_ok(url)`
 
@@ -109,7 +109,7 @@ This list will grow as each screen is built. The back end will later replace the
 
 ## Calls used by Login
 
-This part is real, not sample data. The code is in `web/login.py`. banzai24 wants a fresh captcha for every code, so the code is requested from its own page in a visible window. The app types the phone there. The owner answers anything else the page asks. The window closes when banzai24 confirms the request.
+This part is real, not sample data. The code is in `web/login.py`. banzai24 wants a fresh captcha for every code, so the code is requested from its own page in a visible window. The app types the phone there. The first reply can ask how the code should be sent. The window stays open until the owner chooses, and it closes when banzai24 confirms that a code was sent.
 
 All four calls return `{ "logged_in": bool, "phone", "phone_masked", "connected_until", "step", "error", "detail" }`. `step` is `phone`, `window` or `code`. `connected_until` is in Unix seconds, or null. `error` is empty or the ending of a `login_err_` label. `detail` is banzai24's own message.
 
