@@ -887,7 +887,8 @@ async function renderStock() {
 
 async function render() {
   const path = location.pathname;
-  if (path === "/login" || !(await api("/api/login")).logged_in) return renderLogin();
+  if (!(await api("/api/login")).logged_in) return renderLogin();
+  if (path === "/login") return location.replace("/cars");
   showLogin(false);
   if (path === "/" || path === "/cars") return renderCars();
   if (path === "/ranking" || path.startsWith("/ranking")) return renderRanking();
@@ -1112,7 +1113,7 @@ async function renderLogin(view, known) {
   on("login-phone-form", "submit", send("/api/login", () => ({ phone: document.getElementById("login-phone").value })));
   on("login-code-form", "submit", send("/api/login/code", () => ({ code: document.getElementById("login-code").value }), (reply) => {
     if (reply.logged_in && reply.step === "phone" && !reply.error) {
-      location.href = "/cars";
+      location.replace("/cars");
       return null;
     }
     return renderLogin("phone", reply);

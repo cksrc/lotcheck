@@ -113,7 +113,7 @@ All four calls return `{ "logged_in": bool, "phone", "phone_masked", "connected_
 - `login_code(code)`: checks the WhatsApp code and saves the token in `banzai_token.json`, which `bot.py` also reads.
 - `login_cancel()`: closes the window and drops the request.
 
-A saved token is replaced only when a new one arrives. It lasts 7 days and banzai24 gives no refresh token, so the owner signs in again after that. Without a valid token every page shows Login. `/login` always shows it.
+A saved token is replaced only when a new one arrives. It lasts 7 days and banzai24 gives no refresh token, so the owner signs in again after that. Without a valid token every page shows Login. With a valid token, `/login` goes to Search.
 
 ## Calls used by Settings
 
