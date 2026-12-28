@@ -46,6 +46,8 @@ class RankingTests(unittest.TestCase):
         data.FAVOURITES = cls.fav_path
         data.BASKET = os.path.join(cls.tmp.name, "basket.json")
         data.REPORTS = os.path.join(cls.tmp.name, "reports")
+        data.STOCK_FILE = os.path.join(cls.tmp.name, "stock.json")
+        data.SETTINGS_FILE = os.path.join(cls.tmp.name, "settings.json")
         cls.real_download = banzai.download
         cls.real_image = banzai.download_image
         cls.real_ai = data._ai_open
@@ -126,7 +128,7 @@ class RankingTests(unittest.TestCase):
         self.find("many")
         body = self.ranking()
         self.assertFalse(body["sample"])
-        self.assertFalse(body["scored"])
+        self.assertTrue(body["scored"])
         self.assertEqual(sorted(car["id"] for car in body["cars"]), sorted(ANSWERS["many"]["ids"]))
         by_id = {car["id"]: car for car in body["cars"]}
         for row in SHEET["many"]["cars"]:
@@ -134,12 +136,12 @@ class RankingTests(unittest.TestCase):
             self.assertEqual(car["year"], row["year"], row["id"])
             self.assertEqual(car["mileage"], row["mileage"], row["id"])
             self.assertEqual(car["grade"], row["grade"], row["id"])
-            self.assertEqual(car["why"], "")
+            self.assertTrue(car["why"])
             self.assertIsNone(car["yen"])
             self.assertIsNone(car["eur"])
-        dates = [auction_when(car["where"]) for car in body["cars"]]
-        self.assertEqual(dates, sorted(dates))
-        self.assertTrue(all(dates))
+            self.assertIsInstance(car["score"], int)
+        scores = [car["score"] for car in body["cars"] if car.get("verdict_key") != "avoid"]
+        self.assertEqual(scores, sorted(scores, reverse=True))
 
     def test_hidden_grade_shows_as_hidden(self):
         self.find("small")
@@ -162,13 +164,13 @@ class RankingTests(unittest.TestCase):
             self.assertIn("βαθμός κρυφός", text)
             self.assertIn("2018", text)
             self.assertIn("151 000 km", text)
-            self.assertIn("—", text)
+            self.assertRegex(row_score := page.locator("#bid-rows tr").first.locator("td").first.inner_text(), r"^\d+$")
             self.assertNotIn("Harrier", text)
             self.assertNotIn("4.5", text)
-            self.assertTrue(page.locator("#w-need").is_disabled())
-            self.assertTrue(page.locator("#apply-weights").is_disabled())
+            self.assertFalse(page.locator("#w-need").is_disabled())
+            self.assertFalse(page.locator("#apply-weights").is_disabled())
             row = page.locator("#bid-rows tr").first
-            self.assertEqual(row.locator("td").nth(1).inner_text().strip(), "")
+            self.assertIn("σκορ", row.locator("td").nth(1).inner_text())
             self.assertEqual(row.locator("td").nth(2).inner_text().strip(), "Χωρίς έλεγχο")
             self.assertIn("+ Στην ανάλυση", row.inner_text())
             browser.close()

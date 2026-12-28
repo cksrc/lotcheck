@@ -519,7 +519,8 @@ function weightShare(weights) {
 }
 
 function carScore(car, share) {
-  return Math.round(100 * (share.need * car.need + share.speed * car.speed + share.grade * car.grade + share.cond * car.cond));
+  const grade = car.grade_part != null ? car.grade_part : car.grade;
+  return Math.round(100 * (share.need * car.need + share.speed * car.speed + share.grade * grade + share.cond * car.cond));
 }
 
 function scoreColor(score) {

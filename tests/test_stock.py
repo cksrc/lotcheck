@@ -13,7 +13,8 @@ import app
 import data
 import login
 
-ANSWERS = json.load(open(os.path.join(os.path.dirname(__file__), "fixtures", "stock-answers.json"), encoding="utf-8"))
+with open(os.path.join(os.path.dirname(__file__), "fixtures", "stock-answers.json"), encoding="utf-8") as f:
+    ANSWERS = json.load(f)
 
 
 def workbook_bytes(rows, headers=None):

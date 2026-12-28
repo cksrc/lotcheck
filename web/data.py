@@ -538,12 +538,147 @@ def _live_row(lot):
     }
 
 
+def _span(value, best, worst, high_is_best=True):
+    if value is None:
+        return None
+    if high_is_best:
+        if value <= best:
+            return 1.0
+        if value >= worst:
+            return 0.0
+        return (worst - value) / (worst - best)
+    if value <= best:
+        return 1.0
+    if value >= worst:
+        return 0.0
+    return (worst - value) / (worst - best)
+
+
+def _model_key(text):
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
+def _stock_for_title(title, rows):
+    key = _model_key(title)
+    matched = []
+    for row in rows:
+        model = _model_key(row.get("model"))
+        if model and (model in key or key in model or all(part in key for part in model.split() if part not in ("toyota", "honda", "nissan"))):
+            matched.append(row)
+    return matched
+
+
+def _grade_part(grade, numbers):
+    text = str(grade or "").strip().upper().replace(",", ".")
+    if not text:
+        return numbers["grade_unknown"], True
+    if text in ("R", "RA"):
+        return numbers["grade_r"], False
+    if text == "S":
+        return numbers["grade_s"], False
+    table = {
+        "5": numbers["grade_5"],
+        "4.5": numbers["grade_4_5"],
+        "4": numbers["grade_4"],
+        "3.5": numbers["grade_3_5"],
+        "3": numbers["grade_3"],
+    }
+    if text in table:
+        return table[text], False
+    try:
+        value = float(text)
+    except ValueError:
+        return numbers["grade_unknown"], True
+    nearest = min(table, key=lambda item: abs(float(item) - value))
+    return table[nearest], False
+
+
+def _score_car(car, stock_rows, numbers, words):
+    year_text = str(car.get("year") or "")
+    year_match = re.match(r"(\d{4})", year_text)
+    year = int(year_match.group(1)) if year_match else None
+    age = (__import__("datetime").date.today().year - year) if year else None
+    km = _km(car.get("mileage"))
+    km_part = _span(km, numbers["km_best"], numbers["km_worst"]) if km is not None else numbers["grade_unknown"]
+    age_part = _span(age, numbers["age_best"], numbers["age_worst"]) if age is not None else numbers["grade_unknown"]
+    cond = (km_part + age_part) / 2
+    grade_part, grade_unknown = _grade_part(car.get("grade"), numbers)
+    need = numbers["need_unknown"]
+    speed = numbers["speed_unknown"]
+    need_unknown = True
+    speed_unknown = True
+    if stock_rows is not None:
+        matched = _stock_for_title(car.get("title") or "", stock_rows)
+        sold = [row for row in matched if row.get("sold")]
+        held = [row for row in matched if not row.get("sold")]
+        months = sorted({(row.get("sold") or "")[:7] for row in sold if row.get("sold")})
+        if sold:
+            per_month = len(sold) / max(1, len(months))
+            cover = len(held) / per_month if per_month else numbers["need_cover_none"]
+            if cover <= numbers["need_cover_full"]:
+                need = 1.0
+            elif cover >= numbers["need_cover_none"]:
+                need = 0.0
+            else:
+                need = (numbers["need_cover_none"] - cover) / (numbers["need_cover_none"] - numbers["need_cover_full"])
+            need_unknown = False
+            days = []
+            for row in sold:
+                if row.get("landed") and row.get("sold"):
+                    start = __import__("datetime").date.fromisoformat(row["landed"])
+                    end = __import__("datetime").date.fromisoformat(row["sold"])
+                    days.append((end - start).days)
+            if days:
+                avg = sum(days) / len(days)
+                speed = _span(avg, numbers["speed_fast_days"], numbers["speed_slow_days"])
+                speed_unknown = False
+        elif matched or stock_rows:
+            all_sold = [row for row in stock_rows if row.get("sold") and row.get("landed")]
+            days = []
+            for row in all_sold:
+                start = __import__("datetime").date.fromisoformat(row["landed"])
+                end = __import__("datetime").date.fromisoformat(row["sold"])
+                days.append((end - start).days)
+            if days and not sold:
+                speed = _span(sum(days) / len(days), numbers["speed_fast_days"], numbers["speed_slow_days"])
+                speed_unknown = False
+            if not sold:
+                need = numbers["need_unknown"]
+                need_unknown = True
+    parts = {"need": need, "speed": speed, "grade": grade_part, "cond": cond}
+    weights = fixtures()["weights"]
+    score = _car_score(parts, weights)
+    weakest = min(parts, key=lambda key: parts[key])
+    if need_unknown or speed_unknown or grade_unknown:
+        why = words["score_why_unknown"]
+    else:
+        why = words["score_why_" + weakest]
+    car["need"] = need
+    car["speed"] = speed
+    car["cond"] = cond
+    car["grade_part"] = grade_part
+    car["need_unknown"] = need_unknown
+    car["speed_unknown"] = speed_unknown
+    car["grade_unknown"] = grade_unknown
+    car["score"] = score
+    car["why"] = why
+    return car
+
+
 def ranking():
-    cars = [_with_saved_verdict(_live_row(lot)) for lot in search.session()["cars"]]
-    cars.sort(key=lambda car: (car["when"] == "", car["when"], car["id"]))
+    numbers = _numbers()
+    words = labels("el")
+    saved = _stock_store()
+    stock_rows = saved.get("rows") if saved else None
+    cars = []
+    for lot in search.session()["cars"]:
+        car = _with_saved_verdict(_live_row(lot))
+        cars.append(_score_car(car, stock_rows, numbers, words))
+    cars.sort(key=lambda car: (-(car.get("score") or 0), car.get("id") or ""))
+    cars.sort(key=lambda car: car.get("verdict_key") == "avoid")
     return {
         "sample": False,
-        "scored": False,
+        "scored": True,
         "weights": fixtures()["weights"],
         "more_count": max(0, len(cars) - 20),
         "cars": cars,
@@ -633,6 +768,24 @@ BASKET = os.path.join(HERE, "basket.json")
 NUMBER_DEFAULTS = {
     "top_x_default": 10,
     "basket_max": 100,
+    "need_cover_full": 1.0,
+    "need_cover_none": 4.0,
+    "need_unknown": 0.5,
+    "speed_fast_days": 20.0,
+    "speed_slow_days": 90.0,
+    "speed_unknown": 0.5,
+    "grade_5": 1.0,
+    "grade_s": 1.0,
+    "grade_4_5": 0.9,
+    "grade_4": 0.75,
+    "grade_3_5": 0.5,
+    "grade_3": 0.3,
+    "grade_r": 0.1,
+    "grade_unknown": 0.5,
+    "km_best": 20000.0,
+    "km_worst": 150000.0,
+    "age_best": 1.0,
+    "age_worst": 10.0,
 }
 
 
@@ -643,7 +796,7 @@ def _numbers():
         for key, default in NUMBER_DEFAULTS.items():
             if key in saved and saved[key] not in (None, ""):
                 try:
-                    out[key] = int(saved[key])
+                    out[key] = float(saved[key]) if isinstance(default, float) else int(saved[key])
                 except (TypeError, ValueError):
                     out[key] = default
     return out
