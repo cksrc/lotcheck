@@ -1,0 +1,1571 @@
+
+      
+    
+  
+  
+    
+      
+        
+          
+          <!doctype html>
+<html lang="ja">
+  <head>
+    
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+  
+
+  <title>自動車不具合情報 ホットライン</title>
+
+  
+    
+      <meta
+        name="description"
+        content="自動車のリコール・不具合情報を検索し、国土交通省に情報をお寄せいただくポータルサイトです。お寄せいただいた情報は欠陥車両の早期発見等に活用しており、個別のトラブル仲裁、修理対応、個別回答・進捗連絡は行っておりません。"
+      />
+    
+    <meta name="nav-path" content="top" />
+    <meta name="theme-color" content="#ffd43d" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- forAI -->
+<link rel="alternate" type="text/plain" title="LLM Context" href="./llms.txt">
+    <!-- Preconnect for faster external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link rel="preconnect" href="https://code.jquery.com" crossorigin />
+
+    <!-- Material Symbols アイコンフォントを先行読み込み（表示のちらつき防止） -->
+    <link
+      rel="preload"
+      href="./common/assets/fonts/MaterialSymbolsOutlined.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBW1C6Y64M"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-DBW1C6Y64M');
+    </script>
+    <!--end Google tag (gtag.js) -->
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+    <link rel="stylesheet" href="./common/assets/index.css" />
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="./common/assets/js/lib/core.js"></script>
+    <script src="./common/assets/js/components/navigation.js"></script>
+    <script src="./common/assets/js/components/breadcrumb.js"></script>
+    <script src="./common/assets/js/components/chatbot.js"></script>
+    <script src="./common/assets/js/components/page-top-button.js"></script>
+  </head>
+
+
+  <body>
+    <!-- サイトヘッダー（全ページ共通） -->
+    <header class="page-header" aria-label="サイトヘッダー">
+      <div class="page-header__inner">
+        <div class="page-header__brand">
+          <a
+            class="page-header__home-link"
+            href="./top.html"
+            aria-label="ホームへ戻る"
+          >
+            <img
+              class="page-header__logo"
+              src="./common/assets/logo/logo_hotline_small.svg"
+              alt="自動車不具合情報ホットライン"
+              loading="lazy"
+            />
+          </a>
+          <div class="page-header__title" onclick="window.location.href='./top.html'" style="cursor:pointer;">自動車安全情報<br class="page-header__title-break" />ポータルサイト</div>
+        </div>
+        <div class="page-header__actions">
+          <a
+            class="page-header__btn--phone"
+            id="headerPhoneBtn"
+            href="tel:0120-744-960"
+            aria-label="電話でお問い合わせ（0120-744-960 にかける）"
+          >
+            <span
+              class="material-symbols-outlined page-header__btn-icon"
+              aria-hidden="true"
+              >call</span
+            >
+            <span class="page-header__btn-text">電話</span>
+          </a>
+          <button
+            class="page-header__menu-toggle"
+            id="mobileMenuToggle"
+            type="button"
+            aria-label="メニューを開く"
+            aria-expanded="false"
+          >
+            <span
+              class="material-symbols-outlined page-header__btn-icon"
+              aria-hidden="true"
+              >menu</span
+            >
+            <span class="page-header__btn-text">メニュー</span>
+          </button>
+          <button
+            class="page-header__menu-close menu-open"
+            id="mobileMenuClose"
+            type="button"
+            aria-label="メニューを閉じる"
+          >
+            <span
+              class="material-symbols-outlined page-header__btn-icon"
+              aria-hidden="true"
+              >close</span
+            >
+            <span class="page-header__btn-text">閉じる</span>
+          </button>
+          <a
+            class="page-header__agency-link"
+            href="https://www.mlit.go.jp/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="国土交通省（新しいウィンドウ）"
+          >
+            <img
+              class="page-header__agency-logo"
+              src="./common/assets/logo/logo_mlit.svg"
+              alt="国土交通省"
+              loading="lazy"
+            />
+          </a>
+          <div class="page-header__contact">
+            <div class="page-header__contact-phone">
+              <img
+                class="page-header__contact-icon"
+                src="./common/assets/logo/logo_freedial.svg"
+                alt=""
+                loading="lazy"
+              />
+              <a
+                class="page-header__contact-number"
+                href="tel:0120-744-960"
+                aria-label="フリーダイヤル 0120-744-960 にかける"
+                >0120-744-960</a
+              >
+            </div>
+            <div class="page-header__contact-dept">
+              物流・自動車局　審査・リコール課
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- サイトナビゲーション（デスクトップ、全ページ共通） -->
+    <nav class="site-nav" aria-label="メインナビゲーション">
+      <div class="site-nav__container">
+        <ul class="site-nav__list" role="list">
+          <li class="site-nav__item" data-nav-path="top">
+            <a class="site-nav__link" href="./top.html">
+              <span
+                class="material-symbols-outlined site-nav__icon"
+                aria-hidden="true"
+                >home</span
+              >
+              ホーム
+            </a>
+          </li>
+
+          <li
+            class="site-nav__item site-nav__item--dropdown"
+            data-nav-path="recall"
+          >
+            <a class="site-nav__link" href="./recall-search.html">
+              <span
+                class="material-symbols-outlined site-nav__icon"
+                aria-hidden="true"
+                >car_crash</span
+              >
+              リコール情報
+              <span
+                class="material-symbols-outlined site-nav__caret"
+                aria-hidden="true"
+                >keyboard_arrow_down</span
+              >
+            </a>
+            <ul class="site-nav__dropdown" role="list">
+              <li>
+                <a class="site-nav__dropdown-link" href="./report.html">
+                  自動車のリコール制度について
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+              <li>
+                <a class="site-nav__dropdown-link" href="./recall-search.html">
+                  リコール情報検索
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+              <li>
+                <a
+                  class="site-nav__dropdown-link"
+                  href="https://www.mlit.go.jp/jidosha/recall.html"
+                >
+                  リコール届出情報一覧
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li
+            class="site-nav__item site-nav__item--dropdown"
+            data-nav-path="opn"
+          >
+            <a class="site-nav__link" href="./opn.html">
+              <span
+                class="material-symbols-outlined site-nav__icon"
+                aria-hidden="true"
+                >screen_search_desktop</span
+              >
+              不具合情報
+              <span
+                class="material-symbols-outlined site-nav__caret"
+                aria-hidden="true"
+                >keyboard_arrow_down</span
+              >
+            </a>
+            <ul class="site-nav__dropdown" role="list">
+              <li>
+                <a class="site-nav__dropdown-link" href="./hotline.html">
+                  自動車不具合情報ホットライン
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+              <li>
+                <a class="site-nav__dropdown-link" href="./opn.html">
+                  不具合情報検索
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+              <li>
+                <a class="site-nav__dropdown-link" href="./cgi-bin-search.html">
+                  事故・火災情報検索
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li
+            class="site-nav__item site-nav__item--dropdown"
+            data-nav-path="carsafety"
+          >
+            <a class="site-nav__link" href="./carsafety.html">
+              <span
+                class="material-symbols-outlined site-nav__icon"
+                aria-hidden="true"
+                >car_tag</span
+              >
+              自動車安全情報
+              <span
+                class="material-symbols-outlined site-nav__caret"
+                aria-hidden="true"
+                >keyboard_arrow_down</span
+              >
+            </a>
+            <ul class="site-nav__dropdown" role="list">
+              <li>
+                <a class="site-nav__dropdown-link" href="./carsafety.html">
+                  自動車を安全に使うためには
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+              <li>
+                <a class="site-nav__dropdown-link" href="./childindex.html">
+                  チャイルドシートコーナー
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+              <li>
+                <a
+                  class="site-nav__dropdown-link"
+                  href="https://www.youtube.com/channel/UCwFJ6KstdbqM9P91828lu2g"
+                >
+                  審査・リコール課YouTubeアカウント
+                  <span
+                    class="material-symbols-outlined site-nav__dropdown-arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li class="site-nav__item" data-nav-path="data">
+            <a class="site-nav__link" href="./data.html">
+              <span
+                class="material-symbols-outlined site-nav__icon"
+                aria-hidden="true"
+                >troubleshoot</span
+              >
+              公表資料
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div
+      class="site-nav__overlay"
+      id="mobileMenuOverlay"
+      aria-hidden="true"
+    ></div>
+
+    <nav
+      class="site-nav__drawer"
+      id="mobileNavMenu"
+      aria-label="モバイルナビゲーション"
+    >
+      <ul class="site-nav__list" role="list">
+        <li class="site-nav__item" data-nav-path="top">
+          <a class="site-nav__link" href="./top.html">
+            <span
+              class="material-symbols-outlined site-nav__icon"
+              aria-hidden="true"
+              >home</span
+            >
+            <span class="site-nav__label">ホーム</span>
+          </a>
+        </li>
+
+        <li
+          class="site-nav__item site-nav__item--dropdown"
+          data-nav-path="recall"
+        >
+          <a class="site-nav__link" href="./recall-search.html">
+            <span
+              class="material-symbols-outlined site-nav__icon"
+              aria-hidden="true"
+              >car_crash</span
+            >
+            <span class="site-nav__label">リコール情報</span>
+            <span
+              class="material-symbols-outlined site-nav__caret"
+              aria-hidden="true"
+              >keyboard_arrow_down</span
+            >
+          </a>
+          <ul class="site-nav__dropdown" role="list">
+            <li>
+              <a class="site-nav__dropdown-link" href="./report.html">
+                <span class="site-nav__dropdown-label"
+                  >自動車のリコール制度について</span
+                >
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="site-nav__dropdown-link" href="./recall-search.html">
+                <span class="site-nav__dropdown-label">リコール情報検索</span>
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+            <li>
+              <a
+                class="site-nav__dropdown-link"
+                href="https://www.mlit.go.jp/jidosha/recall.html"
+              >
+                <span class="site-nav__dropdown-label"
+                  >リコール届出情報一覧</span
+                >
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <li class="site-nav__item site-nav__item--dropdown" data-nav-path="opn">
+          <a class="site-nav__link" href="./opn.html">
+            <span
+              class="material-symbols-outlined site-nav__icon"
+              aria-hidden="true"
+              >screen_search_desktop</span
+            >
+            <span class="site-nav__label">不具合情報</span>
+            <span
+              class="material-symbols-outlined site-nav__caret"
+              aria-hidden="true"
+              >keyboard_arrow_down</span
+            >
+          </a>
+          <ul class="site-nav__dropdown" role="list">
+            <li>
+              <a class="site-nav__dropdown-link" href="./hotline.html">
+                <span class="site-nav__dropdown-label"
+                  >自動車不具合情報ホットライン</span
+                >
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="site-nav__dropdown-link" href="./opn.html">
+                <span class="site-nav__dropdown-label">不具合情報検索</span>
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="site-nav__dropdown-link" href="./cgi-bin-search.html">
+                <span class="site-nav__dropdown-label">事故・火災情報検索</span>
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <li
+          class="site-nav__item site-nav__item--dropdown"
+          data-nav-path="carsafety"
+        >
+          <a class="site-nav__link" href="./carsafety.html">
+            <span
+              class="material-symbols-outlined site-nav__icon"
+              aria-hidden="true"
+              >car_tag</span
+            >
+            <span class="site-nav__label">自動車安全情報</span>
+            <span
+              class="material-symbols-outlined site-nav__caret"
+              aria-hidden="true"
+              >keyboard_arrow_down</span
+            >
+          </a>
+          <ul class="site-nav__dropdown" role="list">
+            <li>
+              <a class="site-nav__dropdown-link" href="./carsafety.html">
+                <span class="site-nav__dropdown-label"
+                  >自動車を安全に使うためには</span
+                >
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="site-nav__dropdown-link" href="./childindex.html">
+                <span class="site-nav__dropdown-label"
+                  >チャイルドシートコーナー</span
+                >
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+            <li>
+              <a
+                class="site-nav__dropdown-link"
+                href="https://www.youtube.com/channel/UCwFJ6KstdbqM9P91828lu2g"
+              >
+                <span class="site-nav__dropdown-label"
+                  >審査・リコール課YouTubeアカウント</span
+                >
+                <span
+                  class="material-symbols-outlined site-nav__dropdown-arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <li class="site-nav__item" data-nav-path="data">
+          <a class="site-nav__link" href="./data.html">
+            <span
+              class="material-symbols-outlined site-nav__icon"
+              aria-hidden="true"
+              >troubleshoot</span
+            >
+            <span class="site-nav__label">公表資料</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    
+
+
+
+
+    <!-- PowerCMS WebPage Start -->
+    <link rel="stylesheet" href="./common/assets/css/pages/top.css" />
+    <link rel="stylesheet" href="./common/assets/css/components/faq_items.css" />
+    <link rel="stylesheet" href="./common/assets/css/components/faq_146.css" />
+    <link rel="stylesheet" href="./common/assets/css/components/faq_hotline.css" />
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+    <script src="./common/assets/js/components/faq.js"></script>
+    <script src="./common/assets/js/components/topics-slider.js"></script>
+    <script src="./common/assets/js/components/table.js"></script>
+    <script>
+      $(document).ready(function () {
+        new FAQ({ useCache: false });
+      });
+    </script>
+    <!-- ========== トップページ専用セクション ========== -->
+    <main id="main-content" class="top-main">
+      <section class="hero hero--top" aria-label="ヒーローバナー">
+        <div class="hero__card">
+          <div class="hero__inner">
+            <a
+              class="hero__banner-link"
+              href="./hotline.html"
+              aria-label="不具合情報ホットラインのページへ"
+            >
+              <img
+                class="hero__banner"
+                src="./common/assets/icons/top.svg"
+                alt="自動車不具合情報 ホットライン"
+                loading="eager"
+                decoding="async"
+              />
+            </a>
+          </div>
+          <div class="hero__actions" role="group" aria-label="主要なご利用方法">
+            <button
+              class="hero__btn"
+              type="button"
+              data-href="./hotline-tel.html#hotline-title"
+              aria-label="お電話で不具合情報を伝えたい方はこちらから"
+            >
+              <span class="hero__btn-left">
+                <span style="background-color: green; border-radius: 5px; padding: 2px;">
+                  <img
+                    class="hero__btn-img"
+                    src="./common/assets/icons/phone_white.svg"
+                    alt=""
+                    loading="lazy"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span class="hero__btn-text"
+                  >お電話で不具合情報を伝えたい方はこちらから</span
+                >
+              </span>
+              <span
+                class="material-symbols-outlined hero__btn-icon"
+                aria-hidden="true"
+                >chevron_right</span
+              >
+            </button>
+            <button
+              class="hero__btn"
+              type="button"
+              data-href="./hotline-web.html#contact-methods"
+              aria-label="WEB入力から不具合情報を伝えたい方はこちらから"
+            >
+              <span class="hero__btn-left">
+                <span style="background-color: blue; border-radius: 5px; padding: 2px;">
+                  <img
+                    class="hero__btn-img"
+                    src="./common/assets/icons/web_white.svg"
+                    alt=""
+                    loading="lazy"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span class="hero__btn-text"
+                  >WEB入力から不具合情報を伝えたい方はこちらから</span
+                >
+              </span>
+              <span
+                class="material-symbols-outlined hero__btn-icon"
+                aria-hidden="true"
+                >chevron_right</span
+              >
+            </button>
+          </div>
+
+<!-- ◆メンテナンスタグ位置 -->
+
+
+          <div class="hero__divider" aria-hidden="true"></div>
+        </div>
+
+
+
+      <!-- トピックスセクション -->
+      <section class="topics" aria-labelledby="topics-heading">
+        <div class="container">
+          <header class="top-head">
+            <span class="top-head-label" aria-hidden="true">TOPICS</span>
+            <h2 id="topics-heading" class="top-head-title">トピックス</h2>
+          </header>
+          <div class="topics__slider" role="region" aria-label="トピックス一覧">
+            <div class="topics__track" role="list">
+
+              <a
+                class="topics__card"
+                href="./carsafety040.html"
+                role="listitem"
+                aria-label="車に脱出用ハンマーを備えましょう！の詳細ページへ"
+              >
+                <figure class="topics__thumb">
+                  <img
+                    src="./common/assets/images/v8659_7798.png"
+                    alt="豪雨に備えて、車に脱出用ハンマーを備えましょう！"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title"
+                    >車に脱出用ハンマーを備えましょう！</span
+                  >
+                </div>
+              </a>
+
+              <a class="topics__card"href="./carsafety033.html"role="listitem"aria-label="水深が床面を超えたら、もう危険！">
+                <figure class="topics__thumb">
+                  <img src="./common/assets/images/carsafety033lead.png"alt="水深が床面を超えたら、もう危険！"loading="lazy"decoding="async"style="width: 100%;height: 100%;object-fit: contain;"/>
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title">水深が床面を超えたら、もう危険！</span>
+                </div>
+              </a>
+
+              <a class="topics__card"href="./carsafety029.html"role="listitem"aria-label="浸水・冠水被害を受けた車両のユーザーの方へ">
+                <figure class="topics__thumb">
+                  <img src="./common/assets/images/carsafety029lead.png"alt="浸水・冠水被害を受けた車両のユーザーの方へ"loading="lazy"decoding="async"style="width: 100%;height: 100%;object-fit: contain;"/>
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title">浸水・冠水被害を受けた車両のユーザーの方へ</span>
+                </div>
+              </a>
+
+                <a class="topics__card"href="./carsafety046.html"role="listitem"aria-label="予期せぬ運転異常に対応する安全技術を知ってみよう！">
+                <figure class="topics__thumb">
+                  <img src="./common/assets/images/edss.png"alt="予期せぬ運転異常に対応する安全技術を知ってみよう！"loading="lazy"decoding="async"style="width: 100%;height: 100%;object-fit: contain;"/>
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title">クルマが警告中は"異常時対応中"止まるまで近づかないでください！</span>
+                </div>
+              </a>
+
+              <a class="topics__card"href="./recallinfo-000.html"role="listitem"aria-label="タカタ製エアバッグに関するお知らせの詳細ページへ">
+                <figure class="topics__thumb">
+                  <img src="./common/assets/images/takata_recallsb.png"alt="タカタ製エアバッグのリコール届出について"loading="lazy"decoding="async"style="width: 100%;height: 100%;object-fit: contain;"/>
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title">タカタ製エアバッグに関するお知らせ</span>
+                </div>
+              </a>
+              <a class="topics__card"href="./recallinfo-003.html"role="listitem"aria-label="エアバッグのリコール未回収車両を車検で通さない措置について">
+                <figure class="topics__thumb">
+                  <img src="./common/assets/images/topics_takata_teishi.png"alt="エアバッグのリコール未回収車両を車検で通さない措置について"loading="lazy"decoding="async"style="width: 100%;height: 100%;object-fit: contain;"/>
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title">エアバッグのリコール未回収車両を車検で通さない措置について</span>
+                </div>
+              </a>
+
+              <a
+                class="topics__card"
+                href="./carsafety002.html"
+                role="listitem"
+                aria-label="エンストが起きた場合の注意点についての詳細ページへ"
+              >
+                <figure class="topics__thumb">
+                  <img
+                    src="./common/assets/images/v8659_7789.png"
+                    alt="エンストが起きた場合の注意点について"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title"
+                    >エンストが起きた場合の注意点について</span
+                  >
+                </div>
+              </a>
+
+<!--▼▼冬用タイヤ
+              <a
+                class="topics__card"
+                href="./carsafety039.html"
+                role="listitem"
+                aria-label="大型車の冬用タイヤとチェーンについての詳細ページへ"
+              >
+                <figure class="topics__thumb">
+                  <img
+                    src="./common/assets/images/01.png"
+                    alt="大型車の冬用タイヤとチェーンについて"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+                <div class="topics__body">
+                  <span class="topics__card-title"
+                    >大型車の冬用タイヤとチェーンについて</span
+                  >
+                </div>
+              </a>
+▲▲end冬用タイヤ-->
+
+            </div>
+            <button
+              type="button"
+              class="top-head-cta"
+              data-href="./topics.html"
+              aria-label="トピックス一覧ページへ"
+            >
+              <span class="top-head-cta-text">一覧をチェック</span>
+              <i
+                data-lucide="chevron-right"
+                class="top-head-cta-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- クイックリンク -->
+      <section class="top-quick-links" aria-labelledby="quick-links-heading">
+        <div class="container">
+          <header class="top-head">
+            <span class="top-head-label" aria-hidden="true"
+              >Find what you're looking for</span
+            >
+            <h2 id="quick-links-heading" class="top-head-title">
+              ほしい情報が、すぐ見つかる
+            </h2>
+          </header>
+          <div class="top-quick-links-grid">
+            <button
+              type="button"
+              class="top-quick-links-item"
+              data-href="./opn.html"
+              aria-label="不具合情報検索へ"
+            >
+              <span class="top-quick-links-text">不具合情報検索</span>
+              <i
+                data-lucide="chevron-right"
+                class="top-quick-links-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="top-quick-links-item"
+              data-href="./newshistory.html"
+              aria-label="新着情報一覧へ"
+            >
+              <span class="top-quick-links-text">新着情報一覧</span>
+              <i
+                data-lucide="chevron-right"
+                class="top-quick-links-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="top-quick-links-item"
+              data-href="./recall-search.html"
+              aria-label="リコール情報検索へ"
+            >
+              <span class="top-quick-links-text">リコール情報検索</span>
+              <i
+                data-lucide="chevron-right"
+                class="top-quick-links-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="top-quick-links-item"
+              data-href="https://www.mlit.go.jp/jidosha/recall.html"
+              data-target="_blank"
+              aria-label="リコール届出情報一覧へ（外部サイト）"
+            >
+              <span class="top-quick-links-text">リコール届出情報一覧</span>
+              <i
+                data-lucide="chevron-right"
+                class="top-quick-links-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="top-quick-links-item"
+              data-href="./carsafety.html"
+              aria-label="自動車を安全に使うためにはへ"
+            >
+              <span class="top-quick-links-text"
+                >自動車を安全に使うためには</span
+              >
+              <i
+                data-lucide="chevron-right"
+                class="top-quick-links-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="top-quick-links-item"
+              data-href="./childindex.html"
+              aria-label="チャイルドシートコーナーへ"
+            >
+              <span class="top-quick-links-text">チャイルドシートコーナー</span>
+              <i
+                data-lucide="chevron-right"
+                class="top-quick-links-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 新着情報 -->
+      <section class="section top-news" aria-labelledby="news-heading">
+        <div class="container">
+          <header class="top-head">
+            <span class="top-head-label" aria-hidden="true">NEWS</span>
+            <h2 id="news-heading" class="top-head-title">新着情報</h2>
+          </header>
+          <div class="top-news-toolbar">
+            <button
+              type="button"
+              class="top-head-cta top-head-cta-sm"
+              data-href="./newshistory.html"
+              aria-label="全ての新着情報を表示"
+            >
+              <span class="top-head-cta-text">全て</span>
+              <i
+                data-lucide="chevron-right"
+                class="top-head-cta-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+          <section class="sub" aria-labelledby="sub-news-by-year">
+            <div
+              class="tab-panel"
+              id="news-list-panel"
+              role="tabpanel"
+              aria-labelledby="sub-news-by-year"
+              tabindex="0"
+            >
+                <article class="news-card">
+                  <div class="news-card__header">
+                    <div class="news-card__date">2026年12月28日</div>
+                    <div class="news-card__tags">
+                      <span class="news-card__tag--defect">不具合情報検索</span>
+                    </div>
+                  </div>
+                  <div class="news-card__body">
+                    <p>
+                      <a href="./opn.html" class="link"
+                        >不具合情報検索</a
+                      >において、令和8年11月分の不具合情報が検索できるようになりました。
+                    </p>
+                  </div>
+                </article>
+
+                <article class="news-card">
+                  <div class="news-card__header">
+                    <div class="news-card__date">2026年12月3日</div>
+                    <div class="news-card__tags">
+                      <span class="news-card__tag--info">お知らせ</span>
+                    </div>
+                  </div>
+                  <div class="news-card__body">
+                    <p>
+                      <a class=\"link-external\" href=./recallinfo-000.html>タカタ製エアバッグに関するお知らせ</a>を更新いたしました。
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="news-card">
+                  <div class="news-card__header">
+                    <div class="news-card__date">2026年11月30日</div>
+                    <div class="news-card__tags">
+                      <span class="news-card__tag--defect">不具合情報検索</span>
+                    </div>
+                  </div>
+                  <div class="news-card__body">
+                    <p>
+                      <a href="./opn.html" class="link"
+                        >不具合情報検索</a
+                      >において、令和8年10月分の不具合情報が検索できるようになりました。
+                    </p>
+                  </div>
+                </article>
+
+                <article class="news-card">
+                  <div class="news-card__header">
+                    <div class="news-card__date">2026年10月30日</div>
+                    <div class="news-card__tags">
+                      <span class="news-card__tag--defect">不具合情報検索</span>
+                    </div>
+                  </div>
+                  <div class="news-card__body">
+                    <p>
+                      <a href="./opn.html" class="link"
+                        >不具合情報検索</a
+                      >において、令和8年9月分の不具合情報が検索できるようになりました。
+                    </p>
+                  </div>
+                </article>
+                <article class="news-card">
+                  <div class="news-card__header">
+                    <div class="news-card__date">2026年10月21日</div>
+                    <div class="news-card__tags">
+                      <span class="news-card__tag--public">公表資料</span>
+                    </div>
+                  　</div>
+                  <div class="news-card__body">
+                    <p>
+                      <a href="./data.html" class="link"
+                        >公表資料</a
+                      >のページで<a href="common/data/quarter_r8_1.pdf" class="link" target="_blank" rel="noopener noreferrer">
+                        令和8年度第1四半期の自動車不具合情報の集計結果</a>を掲載しました。
+                      
+                    </p>
+                  </div>
+                </article>
+
+
+      <!-- よくあるお問い合わせ -->
+      <section class="top-faq" aria-labelledby="faq-heading">
+        <div class="container">
+          <div class="top-faq__row">
+            <div class="top-faq__col--head">
+              <header class="top-head top-head-left">
+                <span class="top-head-label" aria-hidden="true"
+                  >Frequently Asked Questions</span
+                >
+                <h2 id="faq-heading" class="top-head-title">
+                  よくあるお問い合わせ
+                </h2>
+                <p class="top-head-desc">
+                  自動車のリコール・不具合情報に関して、国土交通省によくあるお問い合わせです。
+                </p>
+              </header>
+            </div>
+            <div class="top-faq__col--main">
+              <div
+                class="accordion"
+                role="region"
+                aria-label="よくあるお問い合わせ アコーディオン"
+              >
+                <article
+                  class="accordion__item"
+                  id="faq-147"
+                  data-entry-id="147"
+                >
+                  <button
+                    type="button"
+                    class="accordion__trigger"
+                    aria-expanded="false"
+                  >
+                    <span class="accordion__trigger-icon" aria-hidden="true"
+                      >Q</span
+                    >
+                    <span class="accordion__trigger-text"
+                      >リコール届出とは何ですか</span
+                    >
+                    <span
+                      class="accordion__chevron material-icons"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                  </button>
+                  <div class="accordion__panel" hidden>
+                    <div class="accordion__panel-label">
+                      <span class="accordion__panel-icon" aria-hidden="true"
+                        >A</span
+                      >
+                    </div>
+                    <div class="accordion__panel-body"></div>
+                  </div>
+                </article>
+                <article
+                  class="accordion__item"
+                  id="faq-146"
+                  data-entry-id="146"
+                  data-load-callback="rebind"
+                >
+                  <button
+                    type="button"
+                    class="accordion__trigger"
+                    aria-expanded="false"
+                  >
+                    <span class="accordion__trigger-icon" aria-hidden="true"
+                      >Q</span
+                    >
+                    <span class="accordion__trigger-text"
+                      >自動車メーカーの問い合わせ先を知りたい</span
+                    >
+                    <span
+                      class="accordion__chevron material-icons"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                  </button>
+                  <div class="accordion__panel" hidden>
+                    <div class="accordion__panel-label">
+                      <span class="accordion__panel-icon" aria-hidden="true"
+                        >A</span
+                      >
+                    </div>
+                    <div class="accordion__panel-body"></div>
+                  </div>
+                </article>
+                <article
+                  class="accordion__item"
+                  id="faq-157"
+                  data-entry-id="157"
+                >
+                  <button
+                    type="button"
+                    class="accordion__trigger"
+                    aria-expanded="false"
+                  >
+                    <span class="accordion__trigger-icon" aria-hidden="true"
+                      >Q</span
+                    >
+                    <span class="accordion__trigger-text"
+                      >自動車に不具合が生じた場合はどこに連絡をしたらよいのですか</span
+                    >
+                    <span
+                      class="accordion__chevron material-icons"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                  </button>
+                  <div class="accordion__panel" hidden>
+                    <div class="accordion__panel-label">
+                      <span class="accordion__panel-icon" aria-hidden="true"
+                        >A</span
+                      >
+                    </div>
+                    <div class="accordion__panel-body"></div>
+                  </div>
+                </article>
+                <article
+                  class="accordion__item"
+                  id="faq-275"
+                  data-entry-id="275"
+                >
+                  <button
+                    type="button"
+                    class="accordion__trigger"
+                    aria-expanded="false"
+                  >
+                    <span class="accordion__trigger-icon" aria-hidden="true"
+                      >Q</span
+                    >
+                    <span class="accordion__trigger-text"
+                      >整備に関するもの、販売店の対応などはどこに連絡をしたらよいのですか</span
+                    >
+                    <span
+                      class="accordion__chevron material-icons"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                  </button>
+                  <div class="accordion__panel" hidden>
+                    <div class="accordion__panel-label">
+                      <span class="accordion__panel-icon" aria-hidden="true"
+                        >A</span
+                      >
+                    </div>
+                    <div class="accordion__panel-body"></div>
+                  </div>
+                </article>
+                <article
+                  class="accordion__item"
+                  id="faq-161"
+                  data-entry-id="161"
+                >
+                  <button
+                    type="button"
+                    class="accordion__trigger"
+                    aria-expanded="false"
+                  >
+                    <span class="accordion__trigger-icon" aria-hidden="true"
+                      >Q</span
+                    >
+                    <span class="accordion__trigger-text"
+                      >道路運送車両の保安基準とは何ですか</span
+                    >
+                    <span
+                      class="accordion__chevron material-icons"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                  </button>
+                  <div class="accordion__panel" hidden>
+                    <div class="accordion__panel-label">
+                      <span class="accordion__panel-icon" aria-hidden="true"
+                        >A</span
+                      >
+                    </div>
+                    <div class="accordion__panel-body"></div>
+                  </div>
+                </article>
+                <article
+                  class="accordion__item"
+                  id="faq-164"
+                  data-entry-id="164"
+                >
+                  <button
+                    type="button"
+                    class="accordion__trigger"
+                    aria-expanded="false"
+                  >
+                    <span class="accordion__trigger-icon" aria-hidden="true"
+                      >Q</span
+                    >
+                    <span class="accordion__trigger-text"
+                      >並行輸入車はリコール対象となるのですか</span
+                    >
+                    <span
+                      class="accordion__chevron material-icons"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                  </button>
+                  <div class="accordion__panel" hidden>
+                    <div class="accordion__panel-label">
+                      <span class="accordion__panel-icon" aria-hidden="true"
+                        >A</span
+                      >
+                    </div>
+                    <div class="accordion__panel-body"></div>
+                  </div>
+                </article>
+              </div>
+              <nav class="top-faq-more" aria-label="その他のお問い合わせ">
+                <button
+                  type="button"
+                  class="top-head-cta"
+                  data-href="./faq.html"
+                  aria-label="その他のお問い合わせはこちらへ"
+                >
+                  <span class="top-head-cta-text"
+                    >その他のお問い合わせはこちらへ</span
+                  >
+                  <i
+                    data-lucide="chevron-right"
+                    class="top-head-cta-icon"
+                    aria-hidden="true"
+                  ></i>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+
+
+
+
+
+
+
+    <div id="contact_form_hidden" style="display: none;">
+      
+    </div>
+    <footer class="site-footer" role="contentinfo">
+      <section class="site-footer__top" aria-labelledby="site-footer-heading">
+        <div class="site-footer__top-inner">
+          <div class="site-footer__brand">
+            <p class="site-footer__slogan" id="site-footer-heading">
+              <img
+                class="site-footer__slogan-img"
+                src="./common/assets/images/slogan.png"
+                alt="クルマの異常を、速ラクダ！"
+                loading="lazy"
+                style="cursor: pointer;"
+                onclick="window.location.href='./top.html'"
+              />
+            </p>
+          </div>
+          <div class="site-footer__aside">
+            <section
+              class="site-footer__channel"
+              aria-labelledby="site-footer-channel-label"
+            >
+              <p
+                class="site-footer__channel-label"
+                id="site-footer-channel-label"
+              >
+                公式Youtubeチャンネル
+              </p>
+              <button
+                type="button"
+                class="site-footer__channel-link"
+                data-href="https://www.youtube.com/channel/UCwFJ6KstdbqM9P91828lu2g"
+                data-target="_blank"
+                aria-label="公式YouTubeチャンネルを開く"
+              >
+                <img
+                  class="site-footer__channel-icon"
+                  src="./common/assets/logo/logo_youtube.svg"
+                  alt=""
+                  loading="lazy"
+                  aria-hidden="true"
+                />
+              </button>
+            </section>
+            <address class="site-footer__agency">
+              <div class="site-footer__agency-logo">
+                <a href="https://www.mlit.go.jp/">
+                  <img
+                    class="site-footer__agency-logo-img"
+                    src="./common/assets/logo/logo_mlit.svg"
+                    alt="国土交通省"
+                    loading="lazy"
+                  />
+                </a>
+              </div>
+              <div class="site-footer__agency-info">
+                <p class="site-footer__agency-dept">
+                  物流・自動車局　審査・リコール課
+                </p>
+                <p>TEL　03-5253-8111（内線42354）</p>
+                <p>〒100-8918　東京都千代田区霞が関2-1-3</p>
+              </div>
+            </address>
+          </div>
+        </div>
+      </section>
+      <nav class="site-footer__nav" aria-label="フッターナビゲーション">
+        <div class="container">
+          <div class="site-footer__nav-grid">
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./top.html"
+              aria-label="ホームへ"
+            >
+              <span class="site-footer__nav-item-text">ホーム</span>
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./newshistory.html"
+              aria-label="新着情報へ"
+            >
+              <span class="site-footer__nav-item-text">新着情報</span>
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./topics.html"
+              aria-label="トピックスへ"
+            >
+              <span class="site-footer__nav-item-text">トピックス</span>
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./site-intro.html"
+              aria-label="サイト紹介へ"
+            >
+              <span class="site-footer__nav-item-text">サイト紹介</span>
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./sitemap1.html"
+              aria-label="サイトマップへ"
+            >
+              <span class="site-footer__nav-item-text">サイトマップ</span>
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./announce.html"
+              aria-label="利用規約・プライバシーポリシーへ"
+            >
+              <span class="site-footer__nav-item-text">利用規約・プライバシーポリシー</span>
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./faq.html"
+              aria-label="よくあるお問い合わせへ"
+            >
+              <span class="site-footer__nav-item-text"
+                >よくあるお問い合わせ</span
+              >
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+            <button
+              type="button"
+              class="site-footer__nav-item"
+              data-href="./download.html"
+              aria-label="バナーダウンロードへ"
+            >
+              <span class="site-footer__nav-item-text">バナーダウンロード</span>
+              <i
+                data-lucide="chevron-right"
+                class="site-footer__nav-item-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+        </div>
+      </nav>
+      <div class="footer-bottom">
+        <div class="container">
+          <p class="footer-copyright">
+            Copyright © 2026 Ministry of Land, Infrastructure, Transport and
+            Tourism All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+    <!--
+      global-ui: 全ページ共通 UI
+      - チャットボット（トリガー + パネル）
+      - PAGE TOP ボタン
+    -->
+    <!-- チャットトリガー（左下固定） -->
+    <button
+      class="chatbot__trigger"
+      id="chatButton"
+      type="button"
+      aria-label="チャットを開く"
+      aria-expanded="false"
+    >
+      <span class="chatbot__trigger-arc" aria-hidden="true">
+        <svg class="chatbot__trigger-arc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 142 136">
+          <defs>
+            <path id="chatbot-arc-path" d="M 30 68 A 48 48 0 0 1 126 68 A 48 48 0 0 1 30 68" fill="none"/>
+          </defs>
+          <text class="chatbot__trigger-arc-text">
+            <textPath href="#chatbot-arc-path" startOffset="0%">教えて! 連ラクダ!</textPath>
+          </text>
+        </svg>
+      </span>
+      <img
+        class="chatbot__trigger-icon"
+        src="./common/assets/logo/Logo.svg"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </button>
+
+    <!-- チャットパネル -->
+    <section
+      class="chatbot__panel"
+      id="chatPanel"
+      role="dialog"
+      aria-label="チャットボット"
+      aria-modal="true"
+      aria-hidden="true"
+    >
+      <header class="chatbot__header">
+        <div class="chatbot__header-brand">
+          <img
+            class="chatbot__header-logo"
+            src="./common/assets/icons/logo_1.svg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="chatbot__header-title">教えて! 連ラクダ!</span>
+        </div>
+        <div class="chatbot__header-actions">
+          <button
+            class="chatbot__header-btn"
+            id="chatResetBtn"
+            type="button"
+            aria-label="最初に戻る"
+            title="最初に戻る"
+          >
+            <span
+              class="material-symbols-outlined chatbot__header-icon"
+              aria-hidden="true"
+              >refresh</span
+            >
+          </button>
+          <button
+            class="chatbot__header-btn"
+            id="chatCloseBtn"
+            type="button"
+            aria-label="閉じる"
+            title="閉じる"
+          >
+            <span
+              class="material-symbols-outlined chatbot__header-icon"
+              aria-hidden="true"
+              >close</span
+            >
+          </button>
+        </div>
+      </header>
+      <nav
+        class="chatbot__breadcrumbs"
+        id="chatBreadcrumbs"
+        aria-label="チャットのパンくず"
+      >
+        <ol class="breadcrumb" role="list"></ol>
+      </nav>
+      <div
+        class="chatbot__messages"
+        id="chatMessages"
+        role="log"
+        aria-live="polite"
+        aria-label="メッセージ履歴"
+      ></div>
+      <div class="chatbot__options" id="chatOptions">
+        <div
+          class="chatbot__options-list"
+          id="chatOptionsList"
+          role="listbox"
+          aria-label="選択肢"
+        ></div>
+        <div class="chatbot__reset" id="chatResetContainer">
+          <button
+            class="chatbot__reset-btn"
+            id="chatResetBottom"
+            type="button"
+            aria-label="はじめに戻る"
+          >
+            はじめに戻る
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE TOP ボタン -->
+    <button
+      type="button"
+      class="page-top__btn"
+      aria-label="ページトップへ戻る"
+      tabindex="-1"
+    >
+      <i data-lucide="chevron-up" class="page-top__icon" aria-hidden="true"></i>
+      <span class="page-top__label" aria-hidden="true">PAGE TOP</span>
+    </button>
+
+  </body>
+</html>
+        
+      
+    
+  

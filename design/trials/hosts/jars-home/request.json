@@ -1,0 +1,24 @@
+{
+  "name": "jars-home",
+  "method": "GET",
+  "url": "http://www.jars.gr.jp/",
+  "headers": {
+    "User-agent": "LotCheck-overnight-trial"
+  },
+  "started": "2026-12-28T23:10:16+02:00",
+  "status": 200,
+  "final_url": "https://www.jars.gr.jp/",
+  "response_headers": {
+    "Content-Type": "text/html",
+    "Server": "",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Last-Modified": "Mon, 27 Jul 2026 04:47:24 GMT",
+    "ETag": "\"a21d-657906b196f00\"",
+    "Accept-Ranges": "bytes",
+    "X-Akamai-Transformed": "0 - 0 -",
+    "Date": "Mon, 28 Dec 2026 21:10:18 GMT",
+    "Transfer-Encoding": "chunked",
+    "Connection": "Transfer-Encoding",
+    "Set-Cookie": "bm_sz=D9D7288163971B38BC0E9F8624CA84BA~YAAQnSNlX2+1EoqiAQAA3WN9vgLYQzaEcMlaN1EBtolDJbVqeTkYP7siF9QfVW37ufm1cELw+PKQ5VdtP35xptttspHTBRE4Tg6qvOcx9kiuIBuLF2bbFKpUricvM6IahY6bIIZAjV2+aFKhN8r22l0OQZkqDHXnV6hx5VUQ6IdVCeLOwC88q0Wmn91Skq+tss9UgK/MuCVBQ9fNpb+rPv+PWEv/iUbuHs7aN3BgjQXoJli4cn1lPgHGp1MZ6PdnS9Tx+IoLI3Ye2QUqv9BYEt2CWuMjFcXtw9th1AMz1Oub/u9thCzzc115u5errlY/C0btTXJh/mpqONrbdx1FOBpFrU+EQKoCi20fMEu7Mg==~4277569~3682617; Domain=.jars.gr.jp; Path=/; Expires=Tue, 29 Dec 2026 01:10:17 GMT; Max-Age=14399"
+  }
+}

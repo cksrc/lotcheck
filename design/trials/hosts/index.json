@@ -1,0 +1,26 @@
+[
+  {
+    "name": "mlit-recall-index",
+    "status": 200,
+    "bytes": 59069,
+    "file": "response.html"
+  },
+  {
+    "name": "jars-home",
+    "status": 200,
+    "bytes": 41615,
+    "file": "response.html"
+  },
+  {
+    "name": "vinroku-home",
+    "status": 200,
+    "bytes": 23440,
+    "file": "response.html"
+  },
+  {
+    "name": "jevic-odo",
+    "status": 400,
+    "bytes": 108,
+    "file": "response.json"
+  }
+]
