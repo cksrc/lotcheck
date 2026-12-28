@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "url": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=ZSU60&FRAME_NO=0099953",
+  "headers": {
+    "User-Agent": "Mozilla/5.0",
+    "Accept": "text/html"
+  },
+  "frame_div": "ZSU60",
+  "frame_no": "0099953",
+  "why": "Harrier queried with the short prefix printed on some sheets",
+  "started_at": "2026-12-28T22:57:25+02:00"
+}

@@ -1,0 +1,231 @@
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="keywords" content="トヨタ,新車,アフターサービス,リコール">
+    <meta name="description" content="お客様のご愛用車がリコール等情報の対象車両かどうかをご確認いただけます。">
+    <meta name="copyright" content="(C) TOYOTA MOTOR CORPORATION. All Rights Reserved." />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="TOYOTA MOTOR CORPORATION." />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=10, shrink-to-fit=no" />
+    <meta name="format-detection" content="telephone=no" />
+    
+    <!-- OGP -->
+    <meta property="og:image" content="http://www.toyota.co.jp/jpn/images_new/addon/og-logo-toyota.png">
+    <!-- /OGP -->
+    
+    <title>トヨタ | 該当するリコール等の内容と実施状況の検索結果</title>
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+    <script type="text/javascript" src="https://www.toyota.co.jp/static/8b68c44eec9880b2cac42764b0b0dcfdbb5061178a9631"  ></script><script type="text/javascript" src="/pages/_system/include/js/lib/jquery-1.10.2.min.js"></script>
+    <script type="text/javascript" src="/pages/_system/include/js/lib/jquery.colorbox.js"></script>
+    <link rel="stylesheet" href="/pages/contents/cms_common/css/colorbox.css">
+
+    <link rel="stylesheet" href="/jpn/components/styles2/common.css">
+    <link rel="stylesheet" href="/jpn/components/styles2/navigation5.css">
+    <link rel="stylesheet" href="/jpn/components/styles2/contents_box5.css">
+
+    <link rel="stylesheet" href="/jpn/auto/css/recall_grade_style.css">
+    <link rel="stylesheet" href="/jpn/components/bxslider/jquery.bxslider.css">
+    <link rel="stylesheet" href="/jpn/components/styles2/recommend.css">
+    <link rel="stylesheet" href="/jpn/components/styles2/recommend_carousel.css">
+    <script type="text/javascript" src="/jpn/components/bxslider/jquery.bxslider.min.js"></script>
+    <!--[if lt IE 9]>
+    <link rel="stylesheet" href="/jpn/components/styles2/17e10665.new_ie8.css">
+    <![endif]-->
+    <!--[if lt IE 8]>
+    <link rel="stylesheet" href="/jpn/components/styles2/f3b80da8.new_lt-ie8.css">
+    <![endif]-->
+    <!--[if lt IE 9]>
+    <script src="/jpn/components/scripts/412a2f3c.new_ie8.js"></script>
+    <![endif]-->
+    <script type="text/javascript" src="/jpn/common/js/footer.js"></script>
+    <script type="text/javascript">
+    <!--
+    $(function(){
+        var ua = navigator.userAgent;
+        if (0 < ua.indexOf('iPhone') || 0 < ua.indexOf('Android')) {
+            $('meta:last').after('<link rel="stylesheet" type="text/css" href="/jpn/recall-search/css/only_phone.css" media="all">');
+        } else {
+            $('meta:last').after('<link rel="stylesheet" type="text/css" href="/jpn/recall-search/css/except_phone.css" media="all">');
+        }
+
+        (function() {
+            $("input[name='imageField']").on("click", function() {
+                $("form[action='result']").submit();
+            });
+        })();
+        
+       var unExecuteProject = false;
+       if(unExecuteProject){
+          $.get("/jpn/recall/notice.html" ,function(status){
+            if(status != null){
+              $.colorbox({
+                href: '/jpn/recall/notice.html',
+                open:true,
+                width:"90%",
+                maxWidth:"850",
+                maxHeight:"90%"
+              });
+            };
+          });
+       	}; 
+    });
+    // 確認ボタンクリック
+    $(document).on('click' ,'#inspection-confirm', function(){
+        $.colorbox.close();
+        return false;
+    });
+    //-->
+    </script>
+
+</head>
+
+<body>
+    <script type="text/javascript" src="/jpn/components/scripts/upgrade.js"></script>
+    
+    <!-- Header -->
+    <header class="header">
+        <span class="logo"><img class="logo__img" src="/jpn/components/images/39ad7c94.logo.png" alt="トヨタ自動車株式会社 公式企業サイト"></span>
+    </header>
+    <!-- /Header -->
+    
+    <div class="container js-search-container">
+        
+        <!-- Main -->
+        <div id="main">
+            <!-- Contents -->
+            <div id="contents">
+                <!-- Contents-inner -->
+                <div id="contents-inner">
+                    
+                    <!-- Contents-body -->
+                    <div id="contents-body">
+                        
+                        <!-- Section -->
+                        <div class="section html contents_area">
+                            <h2>該当するリコール等の内容と実施状況の検索結果</h2>
+
+                            <dl class="recall-result">
+                                <dt>入力された車台番号　<span class="line-control">【ZSU60W-0030108】</span></dt>
+                                <dd>【検索結果】<br />ご入力いただいたおクルマにはリコール等の対象はなく、修理のためにご入庫いただく必要はありません。<dd>
+                            </dl>
+                            <p class="recall-info-comment">念のため、入力された車台番号に誤りがないかもう一度自動車検査証（車検証）の車台番号欄とご照合ください。<br />ご不明な点などありましたら、お近くの販売店または、下記のお客様相談センターへお問い合わせください。</p>
+                            <ul class="caution">
+                                <li>リコール・改善対策は1999年1月以降の情報から、サービスキャンペーンは2002年1月以降の情報から検索いたします。</li>
+                            </ul>
+
+                            <div class="search_area result">
+                                <p class="search_description">続けて検索される場合は車台番号を入力し、「検索」ボタンを押してください。</p>
+                                <div class="form_area">
+                                    <form action="result">
+                                        <table class="recall-form">
+                                            <colgroup>
+                                                <col span="1">
+                                                <col span="1" style="width: 30%;">
+                                                <col span="1" style="width: 2em;">
+                                                <col span="1" style="width: 30%;">
+                                                <col span="1">
+                                            </colgroup>
+                                            <tr class="vin_code">
+                                                <th>車台番号</th>
+                                                <td class="num01"><input name="FRAME_DIV" type="text" maxlength="6" value=""><br />（<span class="one_byte">半角英数字</span>）</td>
+                                                <td class="num00">-</td>
+                                                <td class="num02"><input name="FRAME_NO" type="text" maxlength="7" value=""><br />（<span class="one_byte">半角英数字</span>）</td>
+                                                <td class="submit"><input name="imageField" type="button" value="検索"></td>
+                                            </tr>
+                                            <tr class="example">
+                                                <th>例：</th>
+                                                <td class="num01">ABC123</td>
+                                                <td class="num00">-</td>
+                                                <td class="num02">1234567</td>
+                                                <td class="submit">&nbsp;</td>
+                                            </tr>
+                                        </table>
+
+                                    </form>
+                                </div>
+                            </div>
+                            
+
+                            
+                            <h3 class="recall-search-title">お問い合わせ先</h3>
+                            <div class="frame-stand-out"><b class="txt-bold">自動車検査証(車検証)</b>をご用意いただくとスムーズな対応が可能です。</div>
+                            <div class="recall-contact cf">
+                                <div class="recall-contact-inner">
+                                    <dl class="recall-contact-block cf">
+                                        <dt><p>トヨタ自動車株式会社 <span class="break-control">お客様相談センター</span></p></dt>
+                                        <dd>
+                                            <dl>
+                                                <dt>フリーコール：</dt>
+                                                <dd><span class="recall-except-phone">0800－700－7700</span><a href="tel:08007007700" class="recall-only-phone">0800－700－7700</a></dd>
+                                            </dl>
+                                            <dl>
+                                                <dt>受付日時：</dt>
+                                                <dd>9:00～17:00（長期連休などの当社指定日を除く）</dd>
+                                            </dl>
+                                        </dd>
+                                    </dl>
+                                </div>
+                                <div class="recall-contact-inner">
+                                    <dl class="recall-contact-block cf">
+                                        <dt><p>レクサス<span class="break-control">インフォメーションデスク</span></p></dt>
+                                        <dd>
+                                            <dl>
+                                                <dt>フリーコール：</dt>
+                                                <dd><span class="recall-except-phone">0800－500－5577</span><a href="tel:08005005577" class="recall-only-phone">0800－500－5577</a></dd>
+                                            </dl>
+                                            <dl>
+                                                <dt>受付日時：</dt>
+                                                <dd>9:00～17:00（長期連休などの当社指定日を除く）</dd>
+                                            </dl>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /Section end -->
+                        
+                        <div class="section html full">
+                            <div id="more_from">
+                                <h2><a href="/jpn/auto/recall/">リコール情報</a></h2>
+                                <ul>
+                                    <li class="current">対象車両検索</li>
+                                    <li><a href="/jpn/auto/recall/information.html">タカタ製エアバッグリコール</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- /Section -->
+                        
+                    </div>
+                    <!-- /Contents-body -->
+                </div>
+                <!-- /Contents-inner -->
+            </div>
+            <!-- /Contents -->
+        </div>
+        <!-- /Main -->
+        
+        <!-- Footer -->
+        <script src="/jpn/components/scripts/footer-htmlencoded.js"></script>
+        <!-- /Footer -->
+        
+        <script type="text/javascript">
+        <!--
+            SCoutput_bc();
+        
+
+        //-->
+        </script>
+        
+        <script src="/jpn/components/scripts/common.js"></script>
+    </div>
+<script type="text/javascript"  src="/LI6AbNN-zZ/I2jWD9JlhG/iEQEr0LtchQbc8/OFIrR2o/KVBgQScY/GXs"></script></body>
+</html>

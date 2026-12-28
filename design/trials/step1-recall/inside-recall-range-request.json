@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "url": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=ZSU60W&FRAME_NO=0030108",
+  "headers": {
+    "User-Agent": "Mozilla/5.0",
+    "Accept": "text/html"
+  },
+  "frame_div": "ZSU60W",
+  "frame_no": "0030108",
+  "why": "number inside published Harrier range ZSU60-0001011 to ZSU60-0198122",
+  "started_at": "2026-12-28T22:57:28+02:00"
+}

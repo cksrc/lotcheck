@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "final_url": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=ZSU60&FRAME_NO=0099953",
+  "error": "",
+  "bytes": 12278,
+  "headers": {
+    "Content-Type": "text/html;charset=utf-8",
+    "Content-Length": "12278"
+  },
+  "plain_snippet": " トヨタ | 該当するリコール等の内容と実施状況の検索結果 '); } else { $('meta:last').after(' '); } (function() { $(\"input[name='imageField']\").on(\"click\", function() { $(\"form[action='result']\").submit(); }); })(); var unExecuteProject = false; if(unExecuteProject){ $.get(\"/jpn/recall/notice.html\" ,function(status){ if(status != null){ $.colorbox({ href: '/jpn/recall/notice.html', open:true, width:\"90%\", maxWidth:\"850\", maxHeight:\"90%\" }); }; }); }; }); // 確認ボタンクリック $(document).on('click' ,'#inspection-confirm', function(){ $.colorbox.close(); return false; }); //--> 該当するリコール等の内容と実施状況の検索結果 入力された車台番号 【ZSU60-0099953】 【検索結果】 ご入力いただいたおクルマにはリコール等の対象はなく、修理のためにご入庫いただく必要はありません。 念のため、入力された車台番号に誤りがないかもう一度自動車検査証（車検証）の車台番号欄とご照合ください。 ご不明な点などありましたら、お近くの販売店または、下記のお客様相談センターへお問い合わせください。 リコール・改善対策は1999年1月以降の情報から、サービスキャンペーンは2002年1月以降の",
+  "named_chassis": true,
+  "no_recall_phrase": true,
+  "mentions_recall": true
+}
