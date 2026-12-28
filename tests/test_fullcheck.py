@@ -378,6 +378,50 @@ class FullCheckTests(unittest.TestCase):
         }
         self.assertEqual(data._force_verdict(clean, "buy"), "buy")
 
+    def test_sheet_prompt_asks_for_hazards_and_report_shows_extra_rows(self):
+        report = self.wait_report()
+        sheet_calls = [body for body in SENT if isinstance(body["messages"][0]["content"], list) and "You read one Japanese car auction sheet" in body["messages"][0]["content"][-1]["text"]]
+        prompt = sheet_calls[0]["messages"][0]["content"][-1]["text"]
+        self.assertIn("hazards", prompt)
+        self.assertIn("冠水", prompt)
+        self.assertIn("メーター改ざん", prompt)
+        ids = [item.get("id") for item in report.get("checks") or []]
+        self.assertIn("paid_history", ids)
+        paid = next(item for item in report["checks"] if item["id"] == "paid_history")
+        self.assertEqual(paid["status"], "impossible")
+        self.assertIn(report["chassis"], paid["result"])
+        self.assertTrue(any(LABELS["el"]["hand_delivery_km"] == item or LABELS["el"]["hand_delivery_km"] in str(item) for item in report.get("by_hand") or []))
+        text = self.page_text()
+        self.assertIn(LABELS["el"]["check_paid_history_name"], text)
+        self.assertIn(LABELS["el"]["hand_delivery_km"], text)
+        self.assertIn(LABELS["el"]["flag_paint"], text)
+
+    def test_hazard_and_rental_flags_come_from_the_sheet(self):
+        saved = json.loads(json.dumps(ANSWERS))
+        ANSWERS["sheet"]["hazards"] = [{"sign": "冠水", "where": "floor"}]
+        ANSWERS["sheet"]["use_history"] = "rental"
+        try:
+            report = self.wait_report()
+        finally:
+            ANSWERS.clear()
+            ANSWERS.update(saved)
+        blob = json.dumps(report.get("decision_flags"), ensure_ascii=False)
+        self.assertIn("冠水", blob)
+        self.assertIn("rental", blob)
+        text = self.page_text()
+        self.assertIn("冠水", text)
+        self.assertIn("rental", text)
+
+    def test_clean_sheet_says_grade_does_not_cover_paint(self):
+        import data
+        row = {"grade": "4", "earlier": [], "checks": []}
+        findings = {"grade": "4", "model_type": "DBA-ZSU60W", "repaint_or_repair": [], "repairs": []}
+        flags = data._code_flag_data(row, findings)
+        paint = next(item for item in flags if item.get("kind") == "paint")
+        shown = data._present_code_flag(paint, LABELS["el"], "el", [], {**row, "sheet_findings": findings})
+        self.assertIsNotNone(shown)
+        self.assertEqual(shown["text_el"], LABELS["el"]["flag_paint_none_line"])
+
     def test_saved_greek_report_has_no_never_word(self):
         report = self.wait_report()
         self.assertEqual(report["status"], "ready")

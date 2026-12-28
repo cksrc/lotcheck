@@ -1274,6 +1274,7 @@ def _sheet_findings(answer):
         "missing_items": data.get("missing_items") if isinstance(data.get("missing_items"), list) else [],
         "marks": marks,
         "repaint_or_repair": repairs,
+        "hazards": data.get("hazards") if isinstance(data.get("hazards"), list) else [],
         "notes": data.get("notes") if isinstance(data.get("notes"), list) else text("notes", ""),
         "damage": marks,
         "repairs": repairs,
@@ -1556,6 +1557,14 @@ def _code_flag_data(row, findings):
         flags.append({"kind": "chassis", "level": "danger", "state": "digits"})
     if row.get("model_mismatch"):
         flags.append({"kind": "chassis", "level": "danger", "state": "model"})
+    for item in (findings.get("hazards") or []) if findings else []:
+        if isinstance(item, dict) and (item.get("sign") or item.get("where")):
+            flags.append({"kind": "hazard", "level": "danger", "sign": str(item.get("sign") or ""), "where": str(item.get("where") or "")})
+        elif item:
+            flags.append({"kind": "hazard", "level": "danger", "sign": str(item), "where": ""})
+    use = str((findings or {}).get("use_history") or "").strip().lower()
+    if use and use not in ("unreadable", "private", "unknown") and any(word in use for word in ("rental", "taxi", "company", "business", "レンタカー", "事業")):
+        flags.append({"kind": "use", "level": "check", "use": (findings or {}).get("use_history") or use})
     maker = next((item for item in row.get("checks") or [] if item.get("id") == "maker_recall"), None)
     model = next((item for item in row.get("checks") or [] if item.get("id") == "model_recall"), None)
     if maker and model and maker.get("outcome") == "found" and (model.get("outcome") == "found" or model.get("status") == "done"):
@@ -1569,8 +1578,11 @@ def _code_flag_data(row, findings):
             continue
         flags.append({"kind": "history", "level": "check", "flag": flag})
     chassis_flags = [item for item in flags if item.get("kind") == "chassis"]
-    rest = [item for item in flags if item.get("kind") != "chassis"]
-    return (chassis_flags + rest)[:5]
+    paint_flags = [item for item in flags if item.get("kind") == "paint"]
+    earlier_flags = [item for item in flags if item.get("kind") == "earlier"]
+    hazard_flags = [item for item in flags if item.get("kind") in ("hazard", "use")]
+    rest = [item for item in flags if item.get("kind") not in ("chassis", "paint", "earlier", "hazard", "use")]
+    return (chassis_flags + paint_flags + earlier_flags + hazard_flags + rest)[:5]
 
 
 def _claim_shell(level, title, text, means, sources, origin, kind=""):
@@ -1610,7 +1622,7 @@ def _present_code_flag(item, words, lang, rows, row=None):
                     sources.append({"type": "history", "tag": words["source_history"], "text": words["history_grade_changed"], "see": "history", "quote": words["history_grade_changed"]})
             means = words["flag_paint_means_found"]
         elif state == "none":
-            text = words["flag_paint_none"]
+            text = words["flag_paint_none_line"]
             quote = ""
             findings = row.get("sheet_findings") or {}
             for key in ("grade", "grade_overall", "model_type"):
@@ -1725,6 +1737,20 @@ def _present_code_flag(item, words, lang, rows, row=None):
             if src:
                 sources.append(src)
         return _claim_shell(level, words["check_maker_recall"], text, words["flag_history_means"], sources, "code", kind)
+    if kind == "hazard":
+        text = _fill(words["flag_hazard"], sign=item.get("sign") or "", where=item.get("where") or "")
+        quote = item.get("sign") or item.get("where") or ""
+        sources = [_verify_evidence_item({"type": "sheet", "quote": quote}, row)] if quote else []
+        sources = [part for part in sources if part]
+        if not sources:
+            sources = [{"type": "sheet", "tag": words["source_sheet"], "text": quote, "see": "sheet", "quote": quote}]
+        return _claim_shell(level, words["flag_hazard_title"], text, words["flag_hazard_means"], sources, "code", kind)
+    if kind == "use":
+        text = _fill(words["flag_use"], use=item.get("use") or "")
+        quote = str(item.get("use") or "")
+        sources = [_verify_evidence_item({"type": "sheet", "quote": quote}, row)] if quote else []
+        sources = [part for part in sources if part]
+        return _claim_shell(level, words["flag_use_title"], text, words["flag_use_means"], sources, "code", kind)
     return None
 
 
@@ -1811,7 +1837,7 @@ def _car_tokens(row, findings):
             add(item)
         for item in findings.get("equipment") or []:
             add(item if not isinstance(item, dict) else item.get("name") or item.get("item"))
-        for item in (findings.get("marks") or []) + (findings.get("repaint_or_repair") or []):
+        for item in (findings.get("marks") or []) + (findings.get("repaint_or_repair") or []) + (findings.get("hazards") or []):
             if isinstance(item, dict):
                 add(item.get("panel"))
                 add(item.get("side"))
@@ -1960,6 +1986,7 @@ def _run_checks(row, on_step=None):
         {"id": "photos", "status": "failed", "href": ""},
         _history_check(row),
         {"id": "mileage", "status": "impossible", "href": ""},
+        {"id": "paid_history", "status": "impossible", "number": chassis, "href": ""},
     ]
 
 
@@ -2366,6 +2393,10 @@ def _present_check(check, report, words, lang="el"):
             item["result"] = lines
     elif kind == "mileage":
         item["result"] = words["check_mileage"]
+    elif kind == "paid_history":
+        number = item.get("number") or report.get("chassis") or words["check_unknown"]
+        item["result"] = _fill(words["check_paid_history"], number=number)
+        item["status"] = "impossible"
     elif kind == "photos":
         if item.get("status") == "done":
             mismatch = bool(item.get("colour_mismatch") if "colour_mismatch" in item else report.get("photo_mismatch"))
@@ -2409,6 +2440,8 @@ def _present_record(record, lang="el"):
     row.update(_history_present(history) if history else {})
     row.update(sheet)
     shown_checks = [item for item in (judgment.get("checks") or checks_step.get("checks") or []) if item.get("id") != "similar"]
+    if not any(item.get("id") == "paid_history" for item in shown_checks):
+        shown_checks.append({"id": "paid_history", "status": "impossible", "number": sheet.get("chassis") or "", "href": ""})
     row["checks_raw"] = list(shown_checks)
     row["earlier"] = history.get("earlier") or row.get("earlier") or []
     rows = [{"grade": grade} for grade in history.get("flag_grades") or []]
@@ -2485,6 +2518,9 @@ def _present_record(record, lang="el"):
         sheet_src = judgment.get("sheet_text_en") or judgment.get("sheet_en") or sheet_src
     sheet_src = sheet_src if isinstance(sheet_src, dict) else {}
     by_hand = [_saved_greek(item, "text_el", "text") if isinstance(item, dict) else str(item) for item in judgment.get("by_hand") or []]
+    delivery = words["hand_delivery_km"]
+    if delivery and delivery not in by_hand:
+        by_hand.append(delivery)
     force_row = dict(page)
     force_row.update(sheet)
     force_row["grade"] = page.get("grade") or ""
@@ -2681,6 +2717,7 @@ def _run_report(key, car_id, url, lang="el"):
                     {"id": "photos", "status": "failed", "href": ""},
                     {"id": "earlier", "status": "failed", "href": row.get("lot_url") or ""},
                     {"id": "mileage", "status": "impossible", "href": ""},
+                    {"id": "paid_history", "status": "impossible", "number": row.get("chassis") or "", "href": ""},
                 ]
             record["steps"]["checks"] = {"done": True, "data": {"checks": checks}}
             _save_record(record)

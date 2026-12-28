@@ -1034,7 +1034,7 @@ async function renderReport() {
   const checks = (report.checks || []).map((item) => {
     const href = typeof item.href === "string" && /^https?:\/\//.test(item.href) ? item.href : "";
     const status = item.status === "done" || item.status === "failed" || item.status === "impossible" ? item.status : "failed";
-    const names = { maker_recall: "check_maker_recall", model_recall: "check_model_recall", chassis_web: "check_chassis_web", photos: "check_photos", similar: "check_similar", earlier: "check_earlier", mileage: "check_mileage_name" };
+    const names = { maker_recall: "check_maker_recall", model_recall: "check_model_recall", chassis_web: "check_chassis_web", photos: "check_photos", similar: "check_similar", earlier: "check_earlier", mileage: "check_mileage_name", paid_history: "check_paid_history_name" };
     const earlierClass = item.id === "earlier" && (report.earlier || []).length ? " history-row" : "";
     const historyId = item.id === "earlier" ? ` id="history"` : "";
     return `<tr class="check-row${earlierClass}"${historyId}><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
