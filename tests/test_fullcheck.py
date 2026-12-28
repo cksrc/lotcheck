@@ -328,6 +328,56 @@ class FullCheckTests(unittest.TestCase):
         self.assertIn("Δες το", text)
         self.assertIn("Φύλλο", text)
 
+    def test_full_check_has_verdict_words_and_no_score_or_prices(self):
+        report = self.wait_report()
+        self.assertIn(report["verdict"], (LABELS["el"]["verdict_buy"], LABELS["el"]["verdict_careful"], LABELS["el"]["verdict_avoid"]))
+        self.assertIsNone(report["score"])
+        self.assertIsNone(report["yen"])
+        self.assertIsNone(report["eur"])
+        ids = [item.get("id") for item in report.get("checks") or []]
+        self.assertNotIn("similar", ids)
+        text = self.page_text()
+        self.assertIn(report["verdict"], text)
+        self.assertNotIn("¥", text)
+        self.assertNotIn("€", text)
+        self.assertNotIn(LABELS["el"]["col_score"], text)
+
+    def test_model_buy_is_forced_down_for_repair_accident_or_chassis(self):
+        saved = json.loads(json.dumps(ANSWERS))
+        ANSWERS["full"]["verdict"] = "buy"
+        try:
+            report = self.wait_report()
+        finally:
+            ANSWERS.clear()
+            ANSWERS.update(saved)
+        self.assertEqual(report["grade"], "R")
+        self.assertTrue(report["sheet_findings"]["repairs"] or report["sheet_findings"].get("repaint_or_repair"))
+        self.assertEqual(report["verdict"], LABELS["el"]["verdict_careful"])
+        self.assertEqual(report["verdict_key"], "careful")
+
+        row = {
+            "grade": "4",
+            "sheet_findings": {"grade": "4", "repaint_or_repair": []},
+            "chassis_mismatch": True,
+        }
+        self.assertEqual(data._force_verdict(row, "buy"), "careful")
+        row = {
+            "grade": "4",
+            "sheet_findings": {"grade": "4", "repaint_or_repair": [{"sign": "W2", "where": "door"}]},
+        }
+        self.assertEqual(data._force_verdict(row, "buy"), "careful")
+        row = {
+            "grade": "R",
+            "sheet_findings": {"grade": "R", "repaint_or_repair": []},
+        }
+        self.assertEqual(data._force_verdict(row, "buy"), "careful")
+        self.assertEqual(data._force_verdict(row, "avoid"), "avoid")
+        clean = {
+            "grade": "4",
+            "sheet_findings": {"grade": "4", "repaint_or_repair": []},
+        }
+        self.assertEqual(data._force_verdict(clean, "buy"), "buy")
+
     def test_saved_greek_report_has_no_never_word(self):
         report = self.wait_report()
         self.assertEqual(report["status"], "ready")

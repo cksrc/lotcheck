@@ -529,6 +529,7 @@ function renderRankingRows() {
     return Object.assign({}, car, { score });
   });
   if (scored) rows.sort((a, b) => b.score - a.score);
+  rows.sort((a, b) => (a.verdict_key === "avoid") - (b.verdict_key === "avoid"));
   const shown = state.rankingAll ? rows : rows.slice(0, 20);
   document.getElementById("bid-rows").innerHTML = shown.map((row) => {
     const grade = row.grade_hidden ? t("grade_hidden") : (row.grade || "");
@@ -721,7 +722,7 @@ function findingHtml(row) {
 
 function rankingWhy(row) {
   if (row.verdict_key) return t("verdict_" + row.verdict_key);
-  return row.why || "";
+  return t("verdict_none");
 }
 
 function rankingRowHtml(row, extra) {

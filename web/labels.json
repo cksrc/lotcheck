@@ -367,6 +367,7 @@
     "history_start_cut": "Η τιμή εκκίνησης έπεσε.",
     "verdict_buy": "Αγόρασε",
     "verdict_avoid": "Απόφυγε",
+    "verdict_none": "Χωρίς έλεγχο",
     "flag_paint_unread": "Το φύλλο δεν διαβάστηκε.",
     "flag_paint_means_found": "Χρειάζεται έλεγχος στο συνεργείο πριν το bid.",
     "flag_paint_means_none": "Ο βαθμός δεν καλύπτει βαφή. Μόνο το παχύμετρο το επιβεβαιώνει.",

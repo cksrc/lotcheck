@@ -167,7 +167,7 @@ class RankingTests(unittest.TestCase):
             self.assertTrue(page.locator("#w-need").is_disabled())
             self.assertTrue(page.locator("#apply-weights").is_disabled())
             row = page.locator("#bid-rows tr").first
-            self.assertEqual(row.locator("td").nth(1).inner_text().strip(), "")
+            self.assertEqual(row.locator("td").nth(1).inner_text().strip(), "Χωρίς έλεγχο")
             self.assertEqual(row.locator("td").nth(2).inner_text().strip(), "")
             browser.close()
 

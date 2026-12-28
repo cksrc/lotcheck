@@ -848,6 +848,24 @@ def _verdict_key(value):
     return {"buy": "buy", "bid": "buy", "careful": "careful", "avoid": "avoid", "skip": "avoid"}.get(key, "")
 
 
+def _accident_grade(value):
+    text = str(value or "").strip().upper().replace(" ", "")
+    return text in ("R", "RA") or text.startswith("R/")
+
+
+def _force_verdict(row, verdict):
+    key = _verdict_key(verdict)
+    if key != "buy":
+        return key
+    findings = row.get("sheet_findings") or {}
+    grade = findings.get("grade") or findings.get("grade_overall") or row.get("grade") or ""
+    if _accident_grade(grade) or _accident_grade(row.get("grade")):
+        return "careful"
+    if findings.get("repaint_or_repair") or findings.get("repairs") or row.get("chassis_mismatch") or row.get("model_mismatch"):
+        return "careful"
+    return key
+
+
 def _unread(value):
     text = str(value or "").strip()
     return (not text) or text == "unreadable" or text == _words().get("unreadable")
@@ -1787,15 +1805,11 @@ def _run_checks(row, on_step=None):
     if on_step:
         on_step("chassis", 76)
     chassis_web = _search_check("chassis_web", chassis or "unknown") if chassis else {"id": "chassis_web", "status": "failed", "result_el": "", "href": ""}
-    if on_step:
-        on_step("similar", 82)
-    similar = _similar_check(row.get("lot_url") or "")
     return [
         maker_recall,
         model_recall,
         chassis_web,
         {"id": "photos", "status": "failed", "href": ""},
-        similar,
         _history_check(row),
         {"id": "mileage", "status": "impossible", "href": ""},
     ]
@@ -1869,7 +1883,7 @@ def _judge(row):
     if not answer:
         return _drop_plate(out)
     try:
-        verdict = _verdict_key(answer.get("verdict"))
+        verdict = _force_verdict(row, answer.get("verdict"))
         if not verdict:
             raise ValueError("bad verdict")
         seen = []
@@ -2246,10 +2260,11 @@ def _present_record(record, lang="el"):
     row = dict(page)
     row.update(_history_present(history) if history else {})
     row.update(sheet)
-    row["checks_raw"] = list(judgment.get("checks") or checks_step.get("checks") or [])
+    shown_checks = [item for item in (judgment.get("checks") or checks_step.get("checks") or []) if item.get("id") != "similar"]
+    row["checks_raw"] = list(shown_checks)
     row["earlier"] = history.get("earlier") or row.get("earlier") or []
     rows = [{"grade": grade} for grade in history.get("flag_grades") or []]
-    row["checks"] = list(judgment.get("checks") or checks_step.get("checks") or [])
+    row["checks"] = list(shown_checks)
     row["history_missing"] = history.get("history_missing") or row.get("history_missing") or ""
     code_flags = []
     for item in judgment.get("code_flags") or _code_flag_data(row, row.get("sheet_findings")):
@@ -2322,7 +2337,10 @@ def _present_record(record, lang="el"):
         sheet_src = judgment.get("sheet_text_en") or judgment.get("sheet_en") or sheet_src
     sheet_src = sheet_src if isinstance(sheet_src, dict) else {}
     by_hand = [_saved_greek(item, "text_el", "text") if isinstance(item, dict) else str(item) for item in judgment.get("by_hand") or []]
-    verdict_key = _verdict_key(judgment.get("verdict_key") or "")
+    force_row = dict(page)
+    force_row.update(sheet)
+    force_row["grade"] = page.get("grade") or ""
+    verdict_key = _force_verdict(force_row, judgment.get("verdict_key") or "")
     verdict = {"buy": words["verdict_buy"], "careful": words["verdict_careful"], "avoid": words["verdict_avoid"]}.get(verdict_key, "")
     title = judgment.get("title") or row.get("title") or ""
     story = _plain(judgment.get("story_el") or judgment.get("story") or "")
@@ -2371,7 +2389,7 @@ def _present_record(record, lang="el"):
         "model_type": sheet.get("model_type") or "",
         "reasons": reasons,
         "decision_flags": flags[:5],
-        "checks": [_present_check(item, {"earlier": history.get("earlier") or [], "history_incomplete": history.get("history_incomplete"), "history_missing": history.get("history_missing") or "", "lot_url": record.get("lot_url") or "", "photo_mismatch": judgment.get("photo_mismatch"), "photo_damage": judgment.get("photo_damage") or []}, words) for item in (judgment.get("checks") or checks_step.get("checks") or [])],
+        "checks": [_present_check(item, {"earlier": history.get("earlier") or [], "history_incomplete": history.get("history_incomplete"), "history_missing": history.get("history_missing") or "", "lot_url": record.get("lot_url") or "", "photo_mismatch": judgment.get("photo_mismatch"), "photo_damage": judgment.get("photo_damage") or []}, words) for item in shown_checks],
         "by_hand": [item for item in by_hand if item],
         "sheet_el": {key: (sheet_src.get(key).get("text_el") if isinstance(sheet_src.get(key), dict) else sheet_src.get(key)) or "" for key in ("exterior", "interior", "missing", "equipment")},
         "checked_at": record.get("checked_at") or "",
@@ -2405,7 +2423,12 @@ def _with_saved_verdict(car):
     if not _record_complete(record):
         return car
     judgment = ((record.get("steps") or {}).get("judgment") or {}).get("data") or {}
-    key = _verdict_key(judgment.get("verdict_key") or "")
+    sheet = ((record.get("steps") or {}).get("sheet") or {}).get("data") or {}
+    page = ((record.get("steps") or {}).get("page") or {}).get("data") or {}
+    force_row = dict(page)
+    force_row.update(sheet)
+    force_row["grade"] = page.get("grade") or car.get("grade") or ""
+    key = _force_verdict(force_row, judgment.get("verdict_key") or "")
     if key:
         car["verdict_key"] = key
         car["why"] = _words().get("verdict_" + key) or car.get("why") or ""
@@ -2508,7 +2531,6 @@ def _run_report(key, car_id, url, lang="el"):
                     {"id": "model_recall", "status": "failed", "href": ""},
                     {"id": "chassis_web", "status": "failed", "href": ""},
                     {"id": "photos", "status": "failed", "href": ""},
-                    {"id": "similar", "status": "failed", "href": row.get("lot_url") or ""},
                     {"id": "earlier", "status": "failed", "href": row.get("lot_url") or ""},
                     {"id": "mileage", "status": "impossible", "href": ""},
                 ]
