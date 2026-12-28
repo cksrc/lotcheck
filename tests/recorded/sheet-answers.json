@@ -14,40 +14,58 @@
     "use_history": "private",
     "equipment": ["AAC", "ABS"],
     "missing_items": [],
-    "marks": [{"panel": "rear bumper", "side": "rear", "code": "A2", "meaning_en": "scratch"}],
+    "marks": [{"panel": "rear bumper", "side": "rear", "code": "A2", "meaning": "scratch"}],
     "repaint_or_repair": [{"sign": "XX", "where": "left rear quarter"}],
-    "notes": [{"japanese": "修復歴A", "english": "repair history A"}],
+    "notes": [{"japanese": "修復歴A", "greek": "ιστορικό επισκευής A"}],
     "registration_plate": "PLATE-TEST-9921"
   },
   "full": {
     "verdict": "careful",
+    "story_el": "Aqua του 2018 με 149000 χλμ στο φύλλο. Το φύλλο γράφει βαθμό R.",
     "reasons": [
-      {"text_el": "Το εσωτερικό είναι βαθμού D.", "text_en": "The interior grade is D.", "tag": "repair_cost"},
-      {"text_el": "Το εσωτερικό είναι βαθμού D.", "text_en": "The interior grade is D.", "tag": "repair_cost"}
+      {
+        "text_el": "Το εσωτερικό είναι βαθμού D.",
+        "means_el": "Το εσωτερικό θέλει δουλειά πριν την πώληση.",
+        "tag": "repair_cost",
+        "evidence": [{"type": "sheet", "ref": "grade_interior", "quote": "D"}]
+      },
+      {
+        "text_el": "Το εσωτερικό είναι βαθμού D.",
+        "means_el": "Το εσωτερικό θέλει δουλειά πριν την πώληση.",
+        "tag": "repair_cost",
+        "evidence": [{"type": "sheet", "ref": "grade_interior", "quote": "D"}]
+      }
     ],
     "flags": [
-      {"level": "check", "title_el": "Εσωτερικό", "title_en": "Interior", "text_el": "Το εσωτερικό είναι βαθμού D.", "text_en": "The interior grade is D."},
-      {"level": "check", "title_el": "Τιμή", "title_en": "Price", "text_el": "Η τιμή έπεσε στα 530000 JP¥.", "text_en": "The price fell to 530000 JP¥."}
+      {
+        "level": "check",
+        "title_el": "Εσωτερικό",
+        "text_el": "Το εσωτερικό είναι βαθμού D.",
+        "means_el": "Το εσωτερικό θέλει δουλειά πριν την πώληση.",
+        "evidence": [{"type": "sheet", "ref": "grade_interior", "quote": "D"}]
+      },
+      {
+        "level": "check",
+        "title_el": "Τιμή",
+        "text_el": "Η τιμή έπεσε στα 530000 JP¥.",
+        "means_el": "Η τιμή άλλαξε.",
+        "evidence": [{"type": "sheet", "ref": "grade_overall", "quote": "R"}]
+      }
     ],
     "photos": {"colour_mismatch": false, "unlisted_damage": []},
     "sheet_el": {
       "exterior": "Γρατζουνιές στο πίσω μέρος.",
       "interior": "Το εσωτερικό είναι φθαρμένο.",
-      "missing": "Δεν λείπει κάτι.",
+      "missing": "Τίποτα.",
       "equipment": "Κλιματισμός και αερόσακοι."
-    },
-    "sheet_en": {
-      "exterior": "Scratches at the rear.",
-      "interior": "The interior is worn.",
-      "missing": "Nothing is missing.",
-      "equipment": "Air conditioning and airbags."
     },
     "by_hand": [],
     "title": ""
   },
   "search": {
-    "result_el": "Δεν βρέθηκε ανάκληση.",
-    "result_en": "No recall was found.",
-    "href": "https://www.toyota.co.jp/recall-search/dc/search"
+    "outcome": "none",
+    "fact": "",
+    "href": "https://www.toyota.co.jp/recall-search/dc/search",
+    "official": true
   }
 }

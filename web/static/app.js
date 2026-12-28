@@ -1,5 +1,4 @@
 const state = {
-  lang: localStorage.getItem("lotcheck-lang") || "el",
   labels: {},
   cars: null,
   found: null,
@@ -49,16 +48,12 @@ async function api(path, body) {
 }
 
 function applyLabels() {
-  document.documentElement.lang = state.lang;
+  document.documentElement.lang = "el";
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.getAttribute("data-i18n"));
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
-  });
-  document.querySelector(".lang").setAttribute("aria-label", t("lang"));
-  document.querySelectorAll(".lang button").forEach((btn) => {
-    btn.classList.toggle("on", btn.getAttribute("data-lang") === state.lang);
   });
 }
 
@@ -784,7 +779,7 @@ async function renderFavourites() {
 function checkedWhen(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(state.lang === "el" ? "el-GR" : "en-GB", {
+  return date.toLocaleString("el-GR", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -813,13 +808,12 @@ function reportQuery(id, url) {
   const params = new URLSearchParams();
   if (id) params.set("id", id);
   if (url) params.set("url", url);
-  params.set("lang", state.lang);
   const text = params.toString();
   return text ? "/api/report?" + text : "/api/report";
 }
 
 async function waitForReport(id, url, page, backHref, backLabel, recheck) {
-  let report = await api("/api/report", { id, url, lang: state.lang, recheck: !!recheck });
+  let report = await api("/api/report", { id, url, recheck: !!recheck });
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   while (report.status === "loading") {
     if (!location.pathname.startsWith("/report")) return null;
@@ -875,6 +869,12 @@ async function renderReport() {
   const saved = ((await api("/api/favourites")).ids || []).includes(report.car_id);
   const bidOk = report.yen != null;
   const photoSrc = (src) => "/api/photo?url=" + encodeURIComponent(src);
+  const photos = (report.photos || []).filter((src) => typeof src === "string" && src.startsWith("https://banzai24.com/"));
+  const shownPhotos = photos.slice(0, 6);
+  const extraPhotos = photos.length - shownPhotos.length;
+  const photoStrip = photos.length
+    ? `<section class="report-card report-photos"><div class="report-photos-head"><h2>${esc(t("photos_title"))}</h2><span>${photos.length} · ${esc(t("photos_zoom"))}</span></div><div class="report-photos-strip">${shownPhotos.map((src, index) => `<button type="button" class="photo-open" data-photo="${index}" aria-label="${esc(t("photo_n", { n: index + 1 }))}"><img src="${esc(photoSrc(src))}" alt=""></button>`).join("")}${extraPhotos ? `<button type="button" class="photo-open photo-more" data-photo="6" aria-label="${esc(t("photos_all"))}">+${extraPhotos}</button>` : ""}</div></section>`
+    : "";
   const chassis = report.chassis || "";
   const sheetText = report.sheet_el || {};
   const findings = report.sheet_findings || {};
@@ -901,21 +901,37 @@ async function renderReport() {
       <p><strong>${esc(t("sheet_missing"))}</strong> ${esc(sheetText.missing || "")}</p>
       <p><strong>${esc(t("sheet_equipment"))}</strong> ${esc(sheetText.equipment || "")}</p>`;
   const sheet = typeof report.sheet_url === "string" && report.sheet_url.startsWith("https://banzai24.com/")
-    ? `<details class="report-card sheet-fold"><summary><span>${esc(t("sheet_title"))}</span><span class="sheet-machine">${esc(t("sheet_machine"))}</span></summary><div class="sheet-layout"><img class="sheet-image" src="${esc(photoSrc(report.sheet_url))}" alt="${esc(t("sheet_title"))}"><div class="sheet-findings">${sheetBody}</div></div></details>`
+    ? `<details class="report-card sheet-fold" id="sheet"><summary><span>${esc(t("sheet_title"))}</span><span class="sheet-machine">${esc(t("sheet_machine"))}</span></summary><div class="sheet-layout"><img class="sheet-image" src="${esc(photoSrc(report.sheet_url))}" alt="${esc(t("sheet_title"))}"><div class="sheet-findings">${sheetBody}</div></div></details>`
     : "";
-  const reasons = (report.reasons || []).map((item, index) => `<div class="reason-row"><span class="reason-n">${index + 1}</span><span class="reason-text">${esc(item.text || item)}</span><span class="reason-tag tag-${esc(item.tag || "risk")}">${esc(t("tag_" + (item.tag || "risk")))}</span></div>`).join("");
   const shown = (value) => String(value || "").replace(/(\d)\s*km\b/gi, "$1 " + t("fact_km"));
-  const flags = (report.decision_flags || []).map((item) => `<div class="flag-row"><span class="flag-level level-${esc(item.level || "check")}">${esc(t("level_" + (item.level || "check")))}</span><div><div class="flag-title">${esc(shown(item.title_el || ""))}</div><div class="flag-text">${esc(shown(item.text_el || ""))}</div></div></div>`).join("");
+  const sourceHtml = (item) => (item.sources || []).map((source) => {
+    const see = source.see || "";
+    const photo = source.photo || "";
+    const href = typeof source.href === "string" && /^https?:\/\//.test(source.href) ? source.href : "";
+    let link = "";
+    if (see === "photo" && photo) link = `<button type="button" class="claim-see" data-see="photo" data-photo="${esc(photo)}">${esc(t("claim_see"))}</button>`;
+    else if (see === "history") link = `<button type="button" class="claim-see" data-see="history">${esc(t("claim_see"))}</button>`;
+    else if (see === "sheet") link = `<button type="button" class="claim-see" data-see="sheet">${esc(t("claim_see"))}</button>`;
+    else if (see === "page" && href) link = `<a class="claim-see" href="${esc(href)}" target="_blank" rel="noopener">${esc(t("claim_see"))}</a>`;
+    else if (see === "url" && href) link = `<a class="claim-see" href="${esc(href)}" target="_blank" rel="noopener">${esc(t("claim_see"))}</a>`;
+    return `<div class="claim-source"><span class="claim-tag">${esc(source.tag || "")}</span><span class="claim-evidence">${esc(shown(source.text || source.quote || ""))}</span>${link}</div>`;
+  }).join("");
+  const meansHtml = (item) => item.means_el ? `<div class="claim-means"><span>${esc(t("claim_means"))}</span> ${esc(shown(item.means_el))}</div>` : "";
+  const reasons = (report.reasons || []).map((item, index) => `<div class="reason-row"><span class="reason-n">${index + 1}</span><div class="claim-body"><div class="reason-text">${esc(item.text || item)}</div>${meansHtml(item)}${sourceHtml(item)}</div><span class="reason-tag tag-${esc(item.tag || "risk")}">${esc(t("tag_" + (item.tag || "risk")))}</span></div>`).join("");
+  const flags = (report.decision_flags || []).map((item) => `<div class="flag-row"><span class="flag-level level-${esc(item.level || "check")}">${esc(t("level_" + (item.level || "check")))}</span><div class="claim-body"><div class="flag-title">${esc(shown(item.title_el || ""))}</div><div class="flag-text">${esc(shown(item.text_el || ""))}</div>${meansHtml(item)}${sourceHtml(item)}</div></div>`).join("");
   const checks = (report.checks || []).map((item) => {
     const href = typeof item.href === "string" && /^https?:\/\//.test(item.href) ? item.href : "";
     const status = item.status === "done" || item.status === "failed" || item.status === "impossible" ? item.status : "failed";
     const names = { maker_recall: "check_maker_recall", model_recall: "check_model_recall", chassis_web: "check_chassis_web", photos: "check_photos", similar: "check_similar", earlier: "check_earlier", mileage: "check_mileage_name" };
     const earlierClass = item.id === "earlier" && (report.earlier || []).length ? " history-row" : "";
-    return `<tr class="check-row${earlierClass}"><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
+    const historyId = item.id === "earlier" ? ` id="history"` : "";
+    return `<tr class="check-row${earlierClass}"${historyId}><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
   }).join("");
   const hand = (report.by_hand || []).map((item) => `<li>${esc(item)}</li>`).join("");
   const verdictKey = report.verdict_key || "";
   const promptNote = report.prompt_earlier ? `<p class="report-prompt-note" data-prompt-note>${esc(t("report_prompt_earlier"))}</p>` : "";
+  const story = report.story ? `<p class="report-story">${esc(report.story)}</p>` : "";
+  const dropped = report.removed_claims ? `<p class="claims-removed">${esc(t("claims_removed", { n: report.removed_claims }))}</p>` : "";
   page.innerHTML = `
     <div class="report-page">
       <div class="report-top">
@@ -928,6 +944,7 @@ async function renderReport() {
         <div class="report-title">
           <h1>${esc(report.title)}</h1>
           <p>${esc(factLine)}</p>
+          ${story}
         </div>
         <div class="report-bid verdict-${esc(verdictKey || "none")}">
           <div class="verdict">${esc(report.verdict || "")}</div>
@@ -935,6 +952,8 @@ async function renderReport() {
           <div class="costs">${t("bid_costs", { eur: "€" + dotted(report.eur) })}</div>` : ""}
         </div>
       </section>
+      ${photoStrip}
+      ${dropped}
       ${reasons ? `<section class="report-card"><h2>${esc(t("why_title"))}</h2>${reasons}</section>` : ""}
       ${flags ? `<section class="report-card"><h2>${esc(t("decision_title"))}</h2>${flags}</section>` : ""}
       <section class="report-card"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks"><thead><tr><th>${esc(t("checks_what"))}</th><th>${esc(t("checks_result"))}</th><th>${esc(t("checks_status"))}</th><th>${esc(t("checks_source"))}</th></tr></thead><tbody>${checks}</tbody></table></div></section>
@@ -961,6 +980,25 @@ async function renderReport() {
   if (copy) copy.addEventListener("click", async () => {
     const text = (document.getElementById("chassis-number") || {}).textContent || "";
     if (text && navigator.clipboard) await navigator.clipboard.writeText(text);
+  });
+  bindPhotoCarousel(photos.map(photoSrc));
+  page.querySelectorAll("[data-see]").forEach((node) => {
+    node.addEventListener("click", (event) => {
+      const kind = node.getAttribute("data-see");
+      if (kind === "photo") {
+        event.preventDefault();
+        openPhotoCarousel(photos.map(photoSrc), Math.max(0, Number(node.getAttribute("data-photo") || 1) - 1));
+      } else if (kind === "sheet") {
+        const fold = document.getElementById("sheet");
+        if (fold) {
+          fold.open = true;
+          fold.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } else if (kind === "history") {
+        const table = document.getElementById("history");
+        if (table) table.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
   });
 }
 
@@ -1195,6 +1233,14 @@ const PROMPT_VARS = [
   ["{{candidates}}", "prompt_var_candidates"],
   ["{{weights}}", "prompt_var_weights"],
 ];
+const PROMPT_VARS_REPORT = [
+  ["{{glossary}}", "prompt_var_glossary"],
+  ["{{car}}", "prompt_var_car"],
+  ["{{sheet}}", "prompt_var_sheet"],
+  ["{{history}}", "prompt_var_history"],
+  ["{{flags}}", "prompt_var_flags"],
+  ["{{checks}}", "prompt_var_checks"],
+];
 const COST_FIELDS = [
   ["yen_per_eur", "cost_rate"],
   ["auction_fee_yen", "cost_auction"],
@@ -1221,9 +1267,10 @@ async function renderSettings(openId) {
   const editing = openId || "plan";
   const rows = PROMPT_ORDER.map(([id, label]) => {
     if (id === editing) {
-      const fields = id === "plan" ? `
+      const fieldList = id === "plan" ? PROMPT_VARS : PROMPT_VARS_REPORT.filter(([name]) => id === "full" || name === "{{glossary}}");
+      const fields = `
         <div class="prompt-fields-title">${t("prompt_fields")}</div>
-        <div class="prompt-fields">${PROMPT_VARS.map(([name, what]) => `<span><code>${esc(name)}</code> ${t(what)}</span>`).join("")}</div>` : "";
+        <div class="prompt-fields">${fieldList.map(([name, what]) => `<span><code>${esc(name)}</code> ${t(what)}</span>`).join("")}</div>`;
       return `<div class="prompt-open">
         <div class="prompt-open-head"><label for="prompt-text">${t(label)}</label><span class="prompt-editing">${t("prompt_editing")}</span></div>
         <textarea id="prompt-text" rows="${id === "plan" ? 26 : 12}"></textarea>
@@ -1331,7 +1378,7 @@ const LOGIN_ERRORS = ["bad_phone", "bad_code", "code_refused", "no_request", "no
   "window_closed", "window_failed", "timeout", "unreachable"];
 
 function untilText(seconds) {
-  return new Date(seconds * 1000).toLocaleDateString(state.lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short" });
+  return new Date(seconds * 1000).toLocaleDateString("el-GR", { day: "numeric", month: "short" });
 }
 
 function loginErrorHtml(data) {
@@ -1428,19 +1475,10 @@ async function waitForLoginWindow() {
 
 async function boot() {
   showLoading("");
-  state.labels = await api("/api/labels?lang=" + encodeURIComponent(state.lang));
+  state.labels = await api("/api/labels");
   applyLabels();
   markNav();
   await render();
-  document.querySelectorAll(".lang button").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      state.lang = btn.getAttribute("data-lang");
-      localStorage.setItem("lotcheck-lang", state.lang);
-      state.labels = await api("/api/labels?lang=" + encodeURIComponent(state.lang));
-      applyLabels();
-      await render();
-    });
-  });
 }
 
 boot();

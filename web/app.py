@@ -44,7 +44,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/") and path not in OPEN_GET and self.signed_out():
             return self.send_json(SIGNED_OUT, 401)
         if path == "/api/labels":
-            return self.send_json(data.labels((q.get("lang") or ["el"])[0]))
+            return self.send_json(data.labels())
         if path == "/api/stock-line":
             return self.send_json(data.stock_line())
         if path == "/api/stock":
@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/favourites":
             return self.send_json(data.favourites())
         if path == "/api/report":
-            return self.send_json(data.report((q.get("id") or [""])[0], (q.get("url") or [""])[0], (q.get("lang") or ["el"])[0]))
+            return self.send_json(data.report((q.get("id") or [""])[0], (q.get("url") or [""])[0]))
         if path == "/api/listing":
             return self.send_json(data.listing((q.get("url") or [""])[0]))
         if path == "/api/photo":
@@ -124,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/favourites/remove":
             return self.send_json(data.remove_favourite(body.get("id") or ""))
         if parsed.path == "/api/report":
-            return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", body.get("lang") or "el", bool(body.get("recheck"))))
+            return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", recheck=bool(body.get("recheck"))))
         if parsed.path == "/api/stock":
             return self.send_json(data.replace_stock(body.get("file_name") or ""))
         if parsed.path == "/api/login":

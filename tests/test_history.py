@@ -132,7 +132,7 @@ class HistoryTests(unittest.TestCase):
         text, rows, hrefs = self.page_text(car["url"])
         self.assertEqual(rows, 1)
         self.assertIn("τιμή εκκίνησης", text)
-        self.assertIn("τελευταία προσφορά", text)
+        self.assertIn("τελευταίο bid", text)
         self.assertIn("πουλήθηκε", text)
         self.assertIn("δεν πουλήθηκε", text)
         for want in car["earlier"]:

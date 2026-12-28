@@ -48,7 +48,7 @@ def fake_ai(request, timeout=30):
     content = body["messages"][0]["content"]
     if body.get("tools"):
         text = json.dumps(ANSWERS["search"], ensure_ascii=False)
-    elif isinstance(content, list) and "auction sheet" in content[-1]["text"]:
+    elif isinstance(content, list) and "You read one Japanese car auction sheet" in content[-1]["text"]:
         text = json.dumps(ANSWERS["sheet"], ensure_ascii=False)
     else:
         text = json.dumps(ANSWERS["full"], ensure_ascii=False)
@@ -181,6 +181,43 @@ class FullCheckTests(unittest.TestCase):
         self.assertIn("χλμ", text)
         self.assertNotIn(" km", text)
 
+    def test_code_has_no_greek_letters(self):
+        import re
+        greek = re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF]")
+        for name in ("data.py", os.path.join("static", "app.js")):
+            path = os.path.join(ROOT, "web", name)
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            self.assertIsNone(greek.search(text), name)
+
+    def test_header_has_no_language_switch(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/cars", wait_until="domcontentloaded")
+            page.wait_for_selector("header.app", timeout=15000)
+            self.assertEqual(page.locator(".lang").count(), 0)
+            self.assertEqual(page.locator("[data-lang]").count(), 0)
+            header = page.locator("header.app").inner_text()
+            self.assertNotIn("ΕΛ", header)
+            self.assertNotIn("EN", header)
+            browser.close()
+
+    def test_prompts_ask_for_greek_only(self):
+        prompts = data.fixtures()["prompts"]
+        blob = prompts["sheet"] + "\n" + prompts["full"]
+        self.assertNotIn("text_en", blob)
+        self.assertNotIn("sheet_en", blob)
+        self.assertNotIn("title_en", blob)
+        self.assertIn("greek", prompts["sheet"])
+        self.assertIn("Greek", prompts["full"])
+        self.assertIn("{{glossary}}", prompts["sheet"])
+        self.assertIn("{{glossary}}", prompts["full"])
+        self.assertIn("Follow the glossary exactly. Use its words. Copy the style of its good examples.", prompts["sheet"])
+        self.assertIn("Follow the glossary exactly. Use its words. Copy the style of its good examples.", prompts["full"])
+        self.assertIn("Every reason and flag needs evidence from the data above. Quote it. Say what the claim means for the buyer in one plain line. If you cannot point to evidence, do not make the claim.", prompts["full"])
+
     def test_greek_page_has_no_english_label(self):
         report = self.wait_report()
         self.assertEqual(report["status"], "ready")
@@ -196,6 +233,35 @@ class FullCheckTests(unittest.TestCase):
         self.assertIn(LABELS["el"]["why_title"], text)
         self.assertIn(LABELS["el"]["checks_title"], text)
 
+    def test_report_with_photos_shows_them_and_click_opens_viewer(self):
+        report = self.wait_report()
+        self.assertEqual(report["status"], "ready")
+        self.assertGreater(len(report.get("photos") or []), 0)
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/report?url=" + CAR["url"], wait_until="domcontentloaded")
+            page.wait_for_selector("h1", timeout=20000)
+            strip = page.locator(".report-hero + .report-photos")
+            self.assertEqual(strip.count(), 1)
+            text = strip.inner_text()
+            self.assertIn(LABELS["el"]["photos_title"], text)
+            self.assertIn(str(len(report["photos"])), text)
+            self.assertIn(LABELS["el"]["photos_zoom"], text)
+            thumbs = strip.locator(".photo-open")
+            self.assertGreater(thumbs.count(), 0)
+            self.assertLessEqual(strip.locator(".photo-open:not(.photo-more)").count(), 6)
+            if len(report["photos"]) > 6:
+                more = strip.locator(".photo-more")
+                self.assertEqual(more.count(), 1)
+                self.assertEqual(more.inner_text().strip(), "+" + str(len(report["photos"]) - 6))
+            thumbs.first.click()
+            page.wait_for_selector(".photo-view", timeout=10000)
+            self.assertEqual(page.locator(".photo-view").count(), 1)
+            self.assertEqual(page.locator(".photo-view img").count(), 1)
+            browser.close()
+
     def test_plate_from_the_saved_sheet_appears_nowhere(self):
         report = self.wait_report()
         blob = json.dumps(report, ensure_ascii=False)
@@ -204,6 +270,79 @@ class FullCheckTests(unittest.TestCase):
         self.assertNotIn(plate, self.page_text())
         for body in SENT:
             self.assertNotIn(plate, json.dumps(body, ensure_ascii=False))
+
+    def test_claim_quoting_text_not_on_the_sheet_is_removed(self):
+        saved = json.loads(json.dumps(ANSWERS))
+        ANSWERS["full"]["flags"] = list(ANSWERS["full"]["flags"]) + [{
+            "level": "check",
+            "title_el": "Ψεύτικο",
+            "text_el": "Το φύλλο γράφει κάτι που δεν υπάρχει.",
+            "means_el": "Αυτό δεν πρέπει να φανεί.",
+            "evidence": [{"type": "sheet", "ref": "notes", "quote": "NOT-ON-SHEET-XYZ"}],
+        }]
+        try:
+            report = self.wait_report()
+        finally:
+            ANSWERS.clear()
+            ANSWERS.update(saved)
+        blob = json.dumps(report, ensure_ascii=False)
+        self.assertNotIn("NOT-ON-SHEET-XYZ", blob)
+        self.assertNotIn("Το φύλλο γράφει κάτι που δεν υπάρχει.", blob)
+        self.assertGreaterEqual(report.get("removed_claims") or 0, 1)
+        text = self.page_text()
+        self.assertIn("ισχυρισμοί αφαιρέθηκαν, χωρίς στοιχείο", text)
+        self.assertNotIn("Το φύλλο γράφει κάτι που δεν υπάρχει.", text)
+
+    def test_claim_with_missing_photo_number_is_removed(self):
+        saved = json.loads(json.dumps(ANSWERS))
+        ANSWERS["full"]["flags"] = list(ANSWERS["full"]["flags"]) + [{
+            "level": "check",
+            "title_el": "Φωτογραφία",
+            "text_el": "Φαίνεται ζημιά στη φωτογραφία 99.",
+            "means_el": "Αυτό δεν πρέπει να φανεί.",
+            "evidence": [{"type": "photo", "ref": "99", "quote": "99"}],
+        }]
+        try:
+            report = self.wait_report()
+        finally:
+            ANSWERS.clear()
+            ANSWERS.update(saved)
+        blob = json.dumps(report, ensure_ascii=False)
+        self.assertNotIn("Φαίνεται ζημιά στη φωτογραφία 99.", blob)
+        self.assertGreaterEqual(report.get("removed_claims") or 0, 1)
+
+    def test_every_shown_flag_has_source_evidence_and_meaning(self):
+        report = self.wait_report()
+        flags = report.get("decision_flags") or []
+        self.assertTrue(flags)
+        for item in flags:
+            self.assertTrue(item.get("means_el"), item)
+            sources = item.get("sources") or []
+            self.assertTrue(sources, item)
+            for source in sources:
+                self.assertTrue(source.get("tag"), source)
+                self.assertTrue(source.get("text") or source.get("quote"), source)
+        text = self.page_text()
+        self.assertIn(ANSWERS["full"]["story_el"], text)
+        self.assertIn("Σημαίνει:", text)
+        self.assertIn("Δες το", text)
+        self.assertIn("Φύλλο", text)
+
+    def test_saved_greek_report_has_no_never_word(self):
+        report = self.wait_report()
+        self.assertEqual(report["status"], "ready")
+        never = []
+        with open(os.path.join(ROOT, "design", "GLOSSARY.md"), encoding="utf-8") as f:
+            for line in f:
+                if not line.startswith("|") or line.startswith("| Meaning") or line.startswith("|---"):
+                    continue
+                cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+                if len(cells) >= 3 and cells[2]:
+                    never.append(cells[2])
+        self.assertTrue(never)
+        blob = json.dumps(report, ensure_ascii=False) + "\n" + self.page_text()
+        hits = [word for word in never if word in blob]
+        self.assertEqual(hits, [])
 
 
 if __name__ == "__main__":

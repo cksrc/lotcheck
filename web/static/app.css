@@ -58,26 +58,6 @@ header.app {
   font-weight: 700;
 }
 .grow { margin-left: auto; }
-.lang {
-  display: flex;
-  background: #EEF1F5;
-  border-radius: 10px;
-  padding: 4px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.lang button {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font-weight: 600;
-}
-.lang button.on {
-  background: #FFFFFF;
-  font-weight: 700;
-}
 main.page { flex: 1; }
 
 .cars {
@@ -659,6 +639,36 @@ main.page { flex: 1; }
   gap: 24px;
   align-items: center;
 }
+.report-photos { padding: 20px 28px; gap: 12px; }
+.report-photos-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.report-photos-head span { font-size: 15px; color: #4B5563; }
+.report-photos-strip { display: flex; gap: 10px; overflow-x: auto; }
+.report-photos .photo-open {
+  flex: 1 1 130px;
+  min-width: 110px;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed #CBD2DC;
+  border-radius: 12px;
+  background: #EEF1F5;
+  overflow: hidden;
+}
+.report-photos .photo-open img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.report-photos .photo-more {
+  border: 0;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+}
 .report-score-dash { background: #E5E7EB; color: #4B5563; }
 .sheet-image { width: 100%; border-radius: 12px; background: #E5E7EB; }
 .sheet-layout { display: grid; grid-template-columns: minmax(280px, 1.2fr) minmax(260px, 0.8fr); gap: 20px; align-items: start; }
@@ -670,13 +680,21 @@ main.page { flex: 1; }
 .sheet-machine { margin: 0; font-size: 15px; font-weight: 700; color: #92400E; }
 .sheet-findings p { margin: 0; font-size: 16px; color: #374151; }
 .chassis-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.report-bid.verdict-bid { background: #DCFCE7; }
+.report-bid.verdict-bid, .report-bid.verdict-buy { background: #DCFCE7; }
 .report-bid.verdict-careful { background: #FEF3C7; }
-.report-bid.verdict-skip { background: #FEE2E2; }
-.report-bid.verdict-bid .verdict { color: #166534; }
+.report-bid.verdict-skip, .report-bid.verdict-avoid { background: #FEE2E2; }
+.report-bid.verdict-bid .verdict, .report-bid.verdict-buy .verdict { color: #166534; }
 .report-bid.verdict-careful .verdict { color: #92400E; }
-.report-bid.verdict-skip .verdict { color: #991B1B; }
-.reason-row, .flag-row { display: flex; gap: 14px; align-items: center; }
+.report-bid.verdict-skip .verdict, .report-bid.verdict-avoid .verdict { color: #991B1B; }
+.report-story { margin: 12px 0 0; font-size: 18px; line-height: 1.45; font-weight: 600; color: #111827; }
+.claims-removed { margin: 0; font-size: 15px; color: #4B5563; }
+.reason-row, .flag-row { display: flex; gap: 14px; align-items: flex-start; }
+.claim-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.claim-means { font-size: 16px; }
+.claim-means span { color: #4B5563; }
+.claim-source { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: #4B5563; }
+.claim-tag { padding: 4px 10px; border-radius: 6px; background: #EEF1F5; color: #111827; font-weight: 700; }
+.claim-see { font-weight: 700; background: none; border: 0; padding: 0; color: #1D4ED8; }
 .reason-n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #111827; color: #FFFFFF; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .reason-text { flex: 1; font-size: 18px; font-weight: 600; }
 .reason-tag, .flag-level, .check-status { flex: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; }
@@ -708,6 +726,7 @@ main.page { flex: 1; }
 .report-title { flex: 1 1 320px; min-width: 0; }
 .report-title h1 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.15; }
 .report-title p { margin: 6px 0 0; font-size: 18px; color: #4B5563; }
+.report-title .report-story { color: #111827; }
 .report-bid {
   flex: 1 1 250px;
   background: #ECFDF3;

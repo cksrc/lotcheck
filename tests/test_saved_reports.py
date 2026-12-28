@@ -1,4 +1,4 @@
-"""Saved reports: disk files, no repeat work, bilingual text, one job per car."""
+"""Saved reports: disk files, no repeat work, one job per car."""
 import json, os, re, sys, tempfile, threading, time, unittest, urllib.parse, urllib.request
 from http.server import ThreadingHTTPServer
 
@@ -58,7 +58,7 @@ def fake_ai(request, timeout=30):
     content = body["messages"][0]["content"]
     if body.get("tools"):
         text = json.dumps(ANSWERS["search"], ensure_ascii=False)
-    elif isinstance(content, list) and "auction sheet" in content[-1]["text"]:
+    elif isinstance(content, list) and "You read one Japanese car auction sheet" in content[-1]["text"]:
         text = json.dumps(ANSWERS["sheet"], ensure_ascii=False)
     else:
         text = json.dumps(ANSWERS["full"], ensure_ascii=False)
@@ -156,13 +156,13 @@ class SavedReportTests(unittest.TestCase):
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode())
 
-    def wait_report(self, lang="el", recheck=False):
-        report = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"], "lang": lang, "recheck": recheck})
+    def wait_report(self, recheck=False):
+        report = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"], "recheck": recheck})
         for _ in range(160):
             if report.get("status") != "loading":
                 return report
             threading.Event().wait(0.05)
-            report = self.get("/api/report?id=" + CAR["id"] + "&lang=" + lang)
+            report = self.get("/api/report?id=" + CAR["id"])
         self.fail("report stayed loading")
 
     def restart(self):
@@ -182,17 +182,17 @@ class SavedReportTests(unittest.TestCase):
         self.assertEqual(now["requests"], 0)
         self.assertEqual(now["calls"], 0)
 
-    def page_text(self, lang="el"):
+    def page_text(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page()
-            page.add_init_script("localStorage.setItem('lotcheck-lang', '%s')" % lang)
             page.goto(self.base + "/report?id=" + CAR["id"], wait_until="domcontentloaded")
             page.wait_for_selector("h1", timeout=20000)
             text = page.locator("#page").inner_text()
+            header = page.locator("header.app").inner_text()
             browser.close()
-        return text
+        return text, header
 
     def test_restart_opens_ready_with_no_work(self):
         report = self.wait_report()
@@ -200,34 +200,54 @@ class SavedReportTests(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(data.REPORTS, CAR["id"] + ".json")))
         self.restart()
         self.reset_counts()
-        opened = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"], "lang": "el"})
+        opened = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"]})
         self.assertEqual(opened["status"], "ready")
         self.assertEqual(opened["title"], CAR["title"])
+        self.assertNotIn("lang", opened)
         self.assert_idle()
-        text = self.page_text()
+        text, header = self.page_text()
         self.assertIn("Ελέγχθηκε", text)
         self.assertIn("Ξανά έλεγχος", text)
+        self.assertNotIn("ΕΛ", header)
+        self.assertNotIn("EN", header)
         self.assert_idle()
 
-    def test_language_switch_makes_no_work_and_no_greek(self):
-        greek = self.wait_report("el")
-        self.assertEqual(greek["status"], "ready")
+    def test_saved_file_with_both_languages_shows_greek_and_makes_no_work(self):
+        report = self.wait_report()
+        self.assertEqual(report["status"], "ready")
+        path = os.path.join(data.REPORTS, CAR["id"] + ".json")
+        self.assertTrue(os.path.isfile(path))
+        self.assertEqual(sorted(name for name in os.listdir(data.REPORTS) if name.endswith(".json")), [CAR["id"] + ".json"])
+        with open(path, encoding="utf-8") as f:
+            saved = json.load(f)
+        judgment = saved["steps"]["judgment"]["data"]
+        for item in judgment.get("reasons") or []:
+            item["text_en"] = "English reason"
+        for item in judgment.get("model_flags") or []:
+            item["text_en"] = "English flag"
+            item["title_en"] = "English title"
+        judgment["sheet_text_en"] = {"exterior": "English exterior", "interior": "English interior", "missing": "English missing", "equipment": "English equipment"}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(saved, f, ensure_ascii=False, indent=2)
+            f.write("\n")
         self.reset_counts()
-        english = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"], "lang": "en"})
-        self.assertEqual(english["status"], "ready")
-        self.assertEqual(english.get("lang"), "en")
+        opened = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"]})
+        self.assertEqual(opened["status"], "ready")
         self.assert_idle()
-        text = self.page_text("en")
-        self.assertIn("Checked", text)
-        self.assertIn("Recheck", text)
-        self.assertIsNone(GREEK.search(text))
+        greek_reason = ANSWERS["full"]["reasons"][0]["text_el"]
+        self.assertTrue(any(greek_reason == (item.get("text") or item.get("text_el")) for item in opened.get("reasons") or []))
+        self.assertNotIn("English reason", json.dumps(opened, ensure_ascii=False))
+        text, header = self.page_text()
+        self.assertIn(greek_reason, text)
+        self.assertNotIn("English reason", text)
+        self.assertNotIn("English exterior", text)
         self.assert_idle()
 
     def test_refresh_five_times_makes_no_work(self):
         self.assertEqual(self.wait_report()["status"], "ready")
         self.reset_counts()
         for _ in range(5):
-            report = self.get("/api/report?id=" + CAR["id"] + "&lang=el")
+            report = self.get("/api/report?id=" + CAR["id"])
             self.assertEqual(report["status"], "ready")
         self.assert_idle()
         from playwright.sync_api import sync_playwright
@@ -252,7 +272,7 @@ class SavedReportTests(unittest.TestCase):
         self.assertGreater(first["requests"], 0)
         self.assertGreater(first["calls"], 0)
         self.reset_counts()
-        again = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"], "lang": "el"})
+        again = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"]})
         self.assertEqual(again["status"], "ready")
         self.assert_idle()
         self.assertEqual(counts()["requests"], 0)

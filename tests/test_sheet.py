@@ -47,9 +47,9 @@ def fake_ai(request, timeout=30):
     content = body["messages"][0]["content"]
     prompt = content[-1]["text"] if isinstance(content, list) else content
     if body.get("tools"):
-        text = json.dumps({"result_el": "Δεν βρέθηκε.", "href": "https://www.toyota.co.jp/recall-search/dc/search"}, ensure_ascii=False)
+        text = json.dumps({"outcome": "none", "fact": "", "href": "https://www.toyota.co.jp/recall-search/dc/search"}, ensure_ascii=False)
         return FakeResponse(json.dumps({"content": [{"type": "text", "text": text}]}).encode())
-    kind = "sheet" if "auction sheet" in prompt else "full"
+    kind = "sheet" if "You read one Japanese car auction sheet" in prompt else "full"
     if MODE[kind] == "broken":
         text = "this is not json"
     elif MODE[kind] == "down":
@@ -144,6 +144,8 @@ class SheetTests(unittest.TestCase):
         self.assertNotIn("{{", prompt)
         self.assertIn("Never guess", prompt)
         self.assertIn("Do not read out the registration plate.", prompt)
+        self.assertNotIn("text_en", prompt)
+        self.assertIn("{japanese, greek}", prompt)
         full_calls = [body for body in SENT if isinstance(body["messages"][0]["content"], list) and "Decide. Do not summarise." in body["messages"][0]["content"][-1]["text"]]
         self.assertEqual(len(full_calls), 1)
         content = full_calls[0]["messages"][0]["content"]
@@ -153,6 +155,8 @@ class SheetTests(unittest.TestCase):
         self.assertNotIn("{{", full)
         self.assertIn(CAR["title"], full)
         self.assertIn("6741868", full)
+        self.assertNotIn("text_en", full)
+        self.assertNotIn("sheet_en", full)
 
     def test_saved_answer_becomes_the_findings(self):
         report = self.wait_report()
@@ -174,7 +178,7 @@ class SheetTests(unittest.TestCase):
             page.wait_for_selector(".sheet-fold", timeout=15000)
             page.locator(".sheet-fold").evaluate("node => node.open = true")
             text = page.locator("#page").inner_text()
-            self.assertIn("Διαβάστηκε από μηχανή. Δεν έχει επαληθευτεί.", text)
+            self.assertIn("Διάβασε μηχανή. Δεν έχει επαληθευτεί.", text)
             self.assertIn("NHP10-6741868", text)
             self.assertEqual(page.locator("#copy-chassis").count(), 1)
             self.assertNotIn("not repainted", text.lower())
