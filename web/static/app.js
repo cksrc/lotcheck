@@ -850,7 +850,9 @@ async function renderBids() {
   const cards = (bag.cars || []).map((car) => {
     const sub = [car.year, car.mileage].filter(Boolean).join(" · ");
     const row = money[car.id] || {};
-    return `<div class="basket-card"><div><div class="car-title">${esc(car.title)}</div><div class="car-sub">${esc(sub)}</div><label>${esc(t("bids_sale"))} <input data-sale="${esc(car.id)}" inputmode="decimal" value="${esc(row.typed_sale || "")}"></label><label><input type="checkbox" data-origin="${esc(car.id)}"${row.origin ? " checked" : ""}> ${esc(t("bids_origin"))}</label><button type="button" data-price="${esc(car.id)}">${esc(t("bids_save_price"))}</button><div class="car-sub">${esc(row.reason || "")}</div><div class="car-sub">${row.bid_yen != null ? "¥" + dotted(row.bid_yen) : ""} ${row.cost_eur != null ? "€" + row.cost_eur : ""}</div></div>${verdictHtml(car)}<button type="button" class="basket-remove" data-basket-remove="${esc(car.id)}" aria-label="${esc(t("basket_remove"))}">✕</button></div>`;
+    const bidLine = row.bid_yen != null ? `${t("col_bid")} ¥${dotted(row.bid_yen)}` : "";
+    const costLine = row.cost_eur != null ? `${t("col_cost")} €${row.cost_eur}` : "";
+    return `<div class="basket-card"><div class="basket-card-main"><div class="car-title">${esc(car.title)}</div><div class="car-sub">${esc(sub)}</div><label class="bid-field">${esc(t("bids_sale"))}<input data-sale="${esc(car.id)}" inputmode="decimal" value="${esc(row.typed_sale || "")}"></label><label class="bid-field"><input type="checkbox" data-origin="${esc(car.id)}"${row.origin ? " checked" : ""}> ${esc(t("bids_origin"))}</label><button type="button" class="bid-save" data-price="${esc(car.id)}">${esc(t("bids_save_price"))}</button><div class="car-sub">${esc(row.reason || "")}</div><div class="car-sub">${esc(bidLine)}</div><div class="car-sub">${esc(costLine)}</div></div>${verdictHtml(car)}<button type="button" class="basket-remove" data-basket-remove="${esc(car.id)}" aria-label="${esc(t("basket_remove"))}">✕</button></div>`;
   }).join("");
   page.innerHTML = `
     <div class="bids-page">

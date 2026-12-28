@@ -943,14 +943,18 @@ main.page { flex: 1; }
 .verdict-none { font-size: 15px; color: #4B5563; white-space: nowrap; }
 .basket-cards { display: flex; flex-wrap: wrap; gap: 12px; }
 .basket-card {
-  flex: 1 1 280px;
+  flex: 1 1 320px;
   display: flex;
   gap: 12px;
-  align-items: center;
+  align-items: flex-start;
   background: #F5F6F8;
   border-radius: 14px;
   padding: 12px 14px;
 }
+.basket-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.bid-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
+.bid-field input[inputmode="decimal"] { min-width: 120px; padding: 8px 10px; border: 1px solid #CBD2DC; border-radius: 8px; }
+.bid-save { align-self: flex-start; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #111827; color: #FFFFFF; }
 .basket-remove {
   width: 44px;
   height: 44px;
