@@ -1,0 +1,40 @@
+{
+  "file_name": "stock-made-up.xlsx",
+  "headers": [
+    "Μάρκα και μοντέλο",
+    "Έτος",
+    "Χιλιόμετρα",
+    "Χρώμα",
+    "Καύσιμο",
+    "Κιβώτιο",
+    "Τιμή",
+    "Ημ. αγοράς",
+    "Ημ. άφιξης",
+    "Ημ. πώλησης"
+  ],
+  "rows": [
+    ["Toyota Yaris", "2019", "40000", "White", "Petrol", "Auto", "12000", "2025-12-01", "2025-12-10", "2026-01-09"],
+    ["Toyota Yaris", "2020", "30000", "Grey", "Petrol", "Auto", "13000", "2026-01-05", "2026-01-15", ""],
+    ["Toyota Yaris", "2021", "20000", "Black", "Petrol", "Auto", "14000", "2026-02-01", "2026-02-10", ""],
+    ["Toyota Yaris Cross", "2021", "18000", "Blue", "Hybrid", "Auto", "18000", "2026-01-01", "2026-01-08", "2026-01-18"],
+    ["Toyota Yaris Cross", "2022", "10000", "White", "Hybrid", "Auto", "19000", "2026-03-01", "", ""],
+    ["Toyota Corolla Cross", "2020", "35000", "Silver", "Hybrid", "Auto", "17000", "2025-10-01", "2025-10-20", ""],
+    ["Toyota Aqua", "2018", "50000", "White", "Hybrid", "Auto", "11000", "2026-01-02", "2026-01-12", "2026-02-01"]
+  ],
+  "expect": {
+    "file_count": 7,
+    "in_stock": 3,
+    "on_the_way": 1,
+    "sold": 3,
+    "sold_since": "2026-01-09",
+    "avg_days": 20,
+    "fastest_model": "Toyota Yaris Cross",
+    "fastest_days": 10,
+    "most_model": "Toyota Yaris",
+    "most_count": 2,
+    "running_out_model": "Toyota Corolla Cross",
+    "running_out_left": 1
+  },
+  "bad_date_row": ["Toyota Aqua", "2018", "50000", "White", "Hybrid", "Auto", "11000", "2026-01-02", "not-a-date", ""],
+  "notes": "Average days uses sold cars with both landed and sold dates: 30, 10 and 20. A row with a bad date is skipped and reported. A missing column is refused and the old file stays."
+}

@@ -43,11 +43,18 @@ def _fill(text, **values):
 
 
 def stock_line():
-    return fixtures()["stock_line"]
+    row = stock()
+    if row.get("sample"):
+        return fixtures()["stock_line"]
+    return {"count": row.get("file_count") or 0, "file_date": row.get("file_date") or ""}
 
 
 STOCK_FILE = os.path.join(HERE, "stock.json")
-STOCK_ENDS = (".xlsx", ".xls", ".csv")
+STOCK_ENDS = (".xlsx",)
+
+
+def _stock_headers():
+    return list(fixtures()["stock"]["template_headers"])
 
 
 def _stock_name():
@@ -67,14 +74,38 @@ def _stock_ok(name):
     return bool(name) and lower.endswith(STOCK_ENDS)
 
 
+def _stock_store():
+    if not os.path.isfile(STOCK_FILE):
+        return None
+    try:
+        with open(STOCK_FILE, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(raw, dict) or not isinstance(raw.get("rows"), list):
+        return None
+    return raw
+
+
 def stock():
+    saved = _stock_store()
+    if saved:
+        stats = _stock_stats(saved.get("rows") or [])
+        stats.update({
+            "file_name": saved.get("file_name") or "",
+            "file_date": saved.get("file_date") or "",
+            "file_count": len(saved.get("rows") or []),
+            "sample": False,
+            "errors": saved.get("errors") or [],
+            "ok": True,
+        })
+        return stats
     data = fixtures()
     row = dict(data["stock"])
     row.pop("template_headers", None)
-    chosen = _stock_name()
-    if chosen:
-        row["file_name"] = chosen
-    row["sample"] = bool(data.get("sample"))
+    row["sample"] = True
+    row["errors"] = []
+    row["ok"] = True
     return row
 
 
@@ -128,17 +159,144 @@ def stock_template():
     return buf.getvalue()
 
 
-def replace_stock(file_name):
+def _cell_text(value):
+    if value is None:
+        return ""
+    if hasattr(value, "strftime"):
+        return value.strftime("%Y-%m-%d")
+    return str(value).strip()
+
+
+def _parse_stock_date(value):
+    if value in (None, ""):
+        return ""
+    if hasattr(value, "strftime"):
+        return value.strftime("%Y-%m-%d")
+    text = str(value).strip()
+    for fmt in ("%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%Y/%m/%d"):
+        try:
+            return __import__("datetime").datetime.strptime(text, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return None
+
+
+def _stock_stats(rows):
+    in_stock = [row for row in rows if row.get("landed") and not row.get("sold")]
+    on_way = [row for row in rows if not row.get("landed")]
+    sold = [row for row in rows if row.get("sold")]
+    days = []
+    by_model_days = {}
+    for row in sold:
+        if row.get("landed") and row.get("sold"):
+            start = __import__("datetime").date.fromisoformat(row["landed"])
+            end = __import__("datetime").date.fromisoformat(row["sold"])
+            span = (end - start).days
+            if span >= 0:
+                days.append(span)
+                by_model_days.setdefault(row.get("model") or "", []).append(span)
+    avg = int(round(sum(days) / len(days))) if days else 0
+    fastest_model = ""
+    fastest_days = 0
+    if by_model_days:
+        fastest_model = min(by_model_days, key=lambda name: (sum(by_model_days[name]) / len(by_model_days[name]), name))
+        fastest_days = int(round(sum(by_model_days[fastest_model]) / len(by_model_days[fastest_model])))
+    counts = {}
+    for row in in_stock:
+        name = row.get("model") or ""
+        counts[name] = counts.get(name, 0) + 1
+    most_model = max(counts, key=lambda name: (counts[name], name)) if counts else ""
+    running_model = min(counts, key=lambda name: (counts[name], name)) if counts else ""
+    sold_dates = sorted(row.get("sold") for row in sold if row.get("sold"))
+    return {
+        "in_stock": len(in_stock),
+        "on_the_way": len(on_way),
+        "sold": len(sold),
+        "sold_since": sold_dates[0] if sold_dates else "",
+        "avg_days": avg,
+        "fastest_model": fastest_model,
+        "fastest_days": fastest_days,
+        "most_model": most_model,
+        "most_count": counts.get(most_model, 0),
+        "running_out_model": running_model,
+        "running_out_left": counts.get(running_model, 0),
+        "rows": rows,
+    }
+
+
+def _read_stock_xlsx(content):
+    import openpyxl
+    book = openpyxl.load_workbook(BytesIO(content), data_only=True, read_only=True)
+    sheet = book.active
+    rows_iter = sheet.iter_rows(values_only=True)
+    try:
+        header = [_cell_text(item) for item in next(rows_iter)]
+    except StopIteration:
+        return None, [{"key": "stock_bad"}]
+    headers = _stock_headers()
+    missing = [name for name in headers if name not in header]
+    if missing:
+        return None, [{"key": "stock_missing", "name": missing[0]}]
+    index = {name: header.index(name) for name in headers}
+    rows = []
+    errors = []
+    for number, raw in enumerate(rows_iter, start=2):
+        if raw is None or all(item in (None, "") for item in raw):
+            continue
+        cells = list(raw) + [None] * len(headers)
+        bought = _parse_stock_date(cells[index[headers[7]]])
+        landed = _parse_stock_date(cells[index[headers[8]]])
+        sold = _parse_stock_date(cells[index[headers[9]]])
+        if bought is None or landed is None or sold is None:
+            errors.append({"key": "stock_bad_date", "row": number})
+            continue
+        rows.append({
+            "model": _cell_text(cells[index[headers[0]]]),
+            "year": _cell_text(cells[index[headers[1]]]),
+            "mileage": _cell_text(cells[index[headers[2]]]),
+            "colour": _cell_text(cells[index[headers[3]]]),
+            "fuel": _cell_text(cells[index[headers[4]]]),
+            "gearbox": _cell_text(cells[index[headers[5]]]),
+            "price": _cell_text(cells[index[headers[6]]]),
+            "bought": bought,
+            "landed": landed,
+            "sold": sold,
+        })
+    return rows, errors
+
+
+def replace_stock(file_name, content_b64=""):
     name = os.path.basename(str(file_name or "")).strip()
-    if not _stock_ok(name):
+    if not _stock_ok(name) or not content_b64:
         out = stock()
         out["ok"] = False
+        out["errors"] = [{"key": "stock_bad"}]
         return out
+    try:
+        content = __import__("base64").b64decode(content_b64)
+        rows, errors = _read_stock_xlsx(content)
+    except Exception:
+        out = stock()
+        out["ok"] = False
+        out["errors"] = [{"key": "stock_bad"}]
+        return out
+    if rows is None:
+        out = stock()
+        out["ok"] = False
+        out["errors"] = errors
+        return out
+    saved = {
+        "file_name": name,
+        "file_date": __import__("datetime").date.today().isoformat(),
+        "rows": rows,
+        "errors": errors,
+    }
     with open(STOCK_FILE, "w", encoding="utf-8") as f:
-        json.dump({"file_name": name}, f, ensure_ascii=False, indent=2)
+        json.dump(saved, f, ensure_ascii=False, indent=2)
         f.write("\n")
     out = stock()
     out["ok"] = True
+    out["errors"] = errors
     return out
 
 

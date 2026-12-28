@@ -142,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/report":
             return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", recheck=bool(body.get("recheck"))))
         if parsed.path == "/api/stock":
-            return self.send_json(data.replace_stock(body.get("file_name") or ""))
+            return self.send_json(data.replace_stock(body.get("file_name") or "", body.get("content_b64") or ""))
         if parsed.path == "/api/login":
             return self.send_json(data.login_start(body.get("phone")))
         if parsed.path == "/api/login/code":

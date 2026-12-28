@@ -290,6 +290,8 @@
     "stock_template": "Template",
     "stock_file": "{name} · {date} · {count} αυτοκίνητα",
     "stock_bad": "Διάλεξε αρχείο Excel.",
+    "stock_missing": "Λείπει η στήλη {name}.",
+    "stock_bad_date": "Γραμμή {row}: η ημερομηνία δεν διαβάζεται.",
     "stock_shows": "Στατιστικά",
     "stock_in": "Στο στοκ",
     "stock_on_way": "{count} στον δρόμο",

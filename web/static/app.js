@@ -1255,8 +1255,19 @@ async function takeStockFile(file) {
     }
     return;
   }
-  await api("/api/stock", { file_name: file.name });
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+  const out = await api("/api/stock", { file_name: file.name, content_b64: btoa(binary) });
   await renderStock();
+  if (out && out.ok === false) {
+    const err = document.getElementById("stock-err");
+    if (err) {
+      err.hidden = false;
+      err.textContent = (out.errors || []).map((item) => t(item.key, item)).join(" ");
+    }
+  }
 }
 
 async function renderStock() {
@@ -1276,7 +1287,7 @@ async function renderStock() {
           <input id="stock-file" type="file" accept=".xlsx,.xls,.csv" hidden>
           <p>${t("stock_replace")}</p>
         </div>
-        <p class="stock-err" id="stock-err" hidden></p>
+        <p class="stock-err" id="stock-err"${(stock.errors || []).length ? "" : " hidden"}>${esc((stock.errors || []).map((item) => t(item.key, item)).join(" "))}</p>
         <div class="stock-now">
           <div><strong>${t("stock_now")}</strong> ${esc(t("stock_file", { name: stock.file_name, date: stock.file_date, count: stock.file_count }))}</div>
           <button type="button" class="stock-template" id="stock-template"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 11l5 5 5-5"></path><path d="M5 20h14"></path></svg>${t("stock_template")}</button>
