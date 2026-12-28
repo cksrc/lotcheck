@@ -1,5 +1,5 @@
 """Full check layout, prompts, checks, and the six tests in design/FULL_CHECK.md."""
-import json, os, sys, tempfile, threading, time, unittest, urllib.request
+import json, os, sys, tempfile, threading, time, unittest, urllib.parse, urllib.request
 from http.server import ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,7 +58,9 @@ def fake_ai(request, timeout=30):
 def fake_recall(url):
     if RECALL_MODE["fail"]:
         raise OSError("offline")
-    return "該当するリコール等の内容と実施状況の検索結果 リコール等の対象はなく"
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    chassis = (query.get("FRAME_DIV") or [""])[0] + "-" + (query.get("FRAME_NO") or [""])[0]
+    return "入力された車台番号 【%s】 リコール等の対象はなく" % chassis
 
 
 class FullCheckTests(unittest.TestCase):

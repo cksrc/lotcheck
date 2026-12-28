@@ -1,6 +1,7 @@
 {
   "sheet": {
-    "chassis_number": "NHP10-6741868",
+    "model_type": "NHP10",
+    "chassis_digits": "6741868",
     "trim": "G",
     "first_registration": "2018-04, Heisei assumed",
     "inspection_until": "none",

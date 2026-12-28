@@ -778,12 +778,13 @@ function reportQuery(id, url) {
   const params = new URLSearchParams();
   if (id) params.set("id", id);
   if (url) params.set("url", url);
+  params.set("lang", state.lang);
   const text = params.toString();
   return text ? "/api/report?" + text : "/api/report";
 }
 
 async function waitForReport(id, url, page, backHref, backLabel) {
-  let report = await api("/api/report", { id, url });
+  let report = await api("/api/report", { id, url, lang: state.lang });
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   while (report.status === "loading") {
     if (!location.pathname.startsWith("/report")) return null;
@@ -874,13 +875,8 @@ async function renderReport() {
     const href = typeof item.href === "string" && /^https?:\/\//.test(item.href) ? item.href : "";
     const status = item.status === "done" || item.status === "failed" || item.status === "impossible" ? item.status : "failed";
     const names = { maker_recall: "check_maker_recall", model_recall: "check_model_recall", chassis_web: "check_chassis_web", photos: "check_photos", similar: "check_similar", earlier: "check_earlier", mileage: "check_mileage_name" };
-    const earlierRows = item.id === "earlier" && (report.earlier || []).length
-      ? (report.earlier || []).map((row) => `<tr class="history-row"><th scope="row">${esc(t("check_earlier"))}</th><td>${esc([row.date, row.house, money(row.price), row.grade].filter(Boolean).join(" · "))}</td><td><span class="check-status status-done">${esc(t("status_done"))}</span></td><td>${row.url && row.url.startsWith("https://banzai24.com/") ? `<span class="finding"><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`).join("")
-      : "";
-    const checkRow = `<tr class="check-row"><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
-    if (earlierRows && item.status === "done") return earlierRows;
-    if (earlierRows) return earlierRows + checkRow;
-    return checkRow;
+    const earlierClass = item.id === "earlier" && (report.earlier || []).length ? " history-row" : "";
+    return `<tr class="check-row${earlierClass}"><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
   }).join("");
   const hand = (report.by_hand || []).map((item) => `<li>${esc(item)}</li>`).join("");
   const verdictKey = report.verdict_key || "";
