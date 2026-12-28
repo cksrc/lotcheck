@@ -880,6 +880,24 @@ def _pair_chassis(page_vin, sheet_digits):
     return prefix + "-" + digits
 
 
+def _model_rest(model_type):
+    text = str(model_type or "").strip().upper().replace(" ", "")
+    if not text or text == "UNREADABLE":
+        return ""
+    if "-" in text:
+        return text.split("-", 1)[1]
+    return text
+
+
+def _prefix_fits_model(page_vin, model_type):
+    masked = (page_vin or "").strip().upper().replace(" ", "")
+    prefix = masked.split("-", 1)[0] if "-" in masked else ""
+    rest = _model_rest(model_type)
+    if not prefix or not rest:
+        return False
+    return rest == prefix or rest.startswith(prefix)
+
+
 def _filled_recall(link, chassis):
     if not link or not chassis or "-" not in chassis:
         return link
@@ -1088,6 +1106,8 @@ def _code_flags(row, findings, words):
         flags.append({"level": "check", "title_el": words["flag_grade"], "text_el": words["flag_grade_diff"].replace("{sheet}", str(findings.get("grade"))).replace("{page}", row.get("grade") or "")})
     if row.get("chassis_mismatch"):
         flags.append({"level": "danger", "title_el": words["flag_chassis"], "text_el": words["flag_chassis_diff"]})
+    if row.get("model_mismatch"):
+        flags.append({"level": "danger", "title_el": words["flag_chassis"], "text_el": words["flag_model_diff"]})
     for text in row.get("flags") or []:
         if len(flags) >= 5:
             break
@@ -1247,6 +1267,10 @@ def _sheet_and_judgment(row, lang="el"):
         out["chassis"] = pair
         out["chassis_mismatch"] = not pair
         row["chassis_mismatch"] = not pair
+        model_ok = _prefix_fits_model(row.get("vin") or "", findings.get("model_type"))
+        out["model_type"] = findings.get("model_type") or ""
+        out["model_mismatch"] = not model_ok
+        row["model_mismatch"] = not model_ok
         link = _filled_recall(row.get("recall") or "", out["chassis"])
         out["recall"] = link
         other = []
