@@ -471,6 +471,149 @@ def remove_favourite(car_id):
     return out
 
 
+BASKET = os.path.join(HERE, "basket.json")
+NUMBER_DEFAULTS = {
+    "top_x_default": 10,
+    "basket_max": 100,
+}
+
+
+def _numbers():
+    out = dict(NUMBER_DEFAULTS)
+    saved = _settings_store().get("numbers")
+    if isinstance(saved, dict):
+        for key, default in NUMBER_DEFAULTS.items():
+            if key in saved and saved[key] not in (None, ""):
+                try:
+                    out[key] = int(saved[key])
+                except (TypeError, ValueError):
+                    out[key] = default
+    return out
+
+
+def _basket_store():
+    if not os.path.isfile(BASKET):
+        return {"ids": [], "cars": {}}
+    try:
+        with open(BASKET, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        return {"ids": [], "cars": {}}
+    if not isinstance(raw, dict):
+        return {"ids": [], "cars": {}}
+    ids = [str(item).strip() for item in raw.get("ids") or [] if str(item).strip()]
+    cars = raw.get("cars") if isinstance(raw.get("cars"), dict) else {}
+    return {"ids": ids, "cars": cars}
+
+
+def _save_basket(ids, cars):
+    with open(BASKET, "w", encoding="utf-8") as f:
+        json.dump({"ids": ids, "cars": cars}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def _known_car(car_id):
+    wanted = (car_id or "").strip()
+    for car in ranking()["cars"]:
+        if car["id"] == wanted:
+            return dict(car)
+    fav = _favourite_store()["cars"].get(wanted)
+    if fav:
+        return dict(fav)
+    cached = _report_cars.get(wanted)
+    if cached:
+        return dict(cached)
+    stored = _basket_store()["cars"].get(wanted)
+    return dict(stored) if stored else None
+
+
+def basket():
+    store = _basket_store()
+    live = {car["id"]: car for car in ranking()["cars"]}
+    rows = []
+    for car_id in store["ids"]:
+        car = live.get(car_id) or store["cars"].get(car_id)
+        if car:
+            rows.append(_with_saved_verdict(dict(car)))
+    numbers = _numbers()
+    return {
+        "ok": True,
+        "ids": [car["id"] for car in rows],
+        "cars": rows,
+        "count": len(rows),
+        "top_x_default": numbers["top_x_default"],
+        "basket_max": numbers["basket_max"],
+        "found": len(ranking()["cars"]),
+        "favourite_count": len(_favourite_ids()),
+    }
+
+
+def add_to_basket(car_id):
+    wanted = (car_id or "").strip()
+    car = _known_car(wanted)
+    store = _basket_store()
+    if not car:
+        out = basket()
+        out["ok"] = False
+        return out
+    ids = store["ids"]
+    cars = store["cars"]
+    limit = _numbers()["basket_max"]
+    if wanted not in ids and len(ids) >= limit:
+        out = basket()
+        out["ok"] = False
+        return out
+    cars[wanted] = car
+    if wanted not in ids:
+        ids.append(wanted)
+    _save_basket(ids, cars)
+    return basket()
+
+
+def remove_from_basket(car_id):
+    wanted = (car_id or "").strip()
+    store = _basket_store()
+    ids = [item for item in store["ids"] if item != wanted]
+    cars = {key: value for key, value in store["cars"].items() if key != wanted}
+    _save_basket(ids, cars)
+    return basket()
+
+
+def clear_basket():
+    _save_basket([], {})
+    return basket()
+
+
+def add_basket_top(count):
+    cars = ranking()["cars"]
+    try:
+        wanted = int(count)
+    except (TypeError, ValueError):
+        wanted = _numbers()["top_x_default"]
+    wanted = max(0, min(wanted, len(cars), _numbers()["basket_max"]))
+    for car in cars[:wanted]:
+        add_to_basket(car["id"])
+    return basket()
+
+
+def add_basket_favourites():
+    for car_id in _favourite_ids():
+        add_to_basket(car_id)
+    return basket()
+
+
+def bids_page(budget=""):
+    bag = basket()
+    plan = buying_plan(budget)
+    plan["sample"] = True
+    return {
+        "sample": True,
+        "basket": bag,
+        "plan": plan,
+        "budget_eur": plan.get("budget_eur"),
+    }
+
+
 _report_jobs = {}
 _report_cars = {}
 _report_lock = __import__("threading").Lock()

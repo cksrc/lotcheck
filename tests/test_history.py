@@ -34,6 +34,7 @@ class HistoryTests(unittest.TestCase):
         cls.fav_path = os.path.join(cls.tmp.name, "favourites.json")
         login.TOKEN_FILE = cls.token_path
         data.FAVOURITES = cls.fav_path
+        data.BASKET = os.path.join(cls.tmp.name, "basket.json")
         data.REPORTS = os.path.join(cls.tmp.name, "reports")
         cls.real_download = banzai.download
         cls.real_image = banzai.download_image

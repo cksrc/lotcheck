@@ -44,6 +44,7 @@ class RankingTests(unittest.TestCase):
         cls.fav_path = os.path.join(cls.tmp.name, "favourites.json")
         login.TOKEN_FILE = cls.token_path
         data.FAVOURITES = cls.fav_path
+        data.BASKET = os.path.join(cls.tmp.name, "basket.json")
         data.REPORTS = os.path.join(cls.tmp.name, "reports")
         cls.real_download = banzai.download
         cls.real_image = banzai.download_image
@@ -167,8 +168,9 @@ class RankingTests(unittest.TestCase):
             self.assertTrue(page.locator("#w-need").is_disabled())
             self.assertTrue(page.locator("#apply-weights").is_disabled())
             row = page.locator("#bid-rows tr").first
-            self.assertEqual(row.locator("td").nth(1).inner_text().strip(), "Χωρίς έλεγχο")
-            self.assertEqual(row.locator("td").nth(2).inner_text().strip(), "")
+            self.assertEqual(row.locator("td").nth(1).inner_text().strip(), "")
+            self.assertEqual(row.locator("td").nth(2).inner_text().strip(), "Χωρίς έλεγχο")
+            self.assertIn("+ Στην ανάλυση", row.inner_text())
             browser.close()
 
     def test_more_cars_reaches_the_full_count(self):

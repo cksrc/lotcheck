@@ -3,6 +3,7 @@ bot.sqlite3
 banzai_token.json
 banzai_token.json.tmp
 web/favourites.json
+web/basket.json
 web/reports/
 web/stock.json
 web/settings.json

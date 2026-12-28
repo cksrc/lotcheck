@@ -10,7 +10,7 @@ import data
 import login
 
 STATIC = os.path.join(HERE, "static")
-PAGES = {"/", "/cars", "/ranking", "/favourites", "/stock", "/settings", "/login", "/report", "/listing"}
+PAGES = {"/", "/cars", "/ranking", "/favourites", "/bids", "/stock", "/settings", "/login", "/report", "/listing"}
 OPEN_GET = {"/api/labels", "/api/login"}
 OPEN_POST = {"/api/login", "/api/login/code", "/api/login/cancel"}
 SIGNED_OUT = {"ok": False, "error": "signed_out"}
@@ -68,6 +68,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(data.costs())
         if path == "/api/favourites":
             return self.send_json(data.favourites())
+        if path == "/api/basket":
+            return self.send_json(data.basket())
+        if path == "/api/bids":
+            return self.send_json(data.bids_page((q.get("budget") or [""])[0]))
         if path == "/api/report":
             return self.send_json(data.report((q.get("id") or [""])[0], (q.get("url") or [""])[0]))
         if path == "/api/listing":
@@ -123,6 +127,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(data.add_favourite(body.get("id") or ""))
         if parsed.path == "/api/favourites/remove":
             return self.send_json(data.remove_favourite(body.get("id") or ""))
+        if parsed.path == "/api/basket":
+            return self.send_json(data.add_to_basket(body.get("id") or ""))
+        if parsed.path == "/api/basket/remove":
+            return self.send_json(data.remove_from_basket(body.get("id") or ""))
+        if parsed.path == "/api/basket/clear":
+            return self.send_json(data.clear_basket())
+        if parsed.path == "/api/basket/top":
+            return self.send_json(data.add_basket_top(body.get("count")))
+        if parsed.path == "/api/basket/favourites":
+            return self.send_json(data.add_basket_favourites())
+        if parsed.path == "/api/bids":
+            return self.send_json(data.bids_page(body.get("budget") or ""))
         if parsed.path == "/api/report":
             return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", recheck=bool(body.get("recheck"))))
         if parsed.path == "/api/stock":

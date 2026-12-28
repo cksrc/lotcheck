@@ -5,6 +5,8 @@ const state = {
   searches: null,
   ranking: null,
   favouriteIds: [],
+  basketIds: [],
+  basket: null,
   weightsDraft: null,
   weightsApplied: null,
 };
@@ -60,7 +62,8 @@ function applyLabels() {
 function markNav() {
   const path = location.pathname;
   const fromFavourites = path.startsWith("/report") && new URLSearchParams(location.search).get("from") === "favourites";
-  const current = path.startsWith("/favourites") || fromFavourites ? "favourites"
+  const current = path.startsWith("/bids") ? "bids"
+    : path.startsWith("/favourites") || fromFavourites ? "favourites"
     : path.startsWith("/ranking") || path.startsWith("/report") ? "ranking"
     : path.startsWith("/stock") ? "stock"
     : path.startsWith("/settings") ? "settings"
@@ -72,6 +75,35 @@ function markNav() {
     const quiet = el.getAttribute("data-nav") === "stock" || el.getAttribute("data-nav") === "settings";
     el.classList.toggle("quiet", quiet && !on);
   });
+  paintBasketCount();
+}
+
+function paintBasketCount() {
+  const link = document.querySelector('[data-nav="bids"]');
+  if (!link) return;
+  const count = (state.basketIds || []).length;
+  let badge = link.querySelector(".nav-count");
+  if (!count) {
+    if (badge) badge.remove();
+    link.childNodes.forEach((node) => {
+      if (node.nodeType === 3) node.textContent = t("nav_bids");
+    });
+    if (!link.childNodes.length) link.textContent = t("nav_bids");
+    return;
+  }
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.className = "nav-count";
+    link.appendChild(badge);
+  }
+  badge.textContent = String(count);
+}
+
+async function loadBasket() {
+  state.basket = await api("/api/basket");
+  state.basketIds = state.basket.ids || [];
+  paintBasketCount();
+  return state.basket;
 }
 
 function fieldRow(id) {
@@ -506,7 +538,16 @@ function eyeLink(href) {
 
 function heartButton(id) {
   const on = state.favouriteIds.includes(id);
-  return `<button type="button" class="heart${on ? " on" : ""}" data-heart="${esc(id)}" aria-pressed="${on ? "true" : "false"}" aria-label="${esc(on ? t("remove_favourite") : t("add_favourites"))}">${on ? "♥" : "♡"}</button>`;
+  return `<button type="button" class="heart${on ? " on" : ""}" data-heart="${esc(id)}" aria-pressed="${on ? "true" : "false"}" aria-label="${esc(on ? t("star_on") : t("star_off"))}">${on ? "★" : "☆"}</button>`;
+}
+
+function basketButton(id) {
+  const on = state.basketIds.includes(id);
+  return `<button type="button" class="basket-btn${on ? " on" : ""}" data-basket="${esc(id)}">${esc(on ? t("basket_in") : t("basket_add"))}</button>`;
+}
+
+function carActions(id, reportHref) {
+  return `<div class="fav-actions">${eyeLink(reportHref)}${heartButton(id)}${basketButton(id)}</div>`;
 }
 
 function bindHearts(root, after) {
@@ -516,6 +557,18 @@ function bindHearts(root, after) {
       const saved = state.favouriteIds.includes(id);
       const data = await api(saved ? "/api/favourites/remove" : "/api/favourites", { id });
       state.favouriteIds = data.ids || [];
+      if (after) await after();
+    });
+  });
+}
+
+function bindBasket(root, after) {
+  root.querySelectorAll("[data-basket]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-basket");
+      const on = state.basketIds.includes(id);
+      await api(on ? "/api/basket/remove" : "/api/basket", { id });
+      await loadBasket();
       if (after) await after();
     });
   });
@@ -537,18 +590,19 @@ function renderRankingRows() {
     const score = scored
       ? `<span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span>`
       : `<span class="score-dash">—</span>`;
-    const bid = scored && row.score >= 50 && row.yen != null
-      ? `<span class="bid-yen">¥${dotted(row.yen)}</span><div class="bid-eur">≈ €${dotted(row.eur)}</div>`
-      : "";
+    const verdict = row.verdict_key
+      ? `<span class="verdict-chip verdict-${esc(row.verdict_key)}">${esc(t("verdict_" + row.verdict_key))}</span>`
+      : `<span class="verdict-none">${esc(t("verdict_none"))}</span>`;
     return `<tr>
       <td>${score}</td>
       <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
-      <td>${esc(rankingWhy(row))}</td>
-      <td>${bid}</td>
-      <td><div class="fav-actions">${heartButton(row.id)}${eyeLink("/report?id=" + encodeURIComponent(row.id))}</div></td>
+      <td>${esc(row.why && !row.verdict_key ? row.why : (row.verdict_key ? "" : (row.why || "")))}</td>
+      <td>${verdict}</td>
+      <td>${carActions(row.id, "/report?id=" + encodeURIComponent(row.id))}</td>
     </tr>`;
   }).join("");
   bindHearts(document.getElementById("bid-rows"), () => renderRankingRows());
+  bindBasket(document.getElementById("bid-rows"), () => renderRankingRows());
 }
 
 function paintWeights() {
@@ -564,6 +618,7 @@ async function renderRanking() {
   const page = document.getElementById("page");
   state.ranking = await api("/api/ranking");
   state.favouriteIds = (await api("/api/favourites")).ids || [];
+  const bag = await loadBasket();
   if (!state.weightsApplied) {
     state.weightsApplied = Object.assign({}, state.ranking.weights);
     state.weightsDraft = Object.assign({}, state.ranking.weights);
@@ -571,22 +626,21 @@ async function renderRanking() {
   const sample = state.ranking.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   const moreLeft = state.rankingAll ? 0 : state.ranking.more_count;
   const more = moreLeft ? `<button type="button" class="more-cars" id="more-cars">${t("more_cars", { count: moreLeft })}</button>` : "";
-  if (!state.budgetText) {
-    const planSeed = await api("/api/plan");
-    state.budgetText = "€" + dotted(planSeed.budget_eur);
-  }
+  const topDefault = Math.min(bag.top_x_default || 10, bag.found || 0) || (bag.top_x_default || 10);
   page.innerHTML = `
     <div class="ranking-page">
       <div class="ranking-head">
         <h1>${t("ranking_title")}</h1>
         ${sample}
       </div>
-      <section class="budget-bar">
-        <label for="budget">${t("budget")}</label>
-        <input id="budget" inputmode="numeric" value="${esc(state.budgetText)}">
-        <button type="button" id="propose-buys">${t("propose_buys")}</button>
+      <section class="basket-bar">
+        <span class="basket-bar-title">${t("basket_title")}</span>
+        <span class="basket-bar-count" id="basket-count">${bag.count || 0}</span>
+        <label class="basket-top">${t("basket_top")} <input id="top-x" inputmode="numeric" value="${esc(String(topDefault))}" aria-label="${esc(t("basket_top_n"))}"></label>
+        <button type="button" id="add-favourites-basket">${t("basket_favourites", { count: bag.favourite_count || 0 })}</button>
+        <button type="button" class="basket-clear" id="clear-basket">${t("basket_clear")}</button>
+        <a class="basket-go" href="/bids">${t("basket_go")}</a>
       </section>
-      <section class="plan-card" id="plan-card" hidden></section>
       <h2 class="all-cars">${t("all_cars")}</h2>
       <div class="ranking-wrap">
         <section class="ranking-card">
@@ -595,10 +649,10 @@ async function renderRanking() {
               <thead>
                 <tr>
                   <th scope="col" style="width:12%">${t("col_score")}</th>
-                  <th scope="col" style="width:28%">${t("col_car")}</th>
-                  <th scope="col" style="width:25%">${t("col_why")}</th>
-                  <th scope="col" style="width:19%">${t("col_bid")}</th>
-                  <th scope="col" style="width:18%"></th>
+                  <th scope="col" style="width:24%">${t("col_car")}</th>
+                  <th scope="col" style="width:18%">${t("col_why")}</th>
+                  <th scope="col" style="width:14%">${t("col_verdict")}</th>
+                  <th scope="col" style="width:32%"></th>
                 </tr>
               </thead>
               <tbody id="bid-rows"></tbody>
@@ -656,15 +710,23 @@ async function renderRanking() {
     renderRankingRows();
     moreButton.remove();
   });
-  document.getElementById("propose-buys").addEventListener("click", async () => {
-    state.budgetText = document.getElementById("budget").value;
-    const plan = await api("/api/plan", { budget: state.budgetText });
-    paintPlan(plan);
+  document.getElementById("add-favourites-basket").addEventListener("click", async () => {
+    await api("/api/basket/favourites", {});
+    await renderRanking();
   });
-  if (state.planShown) {
-    const plan = await api("/api/plan", { budget: state.budgetText });
-    paintPlan(plan);
-  }
+  document.getElementById("clear-basket").addEventListener("click", async () => {
+    await api("/api/basket/clear", {});
+    await renderRanking();
+  });
+  document.getElementById("top-x").addEventListener("change", async () => {
+    const found = (state.ranking.cars || []).length;
+    let count = Number(document.getElementById("top-x").value);
+    if (!Number.isFinite(count) || count < 0) count = 0;
+    if (count > found) count = found;
+    document.getElementById("top-x").value = String(count);
+    await api("/api/basket/top", { count });
+    await renderRanking();
+  });
 }
 
 function euroText(n) {
@@ -721,8 +783,12 @@ function findingHtml(row) {
 }
 
 function rankingWhy(row) {
-  if (row.verdict_key) return t("verdict_" + row.verdict_key);
-  return t("verdict_none");
+  return row.why || "";
+}
+
+function verdictHtml(row) {
+  if (row.verdict_key) return `<span class="verdict-chip verdict-${esc(row.verdict_key)}">${esc(t("verdict_" + row.verdict_key))}</span>`;
+  return `<span class="verdict-none">${esc(t("verdict_none"))}</span>`;
 }
 
 function rankingRowHtml(row, extra) {
@@ -732,14 +798,11 @@ function rankingRowHtml(row, extra) {
   const score = scored
     ? `<span class="score-dot" style="background:${scoreColor(row.score)}">${row.score}</span>`
     : `<span class="score-dash">—</span>`;
-  const bid = scored && row.score >= 50 && row.yen != null
-    ? `<span class="bid-yen">¥${dotted(row.yen)}</span><div class="bid-eur">≈ €${dotted(row.eur)}</div>`
-    : "";
   return `<tr>
       <td>${score}</td>
       <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
       <td>${esc(rankingWhy(row))}</td>
-      <td>${bid}</td>
+      <td>${verdictHtml(row)}</td>
       <td>${extra}</td>
     </tr>`;
 }
@@ -747,18 +810,19 @@ function rankingRowHtml(row, extra) {
 async function renderFavourites() {
   const page = document.getElementById("page");
   const data = await api("/api/favourites");
+  state.favouriteIds = data.ids || [];
+  await loadBasket();
   const sample = data.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   const rows = (data.cars || []).map((car) => Object.assign({}, car, { score: null }));
   const body = rows.length
     ? `<div class="ranking-scroll"><table class="bid-table"><thead><tr>
         <th scope="col" style="width:12%">${t("col_score")}</th>
-        <th scope="col" style="width:28%">${t("col_car")}</th>
-        <th scope="col" style="width:25%">${t("col_why")}</th>
-        <th scope="col" style="width:19%">${t("col_bid")}</th>
-        <th scope="col" style="width:16%"></th>
+        <th scope="col" style="width:24%">${t("col_car")}</th>
+        <th scope="col" style="width:18%">${t("col_why")}</th>
+        <th scope="col" style="width:14%">${t("col_verdict")}</th>
+        <th scope="col" style="width:32%"></th>
       </tr></thead><tbody>${rows.map((row) => rankingRowHtml(row,
-        `<div class="fav-actions">${eyeLink("/report?id=" + encodeURIComponent(row.id) + "&from=favourites")}
-         <button type="button" class="remove-favourite" data-remove-favourite="${esc(row.id)}">${t("remove_favourite")}</button></div>`
+        carActions(row.id, "/report?id=" + encodeURIComponent(row.id) + "&from=favourites")
       )).join("")}</tbody></table></div>`
     : `<p class="favourites-empty">${t("favourites_empty")}</p>`;
   page.innerHTML = `
@@ -769,11 +833,56 @@ async function renderFavourites() {
       </div>
       <section class="ranking-card">${body}</section>
     </div>`;
-  page.querySelectorAll("[data-remove-favourite]").forEach((btn) => {
+  bindHearts(page, () => renderFavourites());
+  bindBasket(page, () => renderFavourites());
+}
+
+async function renderBids() {
+  const page = document.getElementById("page");
+  const data = await api("/api/bids");
+  await loadBasket();
+  const bag = data.basket || state.basket || { cars: [], count: 0 };
+  if (!state.budgetText) state.budgetText = "€" + dotted(data.budget_eur || 0);
+  const sample = `<span class="sample-tag">${t("sample")}</span>`;
+  const cards = (bag.cars || []).map((car) => {
+    const sub = [car.year, car.mileage].filter(Boolean).join(" · ");
+    return `<div class="basket-card"><div><div class="car-title">${esc(car.title)}</div><div class="car-sub">${esc(sub)}</div></div>${verdictHtml(car)}<button type="button" class="basket-remove" data-basket-remove="${esc(car.id)}" aria-label="${esc(t("basket_remove"))}">✕</button></div>`;
+  }).join("");
+  page.innerHTML = `
+    <div class="bids-page">
+      <div class="ranking-head"><h1>${t("bids_title")}</h1>${sample}</div>
+      <section class="ranking-card basket-panel">
+        <div class="basket-panel-head"><h2>${t("basket_count", { count: bag.count || 0 })}</h2><a href="/ranking">${t("basket_add_more")}</a></div>
+        <div class="basket-cards">${cards}</div>
+      </section>
+      <section class="budget-bar">
+        <label for="budget">${t("budget")}</label>
+        <input id="budget" inputmode="numeric" value="${esc(state.budgetText)}">
+        <button type="button" id="run-bids">${t("bids_run")}</button>
+      </section>
+      <section class="plan-card" id="plan-card" hidden></section>
+      <section class="ranking-card">
+        <h2>${t("bids_taken")}</h2>
+        <div class="bids-taken">
+          <div><strong>${t("bids_history")}</strong><div>${t("bids_history_text")}</div></div>
+          <div><strong>${t("bids_market")}</strong><div>${t("bids_market_text")}</div></div>
+          <div><strong>${t("bids_own")}</strong><div>${t("bids_own_text")}</div></div>
+          <div><strong>${t("bids_costs")}</strong><div>${t("bids_costs_text")}</div></div>
+        </div>
+      </section>
+    </div>`;
+  page.querySelectorAll("[data-basket-remove]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      await api("/api/favourites/remove", { id: btn.getAttribute("data-remove-favourite") });
-      await renderFavourites();
+      await api("/api/basket/remove", { id: btn.getAttribute("data-basket-remove") });
+      await renderBids();
     });
+  });
+  document.getElementById("run-bids").addEventListener("click", async () => {
+    state.budgetText = document.getElementById("budget").value;
+    const next = await api("/api/bids", { budget: state.budgetText });
+    paintPlan(next.plan || {});
+    const title = document.querySelector("#plan-card h2");
+    if (title) title.textContent = t("bids_worth");
   });
 }
 
@@ -867,7 +976,9 @@ async function renderReport() {
   }
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   const lotOk = typeof report.lot_url === "string" && report.lot_url.startsWith("https://banzai24.com/");
-  const saved = ((await api("/api/favourites")).ids || []).includes(report.car_id);
+  state.favouriteIds = (await api("/api/favourites")).ids || [];
+  await loadBasket();
+  const saved = state.favouriteIds.includes(report.car_id);
   const bidOk = report.yen != null;
   const photoSrc = (src) => "/api/photo?url=" + encodeURIComponent(src);
   const photos = (report.photos || []).filter((src) => typeof src === "string" && src.startsWith("https://banzai24.com/"));
@@ -939,6 +1050,8 @@ async function renderReport() {
         <a href="${backHref}">${backLabel}</a>
         ${reportCheckedHtml(report)}
         ${sample}
+        ${heartButton(report.car_id)}
+        ${basketButton(report.car_id)}
       </div>
       ${promptNote}
       <section class="report-hero">
@@ -961,15 +1074,12 @@ async function renderReport() {
       ${hand ? `<section class="report-card"><h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul></section>` : ""}
       ${sheet}
       <div class="report-actions">
-        <button type="button" class="btn-apply" id="add-favourites"${saved ? " disabled" : ""}>${t("add_favourites")}</button>
         ${lotOk ? `<a class="btn-quiet" href="${esc(report.lot_url)}" target="_blank" rel="noopener">${t("open_banzai")}</a>` : ""}
         <button type="button" class="btn-quiet" id="print-report">${t("print")}</button>
       </div>
     </div>`;
-  document.getElementById("add-favourites").addEventListener("click", async () => {
-    const savedNow = await api("/api/favourites", { id: report.car_id });
-    if (savedNow.ok) location.href = "/favourites";
-  });
+  bindHearts(page, () => renderReport());
+  bindBasket(page, () => renderReport());
   const recheck = page.querySelector("[data-recheck]");
   if (recheck) recheck.addEventListener("click", async () => {
     paintReportLoading(page, backHref, backLabel, sample, { progress: 8, step: "page" });
@@ -1210,6 +1320,7 @@ async function render() {
   showLogin(false);
   if (path === "/" || path === "/cars") return renderCars();
   if (path === "/ranking" || path.startsWith("/ranking")) return renderRanking();
+  if (path === "/bids" || path.startsWith("/bids")) return renderBids();
   if (path === "/favourites" || path.startsWith("/favourites")) return renderFavourites();
   if (path === "/report" || path.startsWith("/report")) return renderReport();
   if (path === "/listing" || path.startsWith("/listing")) {
@@ -1478,6 +1589,7 @@ async function boot() {
   showLoading("");
   state.labels = await api("/api/labels");
   applyLabels();
+  if ((await api("/api/login")).logged_in) await loadBasket();
   markNav();
   await render();
 }
