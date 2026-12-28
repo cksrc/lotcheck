@@ -139,6 +139,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(data.add_basket_favourites())
         if parsed.path == "/api/bids":
             return self.send_json(data.bids_page(body.get("budget") or ""))
+        if parsed.path == "/api/bids/price":
+            return self.send_json(data.set_bid_price(body.get("id") or "", body.get("sale_eur") or "", body.get("origin")))
         if parsed.path == "/api/report":
             return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", recheck=bool(body.get("recheck"))))
         if parsed.path == "/api/stock":

@@ -786,6 +786,13 @@ NUMBER_DEFAULTS = {
     "km_worst": 150000.0,
     "age_best": 1.0,
     "age_worst": 10.0,
+    "careful_bid_cut_pct": 10.0,
+    "sale_min_count": 3,
+    "sale_year_band": 1.0,
+    "sale_km_band": 20000.0,
+    "duty_default_pct": 10.0,
+    "registration_default_eur": 150.0,
+    "similar_bid_share": 0.75,
 }
 
 
@@ -804,22 +811,25 @@ def _numbers():
 
 def _basket_store():
     if not os.path.isfile(BASKET):
-        return {"ids": [], "cars": {}}
+        return {"ids": [], "cars": {}, "prices": {}}
     try:
         with open(BASKET, encoding="utf-8") as f:
             raw = json.load(f)
     except (OSError, ValueError):
-        return {"ids": [], "cars": {}}
+        return {"ids": [], "cars": {}, "prices": {}}
     if not isinstance(raw, dict):
-        return {"ids": [], "cars": {}}
+        return {"ids": [], "cars": {}, "prices": {}}
     ids = [str(item).strip() for item in raw.get("ids") or [] if str(item).strip()]
     cars = raw.get("cars") if isinstance(raw.get("cars"), dict) else {}
-    return {"ids": ids, "cars": cars}
+    prices = raw.get("prices") if isinstance(raw.get("prices"), dict) else {}
+    return {"ids": ids, "cars": cars, "prices": prices}
 
 
-def _save_basket(ids, cars):
+def _save_basket(ids, cars, prices=None):
+    if prices is None:
+        prices = _basket_store().get("prices") or {}
     with open(BASKET, "w", encoding="utf-8") as f:
-        json.dump({"ids": ids, "cars": cars}, f, ensure_ascii=False, indent=2)
+        json.dump({"ids": ids, "cars": cars, "prices": prices}, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
 
@@ -913,15 +923,145 @@ def add_basket_favourites():
     return basket()
 
 
+def _cost_numbers():
+    row = costs()
+    numbers = _numbers()
+    saved = _settings_store().get("costs")
+    if not isinstance(saved, dict) or "duty_pct" not in saved:
+        row["duty_pct"] = numbers["duty_default_pct"]
+    if not isinstance(saved, dict) or "registration_eur" not in saved:
+        row["registration_eur"] = numbers["registration_default_eur"]
+    return row
+
+
+def cyprus_cost(bid_yen, origin=False):
+    row = _cost_numbers()
+    fees = float(row["auction_fee_yen"]) + float(row["agent_fee_yen"]) + float(row["inland_yen"])
+    japan_eur = (float(bid_yen) + fees) / float(row["yen_per_eur"])
+    insurance = japan_eur * float(row["insurance_pct"]) / 100
+    port = japan_eur + float(row["freight_eur"]) + insurance
+    duty_pct = 0 if origin else float(row["duty_pct"])
+    duty = port * duty_pct / 100
+    vat = (port + duty) * float(row["vat_pct"]) / 100
+    total = port + duty + vat + float(row["registration_eur"]) + float(row["preparation_eur"])
+    return {
+        "japan_yen": float(bid_yen) + fees,
+        "port_eur": port,
+        "duty_eur": duty,
+        "vat_eur": vat,
+        "cost_eur": total,
+    }
+
+
+def highest_bid_yen(sale_eur, origin=False, verdict_key=""):
+    if verdict_key == "avoid" or not sale_eur:
+        return None
+    row = _cost_numbers()
+    numbers = _numbers()
+    spend = float(sale_eur) / (1 + float(row["min_profit_pct"]) / 100)
+    duty_pct = 0 if origin else float(row["duty_pct"])
+    fixed = float(row["registration_eur"]) + float(row["preparation_eur"])
+    port = (spend - fixed) / ((1 + duty_pct / 100) * (1 + float(row["vat_pct"]) / 100))
+    insurance = float(row["insurance_pct"]) / 100
+    japan_eur = (port - float(row["freight_eur"])) / (1 + insurance)
+    fees = float(row["auction_fee_yen"]) + float(row["agent_fee_yen"]) + float(row["inland_yen"])
+    bid = japan_eur * float(row["yen_per_eur"]) - fees
+    if verdict_key == "careful":
+        bid = bid * (1 - numbers["careful_bid_cut_pct"] / 100)
+    if bid <= 0:
+        return None
+    return int(round(bid))
+
+
+def _own_sale_price(car):
+    saved = _stock_store()
+    if not saved:
+        return None
+    numbers = _numbers()
+    year_match = re.match(r"(\d{4})", str(car.get("year") or ""))
+    year = int(year_match.group(1)) if year_match else None
+    km = _km(car.get("mileage"))
+    prices = []
+    for row in saved.get("rows") or []:
+        if not row.get("sold") or not row.get("price"):
+            continue
+        if not _stock_for_title(car.get("title") or "", [row]):
+            continue
+        try:
+            row_year = int(float(str(row.get("year") or "0")))
+            row_km = _km(row.get("mileage"))
+            price = float(str(row.get("price")).replace(",", "."))
+        except (TypeError, ValueError):
+            continue
+        if year is not None and abs(row_year - year) > numbers["sale_year_band"]:
+            continue
+        if km is not None and row_km is not None and abs(row_km - km) > numbers["sale_km_band"]:
+            continue
+        prices.append(price)
+    if len(prices) < numbers["sale_min_count"]:
+        return None
+    prices.sort()
+    mid = len(prices) // 2
+    if len(prices) % 2:
+        return prices[mid]
+    return (prices[mid - 1] + prices[mid]) / 2
+
+
+def set_bid_price(car_id, sale_eur="", origin=False):
+    store = _basket_store()
+    wanted = (car_id or "").strip()
+    prices = dict(store.get("prices") or {})
+    prices[wanted] = {"sale_eur": sale_eur, "origin": bool(origin)}
+    _save_basket(store["ids"], store["cars"], prices)
+    return bids_page()
+
+
 def bids_page(budget=""):
     bag = basket()
-    plan = buying_plan(budget)
-    plan["sample"] = True
+    store = _basket_store()
+    words = labels("el")
+    rows = []
+    for car in bag["cars"]:
+        typed = (store.get("prices") or {}).get(car["id"]) or {}
+        origin = bool(typed.get("origin"))
+        own = _own_sale_price(car)
+        sale = own
+        source = "own" if own is not None else ""
+        if sale is None and typed.get("sale_eur") not in (None, ""):
+            try:
+                sale = float(str(typed.get("sale_eur")).replace(",", "."))
+                source = "typed"
+            except ValueError:
+                sale = None
+        verdict = car.get("verdict_key") or ""
+        bid = highest_bid_yen(sale, origin, verdict) if sale else None
+        cost = cyprus_cost(bid, origin)["cost_eur"] if bid else None
+        profit = (sale - cost) if sale and cost else None
+        reason = ""
+        if verdict == "avoid":
+            reason = words["bids_no_avoid"]
+        elif not sale:
+            reason = words["bids_need_price"]
+        rows.append({
+            "id": car["id"],
+            "title": car.get("title") or "",
+            "sale_eur": sale,
+            "sale_source": source,
+            "typed_sale": typed.get("sale_eur") or "",
+            "origin": origin,
+            "bid_yen": bid,
+            "cost_eur": None if cost is None else round(cost, 2),
+            "profit_eur": None if profit is None else round(profit, 2),
+            "reason": reason,
+            "verdict_key": verdict,
+        })
     return {
-        "sample": True,
+        "sample": False,
         "basket": bag,
-        "plan": plan,
-        "budget_eur": plan.get("budget_eur"),
+        "rows": rows,
+        "budget": budget,
+        "budget_eur": budget,
+        "plan": {"picks": [], "summary": "", "sample": False},
     }
 
 
@@ -3430,7 +3570,11 @@ def costs():
     data = fixtures()
     base = dict(data["costs"])
     saved = _settings_store().get("costs")
-    if isinstance(saved, dict):
+    numbers = _numbers()
+    if not isinstance(saved, dict):
+        base["duty_pct"] = numbers["duty_default_pct"]
+        base["registration_eur"] = numbers["registration_default_eur"]
+    elif isinstance(saved, dict):
         for key in COST_KEYS:
             if key in saved and saved[key] not in (None, ""):
                 base[key] = saved[key]

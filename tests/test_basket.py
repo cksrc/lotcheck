@@ -107,12 +107,8 @@ class BasketTests(unittest.TestCase):
             page.wait_for_selector(".basket-card", timeout=15000)
             text = page.locator("#page").inner_text()
             self.assertIn(LABELS["el"]["bids_title"], text)
-            self.assertIn(LABELS["el"]["sample"], text)
-            page.locator("#run-bids").click()
-            page.wait_for_selector("#plan-card:not([hidden])", timeout=10000)
-            plan = page.locator("#plan-card").inner_text()
-            self.assertIn(LABELS["el"]["bids_worth"], plan)
-            self.assertIn("Harrier", plan)
+            self.assertIn(LABELS["el"]["bids_sale"], text)
+            self.assertNotIn("Harrier PHEV", text)
             browser.close()
 
     def test_top_x_cannot_pass_the_cars_found(self):

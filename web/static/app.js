@@ -844,10 +844,13 @@ async function renderBids() {
   await loadBasket();
   const bag = data.basket || state.basket || { cars: [], count: 0 };
   if (!state.budgetText) state.budgetText = "€" + dotted(data.budget_eur || 0);
-  const sample = `<span class="sample-tag">${t("sample")}</span>`;
+  const sample = data.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
+  const money = {};
+  (data.rows || []).forEach((row) => { money[row.id] = row; });
   const cards = (bag.cars || []).map((car) => {
     const sub = [car.year, car.mileage].filter(Boolean).join(" · ");
-    return `<div class="basket-card"><div><div class="car-title">${esc(car.title)}</div><div class="car-sub">${esc(sub)}</div></div>${verdictHtml(car)}<button type="button" class="basket-remove" data-basket-remove="${esc(car.id)}" aria-label="${esc(t("basket_remove"))}">✕</button></div>`;
+    const row = money[car.id] || {};
+    return `<div class="basket-card"><div><div class="car-title">${esc(car.title)}</div><div class="car-sub">${esc(sub)}</div><label>${esc(t("bids_sale"))} <input data-sale="${esc(car.id)}" inputmode="decimal" value="${esc(row.typed_sale || "")}"></label><label><input type="checkbox" data-origin="${esc(car.id)}"${row.origin ? " checked" : ""}> ${esc(t("bids_origin"))}</label><button type="button" data-price="${esc(car.id)}">${esc(t("bids_save_price"))}</button><div class="car-sub">${esc(row.reason || "")}</div><div class="car-sub">${row.bid_yen != null ? "¥" + dotted(row.bid_yen) : ""} ${row.cost_eur != null ? "€" + row.cost_eur : ""}</div></div>${verdictHtml(car)}<button type="button" class="basket-remove" data-basket-remove="${esc(car.id)}" aria-label="${esc(t("basket_remove"))}">✕</button></div>`;
   }).join("");
   page.innerHTML = `
     <div class="bids-page">
@@ -878,12 +881,18 @@ async function renderBids() {
       await renderBids();
     });
   });
+  page.querySelectorAll("[data-price]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-price");
+      const sale = page.querySelector(`[data-sale="${id}"]`);
+      const origin = page.querySelector(`[data-origin="${id}"]`);
+      await api("/api/bids/price", { id, sale_eur: sale ? sale.value : "", origin: !!(origin && origin.checked) });
+      await renderBids();
+    });
+  });
   document.getElementById("run-bids").addEventListener("click", async () => {
     state.budgetText = document.getElementById("budget").value;
-    const next = await api("/api/bids", { budget: state.budgetText });
-    paintPlan(next.plan || {});
-    const title = document.querySelector("#plan-card h2");
-    if (title) title.textContent = t("bids_worth");
+    await renderBids();
   });
 }
 
