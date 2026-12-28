@@ -831,9 +831,13 @@ def _glossary_text():
     path = os.path.join(ROOT, "design", "GLOSSARY.md")
     try:
         with open(path, encoding="utf-8") as f:
-            return f.read()
+            body = f.read()
     except OSError:
-        return ""
+        body = ""
+    return (
+        "PROVISIONAL. Costas must correct design/GLOSSARY.md once. "
+        "Until then follow this draft exactly.\n\n" + body
+    )
 
 
 def _prompt_fields(extra=None):
@@ -1487,7 +1491,8 @@ def _present_code_flag(item, words, lang, rows, row=None):
         elif item.get("state") == "seen":
             count = item.get("count") or 0
             sold = item.get("sold") or 0
-            text = _fill(words["flag_earlier_seen"], count=count)
+            unsold = max(0, int(count) - int(sold))
+            text = _fill(words["flag_earlier_seen"], count=count, unsold=unsold)
             houses = []
             dates = []
             for part in item.get("earlier") or row.get("earlier") or []:

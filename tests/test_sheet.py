@@ -146,6 +146,8 @@ class SheetTests(unittest.TestCase):
         self.assertIn("Do not read out the registration plate.", prompt)
         self.assertNotIn("text_en", prompt)
         self.assertIn("{japanese, greek}", prompt)
+        self.assertIn("PROVISIONAL. Costas must correct design/GLOSSARY.md once.", prompt)
+        self.assertIn("δυσανάγνωστο", prompt)
         full_calls = [body for body in SENT if isinstance(body["messages"][0]["content"], list) and "Decide. Do not summarise." in body["messages"][0]["content"][-1]["text"]]
         self.assertEqual(len(full_calls), 1)
         content = full_calls[0]["messages"][0]["content"]
@@ -155,6 +157,8 @@ class SheetTests(unittest.TestCase):
         self.assertNotIn("{{", full)
         self.assertIn(CAR["title"], full)
         self.assertIn("6741868", full)
+        self.assertIn("PROVISIONAL. Costas must correct design/GLOSSARY.md once.", full)
+        self.assertIn("Every reason and flag needs evidence from the data above.", full)
         self.assertNotIn("text_en", full)
         self.assertNotIn("sheet_en", full)
 

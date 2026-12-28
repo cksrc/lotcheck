@@ -249,7 +249,7 @@
     "flag_paint_found": "Το φύλλο γράφει {sign} στο {where}.",
     "flag_paint_none": "Το φύλλο δεν γράφει βαφή ή επισκευή.",
     "flag_earlier": "Προηγούμενες δημοπρασίες",
-    "flag_earlier_seen": "Βγήκε {count} φορές. Δεν πουλήθηκε.",
+    "flag_earlier_seen": "Βγήκε {count} φορές. Δεν πουλήθηκε τις {unsold}.",
     "flag_mileage": "Χιλιόμετρα",
     "flag_mileage_diff": "Το φύλλο γράφει {sheet}. Η σελίδα γράφει {page}.",
     "flag_grade": "Βαθμός",
