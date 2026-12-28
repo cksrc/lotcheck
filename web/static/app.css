@@ -594,6 +594,29 @@ main.page { flex: 1; }
   font-size: 17px;
   font-weight: 700;
 }
+.report-checked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 16px;
+  color: var(--muted);
+}
+.report-recheck {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #CBD2DC;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+}
+.report-prompt-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
 .loading {
   background: #FFFFFF;
   border-radius: 20px;
@@ -605,6 +628,7 @@ main.page { flex: 1; }
   box-sizing: border-box;
 }
 .loading p { margin: 0; font-size: 18px; font-weight: 700; }
+.loading-step { margin: 0; font-size: 16px; font-weight: 600; color: var(--muted); }
 .loading-bar {
   height: 12px;
   border-radius: 6px;

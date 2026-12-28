@@ -76,7 +76,7 @@ class Handler(BaseHTTPRequestHandler):
             url = (q.get("url") or [""])[0]
             saved = login.saved_token()
             try:
-                body, content_type = banzai.download_image(url, saved["token"] if saved else None)
+                body, content_type = data.cached_image(url, saved["token"] if saved else None)
             except Exception:
                 return self.send_json({"ok": False, "error": "unreachable"}, 404)
             return self.send_bytes(body, content_type)
@@ -124,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/favourites/remove":
             return self.send_json(data.remove_favourite(body.get("id") or ""))
         if parsed.path == "/api/report":
-            return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", body.get("lang") or "el"))
+            return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", body.get("lang") or "el", bool(body.get("recheck"))))
         if parsed.path == "/api/stock":
             return self.send_json(data.replace_stock(body.get("file_name") or ""))
         if parsed.path == "/api/login":

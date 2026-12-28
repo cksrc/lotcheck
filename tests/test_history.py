@@ -34,6 +34,7 @@ class HistoryTests(unittest.TestCase):
         cls.fav_path = os.path.join(cls.tmp.name, "favourites.json")
         login.TOKEN_FILE = cls.token_path
         data.FAVOURITES = cls.fav_path
+        data.REPORTS = os.path.join(cls.tmp.name, "reports")
         cls.real_download = banzai.download
         cls.real_image = banzai.download_image
         cls.real_sleep = bot.time.sleep
@@ -65,6 +66,8 @@ class HistoryTests(unittest.TestCase):
         DOWNLOADS.clear()
         data._report_jobs.clear()
         data._report_cars.clear()
+        data._halt_after = None
+        data.clear_saved_reports()
         with open(self.token_path, "w", encoding="utf-8") as f:
             json.dump({"raw": "", "token": "test-token", "expires_at": time.time() + 3600}, f)
 

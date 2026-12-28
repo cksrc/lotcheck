@@ -10,14 +10,24 @@ const state = {
   weightsApplied: null,
 };
 
-function loadingHtml(message, progress) {
+function loadingHtml(message, progress, step) {
   const known = progress != null && progress !== "";
   const width = known ? Math.max(8, Math.min(99, Number(progress) || 8)) : 35;
   const value = known ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${width}"` : "";
+  const stepLine = step ? `<p class="loading-step" data-loading-step>${esc(step)}</p>` : "";
   return `<section class="loading" role="status">
     <p>${esc(message || "")}</p>
+    ${stepLine}
     <div class="loading-bar${known ? "" : " wait"}" role="progressbar"${value}><i style="width:${width}%"></i></div>
   </section>`;
+}
+
+function reportStepText(report) {
+  const step = (report && report.step) || "page";
+  if (step === "history" && report && report.step_total) {
+    return t("report_step_history_n", { done: report.step_done || 0, total: report.step_total });
+  }
+  return t("report_step_" + step);
 }
 
 function showLoading(message) {
@@ -537,7 +547,7 @@ function renderRankingRows() {
     return `<tr>
       <td>${score}</td>
       <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
-      <td>${esc(row.why)}</td>
+      <td>${esc(rankingWhy(row))}</td>
       <td>${bid}</td>
       <td><div class="fav-actions">${heartButton(row.id)}${eyeLink("/report?id=" + encodeURIComponent(row.id))}</div></td>
     </tr>`;
@@ -714,6 +724,11 @@ function findingHtml(row) {
   return `<div class="finding${extra}"><span class="chip ${chipClass(row.chip)}">${t("chip_" + chipClass(row.chip))}</span><div><strong>${esc(row.title)}</strong><div class="finding-text">${esc(row.text)}${link}</div></div></div>`;
 }
 
+function rankingWhy(row) {
+  if (row.verdict_key) return t("verdict_" + row.verdict_key);
+  return row.why || "";
+}
+
 function rankingRowHtml(row, extra) {
   const scored = row.score != null;
   const grade = row.grade_hidden ? t("grade_hidden") : (row.grade || "");
@@ -727,7 +742,7 @@ function rankingRowHtml(row, extra) {
   return `<tr>
       <td>${score}</td>
       <th scope="row"><span class="car-title">${esc(row.title)}</span><div class="car-sub">${esc(sub)}</div><div class="car-sub">${esc(row.where)}</div></th>
-      <td>${esc(row.why || "")}</td>
+      <td>${esc(rankingWhy(row))}</td>
       <td>${bid}</td>
       <td>${extra}</td>
     </tr>`;
@@ -766,12 +781,32 @@ async function renderFavourites() {
   });
 }
 
-function reportShell(backHref, backLabel, sample, body) {
-  return `<div class="report-page"><div class="report-top"><a href="${backHref}">${backLabel}</a>${sample}</div>${body}</div>`;
+function checkedWhen(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(state.lang === "el" ? "el-GR" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
-function paintReportLoading(page, backHref, backLabel, sample, progress) {
-  page.innerHTML = reportShell(backHref, backLabel, sample, loadingHtml(t("report_loading"), progress));
+function reportCheckedHtml(report) {
+  if (!report || !report.checked_at) return "";
+  const when = checkedWhen(report.checked_at);
+  if (!when) return "";
+  return `<span class="report-checked"><span data-checked>${esc(t("report_checked", { when }))}</span><button type="button" class="report-recheck" data-recheck>${esc(t("report_recheck"))}</button></span>`;
+}
+
+function reportShell(backHref, backLabel, sample, body, report) {
+  return `<div class="report-page"><div class="report-top"><a href="${backHref}">${backLabel}</a>${reportCheckedHtml(report)}${sample}</div>${body}</div>`;
+}
+
+function paintReportLoading(page, backHref, backLabel, sample, report) {
+  const info = report && typeof report === "object" ? report : { progress: report, step: "page" };
+  const width = info.progress;
+  page.innerHTML = reportShell(backHref, backLabel, sample, loadingHtml(t("report_loading"), width, reportStepText(info)));
 }
 
 function reportQuery(id, url) {
@@ -783,12 +818,12 @@ function reportQuery(id, url) {
   return text ? "/api/report?" + text : "/api/report";
 }
 
-async function waitForReport(id, url, page, backHref, backLabel) {
-  let report = await api("/api/report", { id, url, lang: state.lang });
+async function waitForReport(id, url, page, backHref, backLabel, recheck) {
+  let report = await api("/api/report", { id, url, lang: state.lang, recheck: !!recheck });
   const sample = report.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   while (report.status === "loading") {
     if (!location.pathname.startsWith("/report")) return null;
-    paintReportLoading(page, backHref, backLabel, sample, report.progress);
+    paintReportLoading(page, backHref, backLabel, sample, report);
     await new Promise((resolve) => setTimeout(resolve, 250));
     report = await api(reportQuery(id, url));
   }
@@ -827,8 +862,8 @@ async function renderReport() {
   const fromPaste = !!url && !id;
   const backHref = fromFavourites ? "/favourites" : fromPaste ? "/cars" : "/ranking";
   const backLabel = fromFavourites ? t("back_favourites") : fromPaste ? t("back_cars") : t("back_ranking");
-  paintReportLoading(page, backHref, backLabel, "", 8);
-  const report = await waitForReport(id, url, page, backHref, backLabel);
+  paintReportLoading(page, backHref, backLabel, "", { progress: 8, step: "page" });
+  const report = await waitForReport(id, url, page, backHref, backLabel, false);
   if (!report) return;
   if (report.status === "missing") {
     const message = report.error === "removed" ? t("report_removed") : t("report_missing");
@@ -880,12 +915,15 @@ async function renderReport() {
   }).join("");
   const hand = (report.by_hand || []).map((item) => `<li>${esc(item)}</li>`).join("");
   const verdictKey = report.verdict_key || "";
+  const promptNote = report.prompt_earlier ? `<p class="report-prompt-note" data-prompt-note>${esc(t("report_prompt_earlier"))}</p>` : "";
   page.innerHTML = `
     <div class="report-page">
       <div class="report-top">
         <a href="${backHref}">${backLabel}</a>
+        ${reportCheckedHtml(report)}
         ${sample}
       </div>
+      ${promptNote}
       <section class="report-hero">
         <div class="report-title">
           <h1>${esc(report.title)}</h1>
@@ -911,6 +949,12 @@ async function renderReport() {
   document.getElementById("add-favourites").addEventListener("click", async () => {
     const savedNow = await api("/api/favourites", { id: report.car_id });
     if (savedNow.ok) location.href = "/favourites";
+  });
+  const recheck = page.querySelector("[data-recheck]");
+  if (recheck) recheck.addEventListener("click", async () => {
+    paintReportLoading(page, backHref, backLabel, sample, { progress: 8, step: "page" });
+    const next = await waitForReport(id, url, page, backHref, backLabel, true);
+    if (next) await renderReport();
   });
   document.getElementById("print-report").addEventListener("click", () => window.print());
   const copy = document.getElementById("copy-chassis");

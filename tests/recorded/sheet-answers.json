@@ -22,12 +22,12 @@
   "full": {
     "verdict": "careful",
     "reasons": [
-      {"text_el": "Το εσωτερικό είναι βαθμού D.", "tag": "repair_cost"},
-      {"text_el": "Το εσωτερικό είναι βαθμού D.", "tag": "repair_cost"}
+      {"text_el": "Το εσωτερικό είναι βαθμού D.", "text_en": "The interior grade is D.", "tag": "repair_cost"},
+      {"text_el": "Το εσωτερικό είναι βαθμού D.", "text_en": "The interior grade is D.", "tag": "repair_cost"}
     ],
     "flags": [
-      {"level": "check", "title_el": "Εσωτερικό", "text_el": "Το εσωτερικό είναι βαθμού D."},
-      {"level": "check", "title_el": "Τιμή", "text_el": "Η τιμή έπεσε στα 530000 JP¥."}
+      {"level": "check", "title_el": "Εσωτερικό", "title_en": "Interior", "text_el": "Το εσωτερικό είναι βαθμού D.", "text_en": "The interior grade is D."},
+      {"level": "check", "title_el": "Τιμή", "title_en": "Price", "text_el": "Η τιμή έπεσε στα 530000 JP¥.", "text_en": "The price fell to 530000 JP¥."}
     ],
     "photos": {"colour_mismatch": false, "unlisted_damage": []},
     "sheet_el": {
@@ -36,11 +36,18 @@
       "missing": "Δεν λείπει κάτι.",
       "equipment": "Κλιματισμός και αερόσακοι."
     },
+    "sheet_en": {
+      "exterior": "Scratches at the rear.",
+      "interior": "The interior is worn.",
+      "missing": "Nothing is missing.",
+      "equipment": "Air conditioning and airbags."
+    },
     "by_hand": [],
     "title": ""
   },
   "search": {
     "result_el": "Δεν βρέθηκε ανάκληση.",
+    "result_en": "No recall was found.",
     "href": "https://www.toyota.co.jp/recall-search/dc/search"
   }
 }

@@ -303,7 +303,7 @@ def _history_listed(car, km, year, country):
     return list(found.values()), note
 
 
-def history(lot_url, verify=True):
+def history(lot_url, verify=True, on_check=None):
     """Earlier auctions of the same car, oldest first, from the public sales history. Returns (car, rows, note)."""
     car = parse_detail(fetch(lot_url))
     km, year = num(car.get("mileage")), (car.get("year") or "")[:4]
@@ -318,7 +318,10 @@ def history(lot_url, verify=True):
     rows = []
     if not verify:  # quick mode for /screen: no VIN check, so demand the same year text and mileage within 1 000 km
         cands = [l for l in cands if l.get("year") == car.get("year") and abs((num(l.get("mileage")) or -9e9) - km) <= 1000]
-    for l in cands[:MAX_HISTORY_CHECKS]:
+    chosen = cands[:MAX_HISTORY_CHECKS]
+    if on_check and verify:
+        on_check(0, len(chosen))
+    for index, l in enumerate(chosen):
         if not verify:
             rows.append(l)
             continue
@@ -337,6 +340,8 @@ def history(lot_url, verify=True):
                 rows.append(found)
         except Exception as e:
             print("history: could not read", l["url"], e)
+        if on_check:
+            on_check(index + 1, len(chosen))
     car["url"], car["closed"] = lot_url, False
     rows.append(car)
     rows.sort(key=when)
