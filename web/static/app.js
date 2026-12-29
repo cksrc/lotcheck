@@ -1051,8 +1051,12 @@ async function renderReport() {
     return `<div class="claim-source"><span class="claim-tag">${esc(source.tag || "")}</span><span class="claim-evidence">${esc(shown(source.text || source.quote || ""))}</span>${link}</div>`;
   }).join("");
   const meansHtml = (item) => item.means_el ? `<div class="claim-means"><span>${esc(t("claim_means"))}</span> ${esc(shown(item.means_el))}</div>` : "";
-  const reasons = (report.reasons || []).map((item, index) => `<div class="reason-row"><span class="reason-n">${index + 1}</span><div class="claim-body"><div class="reason-text">${esc(item.text || item)}</div>${meansHtml(item)}${sourceHtml(item)}</div><span class="reason-tag tag-${esc(item.tag || "risk")}">${esc(t("tag_" + (item.tag || "risk")))}</span></div>`).join("");
-  const flags = (report.decision_flags || []).map((item) => `<div class="flag-row"><span class="flag-level level-${esc(item.level || "check")}">${esc(t("level_" + (item.level || "check")))}</span><div class="claim-body"><div class="flag-title">${esc(shown(item.title_el || ""))}</div><div class="flag-text">${esc(shown(item.text_el || ""))}</div>${meansHtml(item)}${sourceHtml(item)}</div></div>`).join("");
+  const why = (report.why || []).map((item, index) => {
+    const claim = item.title_el
+      ? `<div class="why-claim">${esc(shown(item.title_el))}</div><div class="why-detail">${esc(shown(item.text_el))}</div>`
+      : `<div class="why-claim">${esc(shown(item.text_el))}</div>`;
+    return `<li class="why-row" data-fact="${esc(item.fact)}"><span class="why-n">${index + 1}</span><div class="claim-body">${claim}${meansHtml(item)}${sourceHtml(item)}</div><span class="why-level level-${esc(item.level)}">${esc(t("level_" + item.level))}</span></li>`;
+  }).join("");
   const checks = (report.checks || []).map((item) => {
     const href = typeof item.href === "string" && /^https?:\/\//.test(item.href) ? item.href : "";
     const status = item.status === "done" || item.status === "failed" || item.status === "impossible" ? item.status : "failed";
@@ -1090,8 +1094,7 @@ async function renderReport() {
       </section>
       ${photoStrip}
       ${dropped}
-      ${reasons ? `<section class="report-card"><h2>${esc(t("why_title"))}</h2>${reasons}</section>` : ""}
-      ${flags ? `<section class="report-card"><h2>${esc(t("decision_title"))}</h2>${flags}</section>` : ""}
+      ${why ? `<section class="report-card why" id="why"><div class="why-head"><h2>${esc(t("why_title"))}</h2><span>${esc(t("why_order"))}</span></div><ol class="why-list">${why}</ol></section>` : ""}
       <section class="report-card"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks"><thead><tr><th>${esc(t("checks_what"))}</th><th>${esc(t("checks_result"))}</th><th>${esc(t("checks_status"))}</th><th>${esc(t("checks_source"))}</th></tr></thead><tbody>${checks}</tbody></table></div></section>
       ${hand ? `<section class="report-card"><h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul></section>` : ""}
       ${sheet}

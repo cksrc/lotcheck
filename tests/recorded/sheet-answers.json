@@ -22,34 +22,28 @@
   "full": {
     "verdict": "careful",
     "story_el": "Aqua του 2018 με 149000 χλμ στο φύλλο. Το φύλλο γράφει βαθμό R.",
-    "reasons": [
+    "verdict_reason_el": "Βαθμός R στο φύλλο.",
+    "items": [
       {
+        "fact": "cost",
+        "level": "cost",
         "text_el": "Το εσωτερικό είναι βαθμού D.",
         "means_el": "Το εσωτερικό θέλει δουλειά πριν την πώληση.",
-        "tag": "repair_cost",
-        "evidence": [{"type": "sheet", "ref": "grade_interior", "quote": "D"}]
+        "evidence": [{"type": "sheet", "ref": "Εσωτερικό", "quote": "D"}]
       },
       {
+        "fact": "cost",
+        "level": "cost",
         "text_el": "Το εσωτερικό είναι βαθμού D.",
         "means_el": "Το εσωτερικό θέλει δουλειά πριν την πώληση.",
-        "tag": "repair_cost",
-        "evidence": [{"type": "sheet", "ref": "grade_interior", "quote": "D"}]
-      }
-    ],
-    "flags": [
-      {
-        "level": "check",
-        "title_el": "Εσωτερικό",
-        "text_el": "Το εσωτερικό είναι βαθμού D.",
-        "means_el": "Το εσωτερικό θέλει δουλειά πριν την πώληση.",
-        "evidence": [{"type": "sheet", "ref": "grade_interior", "quote": "D"}]
+        "evidence": [{"type": "sheet", "ref": "Εσωτερικό", "quote": "D"}]
       },
       {
+        "fact": "history",
         "level": "check",
-        "title_el": "Τιμή",
         "text_el": "Η τιμή έπεσε στα 530000 JP¥.",
         "means_el": "Η τιμή άλλαξε.",
-        "evidence": [{"type": "sheet", "ref": "grade_overall", "quote": "R"}]
+        "evidence": [{"type": "sheet", "ref": "", "quote": "R"}]
       }
     ],
     "photos": {"colour_mismatch": false, "unlisted_damage": []},

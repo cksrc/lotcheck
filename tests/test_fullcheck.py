@@ -172,7 +172,7 @@ class FullCheckTests(unittest.TestCase):
 
     def test_mileage_mismatch_flag_appears(self):
         report = self.wait_report()
-        blob = json.dumps(report.get("decision_flags"), ensure_ascii=False)
+        blob = json.dumps(report.get("why"), ensure_ascii=False)
         self.assertIn("149000", blob)
         self.assertIn(CAR["mileage"], blob)
         text = self.page_text()
@@ -273,9 +273,9 @@ class FullCheckTests(unittest.TestCase):
 
     def test_claim_quoting_text_not_on_the_sheet_is_removed(self):
         saved = json.loads(json.dumps(ANSWERS))
-        ANSWERS["full"]["flags"] = list(ANSWERS["full"]["flags"]) + [{
+        ANSWERS["full"]["items"] = list(ANSWERS["full"]["items"]) + [{
+            "fact": "fault",
             "level": "check",
-            "title_el": "Ψεύτικο",
             "text_el": "Το φύλλο γράφει κάτι που δεν υπάρχει.",
             "means_el": "Αυτό δεν πρέπει να φανεί.",
             "evidence": [{"type": "sheet", "ref": "notes", "quote": "NOT-ON-SHEET-XYZ"}],
@@ -295,9 +295,9 @@ class FullCheckTests(unittest.TestCase):
 
     def test_claim_with_missing_photo_number_is_removed(self):
         saved = json.loads(json.dumps(ANSWERS))
-        ANSWERS["full"]["flags"] = list(ANSWERS["full"]["flags"]) + [{
+        ANSWERS["full"]["items"] = list(ANSWERS["full"]["items"]) + [{
+            "fact": "fault",
             "level": "check",
-            "title_el": "Φωτογραφία",
             "text_el": "Φαίνεται ζημιά στη φωτογραφία 99.",
             "means_el": "Αυτό δεν πρέπει να φανεί.",
             "evidence": [{"type": "photo", "ref": "99", "quote": "99"}],
@@ -311,12 +311,13 @@ class FullCheckTests(unittest.TestCase):
         self.assertNotIn("Φαίνεται ζημιά στη φωτογραφία 99.", blob)
         self.assertGreaterEqual(report.get("removed_claims") or 0, 1)
 
-    def test_every_shown_flag_has_source_evidence_and_meaning(self):
+    def test_every_shown_claim_has_a_source_and_a_model_claim_has_a_meaning(self):
         report = self.wait_report()
-        flags = report.get("decision_flags") or []
+        flags = report.get("why") or []
         self.assertTrue(flags)
         for item in flags:
-            self.assertTrue(item.get("means_el"), item)
+            if item["origin"] == "model":
+                self.assertTrue(item.get("means_el"), item)
             sources = item.get("sources") or []
             self.assertTrue(sources, item)
             for source in sources:
@@ -394,7 +395,7 @@ class FullCheckTests(unittest.TestCase):
         text = self.page_text()
         self.assertIn(LABELS["el"]["check_paid_history_name"], text)
         self.assertIn(LABELS["el"]["hand_delivery_km"], text)
-        self.assertIn(LABELS["el"]["flag_paint"], text)
+        self.assertIn(LABELS["el"]["flag_paint_found"].split("{")[0], text)
 
     def test_hazard_and_rental_flags_come_from_the_sheet(self):
         saved = json.loads(json.dumps(ANSWERS))
@@ -405,12 +406,15 @@ class FullCheckTests(unittest.TestCase):
         finally:
             ANSWERS.clear()
             ANSWERS.update(saved)
-        blob = json.dumps(report.get("decision_flags"), ensure_ascii=False)
+        blob = json.dumps(report.get("why"), ensure_ascii=False)
         self.assertIn("冠水", blob)
-        self.assertIn("rental", blob)
+        self.assertIn(LABELS["el"]["use_rental"], blob)
+        hazard = next(item for item in report["why"] if item["fact"] == "hazard")
+        self.assertIn(LABELS["el"]["hazard_flood"], hazard["text_el"])
+        self.assertNotIn("冠水", hazard["text_el"])
         text = self.page_text()
         self.assertIn("冠水", text)
-        self.assertIn("rental", text)
+        self.assertIn(data._fill(LABELS["el"]["flag_use"], use=LABELS["el"]["use_rental"]), text)
 
     def test_clean_sheet_says_grade_does_not_cover_paint(self):
         import data

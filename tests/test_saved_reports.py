@@ -221,11 +221,10 @@ class SavedReportTests(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             saved = json.load(f)
         judgment = saved["steps"]["judgment"]["data"]
-        for item in judgment.get("reasons") or []:
+        self.assertTrue(judgment["items"])
+        for item in judgment["items"]:
             item["text_en"] = "English reason"
-        for item in judgment.get("model_flags") or []:
-            item["text_en"] = "English flag"
-            item["title_en"] = "English title"
+            item["means_en"] = "English meaning"
         judgment["sheet_text_en"] = {"exterior": "English exterior", "interior": "English interior", "missing": "English missing", "equipment": "English equipment"}
         with open(path, "w", encoding="utf-8") as f:
             json.dump(saved, f, ensure_ascii=False, indent=2)
@@ -234,8 +233,8 @@ class SavedReportTests(unittest.TestCase):
         opened = self.post("/api/report", {"id": CAR["id"], "url": CAR["url"]})
         self.assertEqual(opened["status"], "ready")
         self.assert_idle()
-        greek_reason = ANSWERS["full"]["reasons"][0]["text_el"]
-        self.assertTrue(any(greek_reason == (item.get("text") or item.get("text_el")) for item in opened.get("reasons") or []))
+        greek_reason = ANSWERS["full"]["items"][0]["text_el"]
+        self.assertTrue(any(greek_reason == item["text_el"] for item in opened["why"]))
         self.assertNotIn("English reason", json.dumps(opened, ensure_ascii=False))
         text, header = self.page_text()
         self.assertIn(greek_reason, text)

@@ -59,7 +59,7 @@ class HistoryFlagTests(unittest.TestCase):
         return record
 
     def paint(self, report):
-        return next(item for item in report["decision_flags"] if item.get("kind") == "paint")
+        return next(item for item in report["why"] if item["fact"] == "frame")
 
     def test_fixture_is_the_old_file_and_holds_no_secret(self):
         history = self.record["steps"]["history"]["data"]
@@ -78,7 +78,7 @@ class HistoryFlagTests(unittest.TestCase):
         self.assertNotIn(WORDS["history_grade_changed"].rstrip("."), shown)
         self.assertNotIn("\u0386\u03bb\u03bb\u03b1\u03be\u03b5 \u03bf\u03af\u03ba\u03bf", shown)
         self.assertNotIn("per banzai24", shown)
-        self.assertEqual({item["type"] for item in self.paint(report)["sources"]}, {"sheet"})
+        self.assertNotIn("history", {item["type"] for item in self.paint(report)["sources"]})
         self.assertEqual(len(report["flags"]), 2)
         self.assertEqual(self.outside, [])
         self.assertEqual(data._report_jobs, {})
@@ -97,7 +97,7 @@ class HistoryFlagTests(unittest.TestCase):
         report = data._present_record(self.changed(house="TAA Kanto"))
         want = data._fill(WORDS["history_house_changed"], before="TAA Kanto", after="JU Saitama")
         self.assertIn(want, report["flags"])
-        self.assertIn(want, [item["text_el"] for item in report["decision_flags"]])
+        self.assertIn(want, [item["text_el"] for item in report["why"]])
         self.assertNotIn(WORDS["history_grade_changed"], self.paint(report)["text_el"])
 
     def test_own_grade_and_house_of_the_car_count(self):

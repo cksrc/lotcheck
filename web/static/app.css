@@ -688,22 +688,26 @@ main.page { flex: 1; }
 .report-bid.verdict-skip .verdict, .report-bid.verdict-avoid .verdict { color: #991B1B; }
 .report-story { margin: 12px 0 0; font-size: 18px; line-height: 1.45; font-weight: 600; color: #111827; }
 .claims-removed { margin: 0; font-size: 15px; color: #4B5563; }
-.reason-row, .flag-row { display: flex; gap: 14px; align-items: flex-start; }
+.report-card.why { gap: 14px; padding-bottom: 12px; }
+.why-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.why-head span { font-size: 15px; color: #4B5563; }
+.why-list { list-style: none; margin: 0; padding: 0; }
+.why-row { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #E3E6EB; }
 .claim-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .claim-means { font-size: 16px; }
 .claim-means span { color: #4B5563; }
 .claim-source { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: #4B5563; }
 .claim-tag { padding: 4px 10px; border-radius: 6px; background: #EEF1F5; color: #111827; font-weight: 700; }
 .claim-see { font-weight: 700; background: none; border: 0; padding: 0; color: #1D4ED8; }
-.reason-n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #111827; color: #FFFFFF; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.reason-text { flex: 1; font-size: 18px; font-weight: 600; }
-.reason-tag, .flag-level, .check-status { flex: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; }
-.tag-price_down, .level-danger, .status-failed { background: #FEE2E2; color: #991B1B; }
-.tag-repair_cost, .tag-risk, .level-check { background: #FEF3C7; color: #92400E; }
-.tag-plus, .level-good, .status-done { background: #DCFCE7; color: #166534; }
+.why-n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #111827; color: #FFFFFF; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.why-claim { font-size: 18px; font-weight: 700; }
+.why-detail { font-size: 16px; }
+.why-level { min-width: 92px; box-sizing: border-box; text-align: center; }
+.why-level, .check-status { flex: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.level-danger, .status-failed { background: #FEE2E2; color: #991B1B; }
+.level-check, .level-cost { background: #FEF3C7; color: #92400E; }
+.level-good, .status-done { background: #DCFCE7; color: #166534; }
 .status-impossible { background: #E5E7EB; color: #374151; }
-.flag-title { font-size: 17px; font-weight: 700; }
-.flag-text { font-size: 16px; color: #4B5563; }
 .checks-wrap { overflow-x: auto; }
 .checks { width: 100%; border-collapse: collapse; font-size: 16px; }
 .checks th, .checks td { border-bottom: 1px solid #E3E6EB; padding: 12px 8px; text-align: left; vertical-align: middle; }

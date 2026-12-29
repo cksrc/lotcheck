@@ -54,9 +54,6 @@ def saved_shape(base, car_id, flags, auctions):
     history["earlier"] = [dict(sample, house=house, grade=grade, where=line, date="%02d.12.2026" % number)
                           for number, ((house, grade), line) in enumerate(zip(auctions[:-1], lines), 1)]
     history.update(raw_flags=list(flags), history_incomplete=False, history_missing="", history_note="")
-    judgment = steps["judgment"]["data"]
-    judgment["code_flags"] = [item for item in judgment["code_flags"] if item["kind"] == "paint"] + [
-        {"kind": "history", "level": "check", "flag": flag} for flag in flags if not flag.startswith("offered ")]
     return record
 
 

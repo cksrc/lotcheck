@@ -1,0 +1,876 @@
+{
+  "format": 1,
+  "lot_id": "01a2afe3-f82d-75cf-bc3c-6071f288f195",
+  "lot_url": "https://banzai24.com/en/car/JP/01a2afe3-f82d-75cf-bc3c-6071f288f195",
+  "checked_at": "2026-12-29T23:55:49+02:00",
+  "prompt_stamp": "4a75812d29ae1d7a5f7a3453c8e6d482d68a604bbbd6a802a170107ec80cf9fb",
+  "steps": {
+    "page": {
+      "done": true,
+      "data": {
+        "car_id": "01a2afe3-f82d-75cf-bc3c-6071f288f195",
+        "title": "TOYOTA HARRIER, Z LEATHER PACKAGE",
+        "year": "2024.04",
+        "mileage": "19 695 km",
+        "color": "Black",
+        "grade": "R",
+        "auction": "JU Saitama",
+        "where": "Lot 10064, JU Saitama, 29.12.2026 11:56",
+        "photos": [
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHRLZ5oT",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHdLytGw",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHZLDEZB",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHFLrssh",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHBLy5U7",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHNLo3Sv",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHJLnpkC",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPH1LBg3u",
+          "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHxLh0II"
+        ],
+        "sheet_url": "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2uOII_2orJrVhoye_mk1dPag30ci2hnc0wGJ_ylD9eexpXoJFLIxxOKHohPHVLA0Sz",
+        "vin": "MXUA80-01***78",
+        "lot_url": "https://banzai24.com/en/car/JP/01a2afe3-f82d-75cf-bc3c-6071f288f195"
+      }
+    },
+    "history": {
+      "done": true,
+      "data": {
+        "earlier": [
+          {
+            "date": "01.12.2026",
+            "house": "JU Saitama",
+            "price": "¥1 794 000",
+            "price_kind": "last",
+            "sold": false,
+            "grade": "R",
+            "where": "Lot 10174, JU Saitama, 01.12.2026 13:19",
+            "url": "https://banzai24.com/en/car/JP/01a21fb3-bd5a-7e3d-995e-922027f365de",
+            "status": "Not Sold",
+            "start_price": "¥1 200 000",
+            "last_bid": "¥1 794 000"
+          },
+          {
+            "date": "08.12.2026",
+            "house": "JU Saitama",
+            "price": "¥1 998 000",
+            "price_kind": "last",
+            "sold": false,
+            "grade": "R",
+            "where": "Lot 10127, JU Saitama, 08.12.2026 15:34",
+            "url": "https://banzai24.com/en/car/JP/01a243c0-4424-72de-8e66-1dcaa0fdf69b",
+            "status": "Not Sold",
+            "start_price": "¥1 200 000",
+            "last_bid": "¥1 998 000"
+          },
+          {
+            "date": "15.12.2026",
+            "house": "JU Saitama",
+            "price": "¥1 935 000",
+            "price_kind": "last",
+            "sold": false,
+            "grade": "R",
+            "where": "Lot 10007, JU Saitama, 15.12.2026 12:29",
+            "url": "https://banzai24.com/en/car/JP/01a267cc-cc08-7b12-8b7c-09f87564f9ac",
+            "status": "Not Sold",
+            "start_price": "¥1 200 000",
+            "last_bid": "¥1 935 000"
+          },
+          {
+            "date": "22.12.2026",
+            "house": "JU Saitama",
+            "price": "¥1 791 000",
+            "price_kind": "last",
+            "sold": false,
+            "grade": "R",
+            "where": "Lot 10064, JU Saitama, 22.12.2026 12:15",
+            "url": "https://banzai24.com/en/car/JP/01a28bd9-4813-771f-b0f5-6f640d182a93",
+            "status": "Not Sold",
+            "start_price": "¥1 200 000",
+            "last_bid": "¥1 791 000"
+          }
+        ],
+        "history_incomplete": true,
+        "history_missing": "11.09.2026",
+        "history_note": "missing dates before 11.09.2026",
+        "raw_flags": [
+          "graded R, accident repair recorded",
+          "grade changed between auctions, per banzai24",
+          "auction house changed, per banzai24",
+          "offered 4 times before"
+        ],
+        "flag_level": "high",
+        "flag_grades": [
+          "R",
+          "R",
+          "R",
+          "R",
+          "R"
+        ],
+        "recall": "https://www.toyota.co.jp/recall-search/dc/search",
+        "path": [
+          "TOYOTA",
+          "HARRIER"
+        ],
+        "vin": "MXUA80-01***78"
+      }
+    },
+    "sheet": {
+      "done": true,
+      "data": {
+        "sheet_read": true,
+        "sheet_error": "",
+        "sheet_findings": {
+          "model_type": "6BA-MXUA80",
+          "chassis_digits": "0116678",
+          "trim": "Z Leather Package",
+          "first_registration": "{'year': 2024, 'month': 4, 'era_assumed': 'Reiwa (R6)'}",
+          "inspection_until": "none",
+          "mileage_km": "19695",
+          "grade": "R",
+          "grade_overall": "R",
+          "interior_grade": "B",
+          "exterior_grade": "C",
+          "colour": "クロ (μαύρο)",
+          "colour_code": "219",
+          "use_history": "private",
+          "equipment": [
+            "PS",
+            "PW",
+            "ABS",
+            "エアB (αερόσακος)",
+            "AW (ζάντες αλουμινίου)",
+            "SR (ηλιοροφή)",
+            "ナビ (navigation)",
+            "TV",
+            "カワ (δέρμα)",
+            "12.3インチディスプレイオーディオ (οθόνη 12.3 ιντσών)",
+            "パノラミックビューモニター (πανοραμική κάμερα)",
+            "パノラマルーフ (πανοραμική οροφή)",
+            "ブラックレザー (μαύρο δέρμα)",
+            "デジタルインナーミラー (ψηφιακός εσωτερικός καθρέφτης)",
+            "パワーバックドア (ηλεκτρικό πορτ-μπαγκάζ)",
+            "ETC"
+          ],
+          "missing_items": [],
+          "marks": [
+            {
+              "panel": "μπροστινός προφυλακτήρας",
+              "side": "μπροστά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "καπό",
+              "side": "μπροστά",
+              "code": "W3",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "καπό",
+              "side": "μπροστά",
+              "code": "ダッチャク",
+              "meaning": "βγήκε και ξαναμπήκε"
+            },
+            {
+              "panel": "μπροστινό φτερό",
+              "side": "αριστερά",
+              "code": "XX",
+              "meaning": "αλλαγμένο"
+            },
+            {
+              "panel": "μπροστινό φτερό",
+              "side": "δεξιά",
+              "code": "XX",
+              "meaning": "αλλαγμένο"
+            },
+            {
+              "panel": "πόρτα (μπροστά ή πίσω: δυσανάγνωστο)",
+              "side": "αριστερά",
+              "code": "W2",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "μπροστινή πόρτα",
+              "side": "δεξιά",
+              "code": "W2",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "πίσω πόρτα",
+              "side": "δεξιά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "πίσω φτερό",
+              "side": "δεξιά",
+              "code": "W2",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "πορτ-μπαγκάζ",
+              "side": "πίσω",
+              "code": "ダッチャク",
+              "meaning": "βγήκε και ξαναμπήκε"
+            },
+            {
+              "panel": "πίσω προφυλακτήρας",
+              "side": "πίσω αριστερά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "πίσω προφυλακτήρας",
+              "side": "πίσω δεξιά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "ρόδα μπροστά",
+              "side": "δεξιά",
+              "code": "3",
+              "meaning": "Το φύλλο δεν γράφει τι μετρά."
+            },
+            {
+              "panel": "ρόδα πίσω",
+              "side": "αριστερά",
+              "code": "5",
+              "meaning": "Το φύλλο δεν γράφει τι μετρά."
+            },
+            {
+              "panel": "ρόδα πίσω",
+              "side": "δεξιά",
+              "code": "3",
+              "meaning": "Το φύλλο δεν γράφει τι μετρά."
+            }
+          ],
+          "repaint_or_repair": [
+            {
+              "sign": "R (βαθμός)",
+              "where": "βαθμός: επισκευασμένο από ατύχημα"
+            },
+            {
+              "sign": "XX",
+              "where": "μετώπη ψυγείου"
+            },
+            {
+              "sign": "XX",
+              "where": "δεξιά μπροστά, «インパネ» (ποιο κομμάτι: δυσανάγνωστο)"
+            },
+            {
+              "sign": "修正歪",
+              "where": "μπροστινό δεξί σασί"
+            },
+            {
+              "sign": "歪",
+              "where": "δεξιά μπροστινή κολόνα"
+            },
+            {
+              "sign": "歪",
+              "where": "αριστερή μεσαία κολόνα"
+            },
+            {
+              "sign": "XX",
+              "where": "αριστερό μπροστινό φτερό"
+            },
+            {
+              "sign": "XX",
+              "where": "δεξί μπροστινό φτερό"
+            },
+            {
+              "sign": "W3",
+              "where": "καπό"
+            },
+            {
+              "sign": "W2",
+              "where": "αριστερή πόρτα (μπροστά ή πίσω: δυσανάγνωστο)"
+            },
+            {
+              "sign": "W2",
+              "where": "δεξιά μπροστινή πόρτα"
+            },
+            {
+              "sign": "W2",
+              "where": "δεξί πίσω φτερό"
+            },
+            {
+              "sign": "W2",
+              "where": "γραπτή σημείωση, χωρίς θέση"
+            },
+            {
+              "sign": "ダッチャク",
+              "where": "καπό"
+            },
+            {
+              "sign": "ダッチャク",
+              "where": "πορτ-μπαγκάζ"
+            }
+          ],
+          "hazards": [
+            {
+              "sign": "修正歪 (骨格修正)",
+              "where": "μπροστινό δεξί σασί"
+            }
+          ],
+          "notes": [
+            {
+              "japanese": "社外マフラー？",
+              "greek": "Μη γνήσια εξάτμιση; Το φύλλο βάζει ερωτηματικό."
+            },
+            {
+              "japanese": "コアサポートXX",
+              "greek": "Μετώπη ψυγείου: αλλαγμένη."
+            },
+            {
+              "japanese": "右FインパネXX",
+              "greek": "Δεξιά μπροστά: αλλαγμένο κομμάτι. Ποιο κομμάτι: δυσανάγνωστο."
+            },
+            {
+              "japanese": "右Fサイドメンバー修正歪",
+              "greek": "Μπροστινό δεξί σασί: έχει επισκευή και στράβωμα."
+            },
+            {
+              "japanese": "右Fピラー歪",
+              "greek": "Δεξιά μπροστινή κολόνα: στραβή."
+            },
+            {
+              "japanese": "左センターピラー歪",
+              "greek": "Αριστερή μεσαία κολόνα: στραβή."
+            },
+            {
+              "japanese": "キズ E W2 スリキズ",
+              "greek": "Γρατζουνιές, μικρά βαθουλώματα, σημάδια επισκευής, γδαρσίματα."
+            },
+            {
+              "japanese": "ホイーハガリキズ",
+              "greek": "Ζάντες: ξεφλούδισμα και γρατζουνιές."
+            },
+            {
+              "japanese": "Dミラー キズ",
+              "greek": "Καθρέφτης πόρτας: γρατζουνιά."
+            },
+            {
+              "japanese": "横スベリランプ点灯",
+              "greek": "Ανάβει η λυχνία ολίσθησης."
+            },
+            {
+              "japanese": "ヘッドランプシステム故障表示",
+              "greek": "Δείχνει βλάβη στο σύστημα των προβολέων."
+            },
+            {
+              "japanese": "FW 飛石",
+              "greek": "Πετριά στο παρμπρίζ."
+            },
+            {
+              "japanese": "内装 キズ・汚レ・スレ",
+              "greek": "Εσωτερικό: γρατζουνιές, βρωμιά και φθορά."
+            }
+          ],
+          "damage": [
+            {
+              "panel": "μπροστινός προφυλακτήρας",
+              "side": "μπροστά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "καπό",
+              "side": "μπροστά",
+              "code": "W3",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "καπό",
+              "side": "μπροστά",
+              "code": "ダッチャク",
+              "meaning": "βγήκε και ξαναμπήκε"
+            },
+            {
+              "panel": "μπροστινό φτερό",
+              "side": "αριστερά",
+              "code": "XX",
+              "meaning": "αλλαγμένο"
+            },
+            {
+              "panel": "μπροστινό φτερό",
+              "side": "δεξιά",
+              "code": "XX",
+              "meaning": "αλλαγμένο"
+            },
+            {
+              "panel": "πόρτα (μπροστά ή πίσω: δυσανάγνωστο)",
+              "side": "αριστερά",
+              "code": "W2",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "μπροστινή πόρτα",
+              "side": "δεξιά",
+              "code": "W2",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "πίσω πόρτα",
+              "side": "δεξιά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "πίσω φτερό",
+              "side": "δεξιά",
+              "code": "W2",
+              "meaning": "σημάδι επισκευής"
+            },
+            {
+              "panel": "πορτ-μπαγκάζ",
+              "side": "πίσω",
+              "code": "ダッチャク",
+              "meaning": "βγήκε και ξαναμπήκε"
+            },
+            {
+              "panel": "πίσω προφυλακτήρας",
+              "side": "πίσω αριστερά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "πίσω προφυλακτήρας",
+              "side": "πίσω δεξιά",
+              "code": "A1",
+              "meaning": "γρατζουνιά"
+            },
+            {
+              "panel": "ρόδα μπροστά",
+              "side": "δεξιά",
+              "code": "3",
+              "meaning": "Το φύλλο δεν γράφει τι μετρά."
+            },
+            {
+              "panel": "ρόδα πίσω",
+              "side": "αριστερά",
+              "code": "5",
+              "meaning": "Το φύλλο δεν γράφει τι μετρά."
+            },
+            {
+              "panel": "ρόδα πίσω",
+              "side": "δεξιά",
+              "code": "3",
+              "meaning": "Το φύλλο δεν γράφει τι μετρά."
+            }
+          ],
+          "repairs": [
+            {
+              "sign": "R (βαθμός)",
+              "where": "βαθμός: επισκευασμένο από ατύχημα"
+            },
+            {
+              "sign": "XX",
+              "where": "μετώπη ψυγείου"
+            },
+            {
+              "sign": "XX",
+              "where": "δεξιά μπροστά, «インパネ» (ποιο κομμάτι: δυσανάγνωστο)"
+            },
+            {
+              "sign": "修正歪",
+              "where": "μπροστινό δεξί σασί"
+            },
+            {
+              "sign": "歪",
+              "where": "δεξιά μπροστινή κολόνα"
+            },
+            {
+              "sign": "歪",
+              "where": "αριστερή μεσαία κολόνα"
+            },
+            {
+              "sign": "XX",
+              "where": "αριστερό μπροστινό φτερό"
+            },
+            {
+              "sign": "XX",
+              "where": "δεξί μπροστινό φτερό"
+            },
+            {
+              "sign": "W3",
+              "where": "καπό"
+            },
+            {
+              "sign": "W2",
+              "where": "αριστερή πόρτα (μπροστά ή πίσω: δυσανάγνωστο)"
+            },
+            {
+              "sign": "W2",
+              "where": "δεξιά μπροστινή πόρτα"
+            },
+            {
+              "sign": "W2",
+              "where": "δεξί πίσω φτερό"
+            },
+            {
+              "sign": "W2",
+              "where": "γραπτή σημείωση, χωρίς θέση"
+            },
+            {
+              "sign": "ダッチャク",
+              "where": "καπό"
+            },
+            {
+              "sign": "ダッチャク",
+              "where": "πορτ-μπαγκάζ"
+            }
+          ]
+        },
+        "chassis": "MXUA80-0116678",
+        "score": null,
+        "yen": null,
+        "eur": null,
+        "chassis_mismatch": false,
+        "model_type": "6BA-MXUA80",
+        "model_mismatch": false,
+        "recall": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=MXUA80&FRAME_NO=0116678"
+      }
+    },
+    "checks": {
+      "done": true,
+      "data": {
+        "checks": [
+          {
+            "id": "maker_recall",
+            "status": "done",
+            "outcome": "found",
+            "number": "MXUA80-0116678",
+            "href": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=MXUA80&FRAME_NO=0116678"
+          },
+          {
+            "id": "model_recall",
+            "status": "failed",
+            "outcome": "failed",
+            "fact": "",
+            "href": ""
+          },
+          {
+            "id": "chassis_web",
+            "status": "done",
+            "outcome": "none",
+            "fact": "",
+            "official": false,
+            "href": "https://www.sbimotor.com/en/cars/TOYOTA/HARRIER/430922847"
+          },
+          {
+            "id": "photos",
+            "status": "failed",
+            "href": ""
+          },
+          {
+            "id": "earlier",
+            "status": "failed",
+            "href": "https://banzai24.com/en/car/JP/01a2afe3-f82d-75cf-bc3c-6071f288f195"
+          },
+          {
+            "id": "mileage",
+            "status": "impossible",
+            "href": ""
+          },
+          {
+            "id": "paid_history",
+            "status": "impossible",
+            "number": "MXUA80-0116678",
+            "href": ""
+          }
+        ]
+      }
+    },
+    "judgment": {
+      "done": true,
+      "data": {
+        "title": "TOYOTA HARRIER, Z LEATHER PACKAGE",
+        "title_fixed": false,
+        "verdict_key": "avoid",
+        "verdict_reason_el": "Στραβό σασί και δύο στραβές κολόνες.",
+        "story_el": "Harrier Z Leather Package του 04/2024, επισκευασμένο από ατύχημα, με στραβό σασί μπροστά δεξιά και στραβές κολόνες. Βγήκε 4 φορές στο JU Saitama τον 12/2026 και δεν πουλήθηκε καμία.",
+        "items": [
+          {
+            "fact": "frame",
+            "level": "danger",
+            "text_el": "Στραβό μπροστινό δεξί σασί μετά από επισκευή. Στραβή δεξιά μπροστινή και αριστερή μεσαία κολόνα.",
+            "means_el": "Θέλει μέτρηση σασί και πιθανόν νέα επισκευή στον σκελετό. Στη μεταπώληση πρέπει να δηλώσεις το ατύχημα.",
+            "evidence": [
+              {
+                "type": "sheet",
+                "ref": "βαθμός",
+                "quote": "R"
+              },
+              {
+                "type": "sheet",
+                "ref": "",
+                "quote": "右Fサイドメンバー修正歪"
+              },
+              {
+                "type": "sheet",
+                "ref": "",
+                "quote": "右Fピラー歪"
+              },
+              {
+                "type": "sheet",
+                "ref": "",
+                "quote": "左センターピラー歪"
+              }
+            ]
+          },
+          {
+            "fact": "fault",
+            "level": "danger",
+            "text_el": "Δείχνει βλάβη στο σύστημα των προβολέων.",
+            "means_el": "Θέλει διάγνωση. Αν χάλασε προβολέας ή μονάδα, πληρώνεις ανταλλακτικό.",
+            "evidence": [
+              {
+                "type": "sheet",
+                "ref": "",
+                "quote": "ヘッドランプシステム故障表示"
+              }
+            ]
+          },
+          {
+            "fact": "fault",
+            "level": "danger",
+            "text_el": "Ανάβει η λυχνία ολίσθησης.",
+            "means_el": "Το σύστημα ευστάθειας μπορεί να μη δουλεύει. Θέλει διάγνωση πριν βγει στον δρόμο.",
+            "evidence": [
+              {
+                "type": "sheet",
+                "ref": "",
+                "quote": "横スベリランプ点灯"
+              }
+            ]
+          },
+          {
+            "fact": "history",
+            "level": "check",
+            "text_el": "Βγήκε 4 φορές από 01/12/2026 μέχρι 22/12/2026. Δεν πουλήθηκε καμία.",
+            "means_el": "Ρώτα τον οίκο δημοπρασιών γιατί έμεινε. Λείπουν οι ημερομηνίες πριν από 11/09/2026.",
+            "evidence": [
+              {
+                "type": "history",
+                "ref": "JU Saitama",
+                "quote": "01.12.2026, 08.12.2026, 15.12.2026, 22.12.2026"
+              }
+            ]
+          },
+          {
+            "fact": "recall",
+            "level": "check",
+            "text_el": "Η Toyota έχει ανάκληση για αυτόν τον αριθμό πλαισίου.",
+            "means_el": "Δες στη σελίδα της Toyota ποιο κομμάτι αφορά και αν έγινε η δουλειά. Ο έλεγχος ανάκλησης για το μοντέλο δεν ολοκληρώθηκε.",
+            "evidence": [
+              {
+                "type": "toyota",
+                "ref": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=MXUA80&FRAME_NO=0116678",
+                "quote": "Βρέθηκε ανάκληση για MXUA80-0116678. Επίσημη πηγή."
+              }
+            ]
+          },
+          {
+            "fact": "cost",
+            "level": "cost",
+            "text_el": "Πετριά στο παρμπρίζ. Ξεφλουδισμένες ζάντες. Γρατζουνιές στους δύο προφυλακτήρες.",
+            "means_el": "Πληρώνεις επισκευή ή αλλαγή στο παρμπρίζ, φτιάξιμο στις ζάντες και βαφή στους προφυλακτήρες.",
+            "evidence": [
+              {
+                "type": "sheet",
+                "ref": "",
+                "quote": "FW 飛石"
+              },
+              {
+                "type": "sheet",
+                "ref": "",
+                "quote": "ホイーハガリキズ"
+              },
+              {
+                "type": "sheet",
+                "ref": "μπροστινός προφυλακτήρας",
+                "quote": "A1"
+              },
+              {
+                "type": "sheet",
+                "ref": "πίσω προφυλακτήρας",
+                "quote": "A1"
+              }
+            ]
+          },
+          {
+            "fact": "good",
+            "level": "good",
+            "text_el": "Μόνο 19.695 χλμ. Έχει πανοραμική οροφή και πανοραμική κάμερα.",
+            "means_el": "Αυτά τα ζητά ο πελάτης, αλλά δεν καλύπτουν τη ζημιά στον σκελετό. Τα χιλιόμετρα ελέγχονται μόνο με τα χαρτιά, μετά την αγορά.",
+            "evidence": [
+              {
+                "type": "sheet",
+                "ref": "χιλιόμετρα",
+                "quote": "19695"
+              },
+              {
+                "type": "sheet",
+                "ref": "εξοπλισμός",
+                "quote": "パノラマルーフ"
+              },
+              {
+                "type": "sheet",
+                "ref": "εξοπλισμός",
+                "quote": "パノラミックビューモニター"
+              }
+            ]
+          }
+        ],
+        "by_hand": [
+          {
+            "text_el": "Αλλαγμένο κομμάτι δεξιά μπροστά, «右FインパネXX»: δυσανάγνωστο. Ρώτα τον οίκο ποιο κομμάτι άλλαξε και αν είναι του σκελετού."
+          },
+          {
+            "text_el": "Εξάτμιση: το φύλλο βάζει ερωτηματικό αν είναι γνήσια. Ζήτα φωτογραφία από κάτω και ρώτα αν υπάρχει η γνήσια."
+          },
+          {
+            "text_el": "Ρόδες: το φύλλο γράφει 3 μπροστά δεξιά, 5 πίσω αριστερά και 3 πίσω δεξιά. Ρώτα τι μετρούν και τι γράφει για την μπροστινή αριστερή."
+          }
+        ],
+        "sheet_text_el": {
+          "exterior": "Αλλαγμένα και τα δύο μπροστινά φτερά. Σημάδια επισκευής σε καπό, δύο πόρτες και δεξί πίσω φτερό.",
+          "interior": "Βαθμός εσωτερικού B. Έχει γρατζουνιές, βρωμιά και φθορά.",
+          "missing": "Τίποτα.",
+          "equipment": "Μαύρο δέρμα, οθόνη 12,3 ιντσών με navigation και ψηφιακός εσωτερικός καθρέφτης. Έχει και ηλεκτρικό πορτ-μπαγκάζ."
+        },
+        "sheet_notes": [
+          {
+            "note": "社外マフラー？",
+            "part": "εξάτμιση",
+            "mark": "社外",
+            "means_el": "Μη γνήσια, με ερωτηματικό."
+          },
+          {
+            "note": "コアサポートXX",
+            "part": "μετώπη ψυγείου",
+            "mark": "XX",
+            "means_el": "Αλλαγμένη."
+          },
+          {
+            "note": "右FインパネXX",
+            "part": "δεξιά μπροστά, κομμάτι δυσανάγνωστο",
+            "mark": "XX",
+            "means_el": "Αλλαγμένο."
+          },
+          {
+            "note": "右Fサイドメンバー修正歪",
+            "part": "μπροστινό δεξί σασί",
+            "mark": "修正歪",
+            "means_el": "Επισκευασμένο και στραβό."
+          },
+          {
+            "note": "右Fピラー歪",
+            "part": "δεξιά μπροστινή κολόνα",
+            "mark": "歪",
+            "means_el": "Στραβή."
+          },
+          {
+            "note": "左センターピラー歪",
+            "part": "αριστερή μεσαία κολόνα",
+            "mark": "歪",
+            "means_el": "Στραβή."
+          },
+          {
+            "note": "キズ E W2 スリキズ",
+            "part": "αμάξωμα, χωρίς θέση",
+            "mark": "キズ E W2 スリキズ",
+            "means_el": "Γρατζουνιές, μικρά βαθουλώματα, σημάδια επισκευής και γδαρσίματα."
+          },
+          {
+            "note": "ホイーハガリキズ",
+            "part": "ζάντες",
+            "mark": "ハガリキズ",
+            "means_el": "Ξεφλούδισμα και γρατζουνιές."
+          },
+          {
+            "note": "Dミラー キズ",
+            "part": "καθρέφτης πόρτας",
+            "mark": "キズ",
+            "means_el": "Γρατζουνιά."
+          },
+          {
+            "note": "横スベリランプ点灯",
+            "part": "λυχνία ολίσθησης",
+            "mark": "点灯",
+            "means_el": "Μένει αναμμένη."
+          },
+          {
+            "note": "ヘッドランプシステム故障表示",
+            "part": "σύστημα προβολέων",
+            "mark": "故障表示",
+            "means_el": "Δείχνει βλάβη."
+          },
+          {
+            "note": "FW 飛石",
+            "part": "παρμπρίζ",
+            "mark": "飛石",
+            "means_el": "Πετριά."
+          },
+          {
+            "note": "内装 キズ・汚レ・スレ",
+            "part": "εσωτερικό",
+            "mark": "キズ・汚レ・スレ",
+            "means_el": "Γρατζουνιές, βρωμιά και φθορά."
+          }
+        ],
+        "photo_mismatch": false,
+        "photo_damage": [],
+        "photos_checked": true,
+        "removed_claims": 0,
+        "checks": [
+          {
+            "id": "maker_recall",
+            "status": "done",
+            "outcome": "found",
+            "number": "MXUA80-0116678",
+            "href": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=MXUA80&FRAME_NO=0116678"
+          },
+          {
+            "id": "model_recall",
+            "status": "failed",
+            "outcome": "failed",
+            "fact": "",
+            "href": ""
+          },
+          {
+            "id": "chassis_web",
+            "status": "done",
+            "outcome": "none",
+            "fact": "",
+            "official": false,
+            "href": "https://www.sbimotor.com/en/cars/TOYOTA/HARRIER/430922847"
+          },
+          {
+            "id": "photos",
+            "status": "done",
+            "href": "",
+            "colour_mismatch": false,
+            "damage": []
+          },
+          {
+            "id": "earlier",
+            "status": "failed",
+            "href": "https://banzai24.com/en/car/JP/01a2afe3-f82d-75cf-bc3c-6071f288f195"
+          },
+          {
+            "id": "mileage",
+            "status": "impossible",
+            "href": ""
+          },
+          {
+            "id": "paid_history",
+            "status": "impossible",
+            "number": "MXUA80-0116678",
+            "href": ""
+          }
+        ]
+      }
+    }
+  }
+}

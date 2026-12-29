@@ -1,5 +1,5 @@
 """One data layer for the LotCheck front end. Search, ranking, favourites, and the Full check use live pages. Other screens still use sample data."""
-import hashlib, json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
+import hashlib, json, math, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -1353,22 +1353,6 @@ def _checked_flags(raw_flags, rows):
     return grade_flags + changes + [flag for flag in kept if flag not in grade_flags]
 
 
-def _checked_code_flags(saved, raw_flags):
-    """Saved code flags without the change flags that the rows do not support."""
-    grade_changed = any(flag.startswith(("grade changed", "grade went")) for flag in raw_flags)
-    out = []
-    for item in saved or []:
-        if item.get("joined_grade") and not grade_changed:
-            item = dict(item, joined_grade=False)
-        flag = str(item.get("flag") or "")
-        if item.get("kind") == "history" and flag.startswith(CHANGE_FLAGS):
-            kind = next(name for name in CHANGE_FLAGS if flag.startswith(name))
-            if not any(known.startswith(kind) for known in raw_flags):
-                continue
-        out.append(item)
-    return out
-
-
 def _history_present(saved, page, lang="el"):
     words = _words()
     earlier = list(saved.get("earlier") or [])
@@ -1642,11 +1626,8 @@ def _verify_evidence_item(item, row):
     return None
 
 
-def _legacy_claim(item):
-    return isinstance(item, dict) and not item.get("evidence") and not item.get("means_el") and not item.get("sources")
-
-
 def _verify_claim(item, row):
+    """The checked sources and the meaning of a claim. None when a piece of evidence is missing or not in the data."""
     if not isinstance(item, dict):
         return None
     evidence = item.get("evidence")
@@ -1658,14 +1639,12 @@ def _verify_claim(item, row):
         if not ok:
             return None
         shown.append(ok)
+    if all(piece["type"] == "rule" for piece in shown):
+        return None
     means = _plain(item.get("means_el") or item.get("meaning") or "")
-    if not means or _has_price(means):
+    if _has_price(means):
         return None
     return shown, means
-
-
-def _page_corpus_row(row):
-    return row
 
 
 def _json_object(text):
@@ -1949,34 +1928,69 @@ def _km(text):
     return int(digits) if digits else None
 
 
-def _flag_fact(item):
-    title = (item.get("title_el") or "").lower()
-    text = (item.get("text_el") or "").lower()
-    blob = title + " " + text
-    if any(word in blob for word in ("\u03c0\u03c1\u03bf\u03c3\u03c6\u03ad\u03c1\u03b8\u03b7\u03ba\u03b5", "offered ", "\u03c0\u03c1\u03bf\u03b7\u03b3\u03bf\u03cd\u03bc\u03b5\u03bd\u03b5\u03c2 \u03b4\u03b7\u03bc\u03bf\u03c0\u03c1\u03b1\u03c3\u03af\u03b5\u03c2", "earlier auctions were found", "earlier auction")):
-        if any(word in blob for word in ("\u03bb\u03b5\u03af\u03c0\u03bf\u03c5\u03bd", "missing", "\u03b4\u03b5\u03bd \u03bf\u03bb\u03bf\u03ba\u03bb\u03b7\u03c1", "incomplete", "\u03c0\u03c1\u03ce\u03c4\u03b7 \u03c6\u03bf\u03c1\u03ac", "first auction", "first time")):
-            return "earlier-status:" + re.sub(r"\W+", "", text)
-        return "earlier-count"
-    return re.sub(r"\W+", "", blob)
-
-
-def _merge_flags(flags):
-    out = []
-    seen = []
-    for item in flags:
-        if not item or not (item.get("text_el") or item.get("title_el") or item.get("text") or item.get("title") or item.get("text_en") or item.get("title_en")):
-            continue
-        fact = _flag_fact(item)
-        if fact in seen:
-            continue
-        seen.append(fact)
-        out.append(item)
-    return out
-
-
 def _title_flag(item):
     blob = ((item.get("title_el") or "") + " " + (item.get("text_el") or "") + " " + (item.get("title") or "") + " " + (item.get("text") or "") + " " + (item.get("title_en") or "") + " " + (item.get("text_en") or "")).lower()
     return any(word in blob for word in ("\u03c4\u03af\u03c4\u03bb", "title", "trim", "\u03ad\u03ba\u03b4\u03bf\u03c3\u03b7 \u03c4\u03b7\u03c2 \u03c3\u03b5\u03bb\u03af\u03b4\u03b1\u03c2", "page title"))
+
+
+FACTS = ("frame", "chassis", "hazard", "grade", "grade_change", "history", "house", "start_price", "mileage", "use", "fault", "recall", "cost", "good")
+MODEL_FACTS = ("frame", "chassis", "hazard", "grade", "history", "mileage", "use", "fault", "recall", "cost", "good")
+MANY_FACTS = ("hazard", "fault", "cost", "good")
+LEVELS = ("danger", "check", "cost", "good")
+OLD_TAGS = {"price_down": ("cost", "check"), "repair_cost": ("cost", "cost"), "plus": ("good", "good"), "risk": ("fault", "check")}
+JAPANESE = "\u3005-\u3007\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f"
+HAZARD_WORDS = (("冠水", "hazard_flood"), ("雹", "hazard_hail"), ("火災", "hazard_fire"), ("改ざん", "hazard_meter_false"), ("メーター", "hazard_meter"), ("骨格", "hazard_frame"), ("修正", "hazard_frame"), ("歪", "hazard_frame"), ("錆", "hazard_rust"), ("サビ", "hazard_rust"), ("腐食", "hazard_rust"))
+
+
+def _bare(text):
+    """Lower case without accents, so one word matches in every form."""
+    parts = unicodedata.normalize("NFD", str(text or "").lower())
+    return "".join(char for char in parts if not unicodedata.combining(char))
+
+
+def _greek_claim(text, words):
+    """Japanese belongs to source lines. A single sign that stands alone stays, because the sentence is about it."""
+    text = re.sub(r"[%s]+\s*\(([^()%s]+)\)" % (JAPANESE, JAPANESE), r"\1", str(text or ""))
+    text = re.sub(r"«[^«»]*[%s][^«»]*»" % JAPANESE, words["unreadable"], text)
+    return re.sub(r"[A-Za-z0-9]*[%s]{2,}[A-Za-z0-9%s]*" % (JAPANESE, JAPANESE), words["unreadable"], text)
+
+
+def _old_fact(item):
+    """The fact of a saved claim that was made before the model named it."""
+    title = _bare(item.get("title_el") or item.get("title"))
+    text = _bare(_saved_greek(item, "text_el", "text"))
+    frame = ("\u03c3\u03ba\u03b5\u03bb\u03b5\u03c4", "\u03b4\u03bf\u03bc\u03b7", "\u03b4\u03bf\u03bc\u03b9\u03ba", "\u03c3\u03b1\u03c3\u03b9", "\u03ba\u03bf\u03bb\u03bf\u03bd", "\u03b1\u03c4\u03c5\u03c7\u03b7\u03bc", "\u03c7\u03c4\u03c5\u03c0\u03b7\u03bc", "\u03b5\u03c0\u03b9\u03c3\u03ba\u03b5\u03c5")
+    if title:
+        for fact, stems in (("recall", ("\u03b1\u03bd\u03b1\u03ba\u03bb\u03b7\u03c3",)), ("history", ("\u03b4\u03b7\u03bc\u03bf\u03c0\u03c1\u03b1\u03c3\u03b9", "\u03b1\u03c0\u03bf\u03c5\u03bb\u03b7\u03c4", "\u03b9\u03c3\u03c4\u03bf\u03c1\u03b9\u03ba")), ("grade", ("\u03b2\u03b1\u03b8\u03bc",)), ("frame", frame + ("\u03b2\u03b1\u03c6\u03b7",))):
+            if any(stem in title for stem in stems):
+                return fact
+        if "\u03c7\u03b9\u03bb\u03b9\u03bf\u03bc\u03b5\u03c4\u03c1" in title and "\u03b4\u03b9\u03b1\u03c6\u03bf\u03c1" in title:
+            return "mileage"
+        return "good" if item.get("level") == "good" else "fault"
+    if "\u03b1\u03bd\u03b1\u03ba\u03bb\u03b7\u03c3" in text:
+        return "recall"
+    if "\u03c0\u03b1\u03c1\u03bc\u03c0\u03c1\u03b9\u03b6" not in text and any(stem in text for stem in frame):
+        return "frame"
+    if any(stem in text for stem in ("\u03b4\u03b7\u03bc\u03bf\u03c0\u03c1\u03b1\u03c3\u03b9", "\u03b1\u03c0\u03bf\u03c4\u03c5\u03c7\u03b9", "\u03c0\u03bf\u03c5\u03bb\u03b7\u03b8\u03b7\u03ba\u03b5")):
+        return "history"
+    return OLD_TAGS.get(item.get("tag"), OLD_TAGS["risk"])[0]
+
+
+def _fact_level(item):
+    """The fact and the level of one claim, new or old."""
+    fact = str(item.get("fact") or "").strip().lower()
+    if fact not in MODEL_FACTS:
+        fact = _old_fact(item)
+    level = str(item.get("level") or OLD_TAGS.get(item.get("tag"), OLD_TAGS["risk"])[1]).strip().lower()
+    if level not in LEVELS:
+        level = "check"
+    if fact == "good":
+        level = "good"
+    elif fact == "cost" and item.get("fact"):
+        level = "cost"
+    elif level == "good" and fact in MANY_FACTS:
+        level = "check"
+    return fact, level
 
 
 def _repair_bits(findings):
@@ -2003,31 +2017,39 @@ def _frame_repair(findings):
 
 
 def _code_flag_data(row, findings):
+    """Every flag that code can compute from the saved facts. Nothing is cut here."""
     flags = []
+    raw_flags = [str(flag) for flag in row.get("raw_flags") or []]
     repairs = _repair_bits(findings)
-    grade_changed = any(str(flag).startswith("grade changed") or str(flag).startswith("grade went") for flag in row.get("raw_flags") or [])
+    sheet_grade = str(findings.get("grade") or "") if findings else ""
+    page_grade = str(row.get("grade") or "")
+    graded = next((flag for flag in raw_flags if flag.startswith("graded ")), "")
+    if not graded:
+        grade = next((value for value in (sheet_grade, page_grade) if _accident_grade(value)), "")
+        graded = "graded %s, accident repair recorded" % grade if grade else ""
+    if graded:
+        flags.append({"kind": "history", "level": "check", "flag": graded})
     if not findings:
         flags.append({"kind": "paint", "level": "check", "state": "unread"})
     elif repairs:
-        flags.append({"kind": "paint", "level": "danger", "state": "found", "repairs": repairs, "joined_grade": grade_changed})
+        flags.append({"kind": "paint", "level": "danger", "state": "found", "repairs": repairs})
     else:
         flags.append({"kind": "paint", "level": "good", "state": "none"})
-    sheet_grade = str(findings.get("grade") or "") if findings else ""
     frame = _frame_repair(findings) if findings else None
     if frame and re.fullmatch(r"\d+(?:\.\d+)?", sheet_grade or ""):
         flags.append({"kind": "grade_kind", "level": "danger", "grade": sheet_grade, "repair": frame})
+    earlier = row.get("earlier") or []
+    if earlier:
+        sold = sum(1 for item in earlier if item.get("sold"))
+        flags.append({"kind": "earlier", "level": "check", "state": "seen", "count": len(earlier), "sold": sold})
     if row.get("history_incomplete"):
         flags.append({"kind": "earlier", "level": "check", "state": "incomplete", "date": row.get("history_missing") or ""})
-    elif row.get("earlier"):
-        sold = sum(1 for item in row["earlier"] if item.get("sold"))
-        flags.append({"kind": "earlier", "level": "check", "state": "seen", "count": len(row["earlier"]), "sold": sold, "earlier": row["earlier"]})
-    else:
-        flags.append({"kind": "earlier", "level": "good" if not row.get("history_incomplete") else "check", "state": "first"})
+    elif not earlier:
+        flags.append({"kind": "earlier", "level": "good", "state": "first"})
     page_km = _km(row.get("mileage"))
     sheet_km = _km(findings.get("mileage_km")) if findings else None
     if page_km is not None and sheet_km is not None and abs(page_km - sheet_km) >= 1000:
         flags.append({"kind": "mileage", "level": "check", "sheet": str(findings.get("mileage_km")), "page": row.get("mileage") or ""})
-    page_grade = str(row.get("grade") or "")
     grades_differ = sheet_grade not in ("", "unreadable") and not _unread(sheet_grade) and page_grade and sheet_grade != page_grade
     if grades_differ and re.fullmatch(r"\d+(?:\.\d+)?", sheet_grade) and re.fullmatch(r"\d+(?:\.\d+)?", page_grade):
         grades_differ = float(sheet_grade) != float(page_grade)
@@ -2046,204 +2068,322 @@ def _code_flag_data(row, findings):
     if use and use not in ("unreadable", "private", "unknown") and any(word in use for word in ("rental", "taxi", "company", "business", "レンタカー", "事業")):
         flags.append({"kind": "use", "level": "check", "use": (findings or {}).get("use_history") or use})
     maker = next((item for item in row.get("checks") or [] if item.get("id") == "maker_recall"), None)
-    model = next((item for item in row.get("checks") or [] if item.get("id") == "model_recall"), None)
-    if maker and model and maker.get("outcome") == "found" and (model.get("outcome") == "found" or model.get("status") == "done"):
-        flags.append({"kind": "recall", "level": "check", "maker": maker, "model": model})
-    for flag in row.get("raw_flags") or []:
-        if len(flags) >= 5:
-            break
-        if str(flag).startswith("offered "):
-            continue
-        if grade_changed and repairs and (str(flag).startswith("grade changed") or str(flag).startswith("grade went")):
-            continue
-        flags.append({"kind": "history", "level": "check", "flag": flag})
-    chassis_flags = [item for item in flags if item.get("kind") == "chassis"]
-    paint_flags = [item for item in flags if item.get("kind") == "paint"]
-    earlier_flags = [item for item in flags if item.get("kind") == "earlier"]
-    hazard_flags = [item for item in flags if item.get("kind") in ("hazard", "use")]
-    rest = [item for item in flags if item.get("kind") not in ("chassis", "paint", "earlier", "hazard", "use")]
-    return (chassis_flags + paint_flags + earlier_flags + hazard_flags + rest)[:5]
+    if maker and maker.get("outcome") == "found":
+        flags.append({"kind": "recall", "level": "check", "number": maker.get("number") or "", "href": maker.get("href") or ""})
+    for flag in raw_flags:
+        if not flag.startswith(("graded ", "offered ")):
+            flags.append({"kind": "history", "level": "check", "flag": flag})
+    return flags
 
 
-def _claim_shell(level, title, text, means, sources, origin, kind=""):
-    return {
-        "level": level,
-        "title_el": title,
-        "text_el": text,
-        "means_el": means,
-        "sources": sources,
-        "origin": origin,
-        "kind": kind,
-    }
+def _claim_shell(fact, level, text, means, sources, kind):
+    return {"fact": fact, "level": level, "title_el": "", "text_el": text, "means_el": means, "sources": [item for item in sources if item], "origin": "code", "kind": kind}
+
+
+def _sources_of(row, *pieces):
+    """Checked source lines from (type, quote, part) pieces. An empty quote gives none."""
+    return [_verify_evidence_item({"type": piece[0], "quote": str(piece[1]), "ref": "".join(piece[2:])}, row) for piece in pieces if piece[1]]
+
+
+def _auction_source(row, box=""):
+    dates = " ".join(item.get("date") or "" for item in row.get("earlier") or []).strip()
+    return _sources_of(row, ("history", dates, box))
+
+
+def _hazard_label(sign):
+    return next((label for word, label in HAZARD_WORDS if word in sign), "")
 
 
 def _present_code_flag(item, words, lang, rows, row=None):
+    """One plain row for a flag that code computed, or None when its sentence cannot be filled."""
     row = row or {}
     kind = item.get("kind")
     level = item.get("level") or "check"
+    findings = row.get("sheet_findings") or {}
+    shell = lambda fact, text, means, sources: _claim_shell(fact, level, text, means, sources, kind)
     if kind == "paint":
-        state = item.get("state")
-        repairs = item.get("repairs") or _repair_bits(row.get("sheet_findings"))
-        if state == "found" and repairs:
-            first = repairs[0]
-            text = _fill(words["flag_paint_found"], sign=first.get("sign") or first.get("text") or "", where=first.get("where") or first.get("text") or "")
-            if len(repairs) > 1:
-                extra = ", ".join(part.get("text") or "" for part in repairs[1:] if part.get("text"))
-                if extra:
-                    text = text + " " + extra
-            if item.get("joined_grade"):
-                text = text + " " + words["history_grade_changed"]
-            quote = first.get("text") or first.get("sign") or ""
-            sources = [_verify_evidence_item({"type": "sheet", "quote": quote}, row)] if quote else []
-            sources = [part for part in sources if part]
-            if item.get("joined_grade"):
-                hist = next((flag for flag in row.get("raw_flags") or [] if str(flag).startswith("grade")), "")
-                if hist:
-                    sources.append({"type": "history", "tag": words["source_history"], "text": words["history_grade_changed"], "see": "history", "quote": words["history_grade_changed"]})
-            means = words["flag_paint_means_found"]
-        elif state == "none":
-            text = words["flag_paint_none_line"]
-            quote = ""
-            findings = row.get("sheet_findings") or {}
-            for key in ("grade", "grade_overall", "model_type"):
-                if findings.get(key):
-                    quote = str(findings.get(key))
-                    break
-            sources = [_verify_evidence_item({"type": "sheet", "quote": quote}, row)] if quote else []
-            sources = [part for part in sources if part]
-            means = words["flag_paint_means_none"]
-        else:
-            text = words["flag_paint_unread"]
-            sources = [{"type": "sheet", "tag": words["source_sheet"], "text": words["sheet_unread"], "see": "sheet", "quote": ""}]
-            means = words["flag_paint_means_unread"]
-        return _claim_shell(level, words["flag_paint"], text, means, sources, "code", kind)
+        repairs = item.get("repairs") or _repair_bits(findings)
+        if item.get("state") == "found" and repairs:
+            places = []
+            for part in repairs:
+                place = _greek_claim(part.get("where"), words)
+                if place and place not in places and not _bare(place).startswith("\u03b2\u03b1\u03b8\u03bc"):
+                    places.append(place)
+            text = _fill(words["flag_paint_found"], where=", ".join(places)) if places else words["flag_paint_found_plain"]
+            return shell("frame", text, words["flag_paint_means_found"], _sources_of(row, *(("sheet", part.get("sign") or part.get("text"), part.get("where") or "") for part in repairs)))
+        if item.get("state") == "none":
+            quote = next((findings[key] for key in ("grade", "grade_overall", "model_type") if findings.get(key)), "")
+            return shell("frame", words["flag_paint_none_line"], "", _sources_of(row, ("sheet", quote)))
+        source = {"type": "sheet", "tag": words["source_sheet"], "text": words["sheet_unread"], "see": "sheet", "quote": ""}
+        return shell("frame", words["flag_paint_unread"], words["flag_paint_means_unread"], [source])
     if kind == "earlier":
+        source = {"type": "history", "tag": words["source_history"], "text": words["history_first"], "see": "history", "quote": ""}
         if item.get("state") == "incomplete":
             date = item.get("date") or ""
-            text = words["history_missing"].replace("{date}", date) if date else words["history_incomplete"]
-            quote = date or text
-            means = words["flag_earlier_means_incomplete"]
-        elif item.get("state") == "seen":
-            count = item.get("count") or 0
-            sold = item.get("sold") or 0
-            unsold = max(0, int(count) - int(sold))
-            text = _fill(words["flag_earlier_seen"], count=count, unsold=unsold)
-            houses = []
-            dates = []
-            for part in item.get("earlier") or row.get("earlier") or []:
-                if part.get("date"):
-                    dates.append(part.get("date"))
-                if part.get("house"):
-                    houses.append(part.get("house"))
-            quote = " ".join(dates + houses) or str(count)
-            means = words["flag_earlier_means_seen"]
-        else:
-            text = words["history_first"]
-            quote = (row.get("history_missing") or "") or words["history_first"]
-            means = words["flag_earlier_means_first"]
-        source = _verify_evidence_item({"type": "history", "quote": quote}, row)
-        if not source:
-            source = {"type": "history", "tag": words["source_history"], "text": quote, "see": "history", "quote": quote}
-        return _claim_shell(level, words["flag_earlier"], text, means, [source], "code", kind)
+            text = _fill(words["history_missing"], date=date) if date else words["history_incomplete"]
+            return shell("history", text, "", _sources_of(row, ("history", date)) or [dict(source, text=text)])
+        if item.get("state") == "seen":
+            count = int(item.get("count") or 0)
+            unsold = max(0, count - int(item.get("sold") or 0))
+            if count == 1 or not unsold:
+                seen = _fill(words["history_offered_one" if count == 1 else "history_offered_many"], count=count)
+                text = seen + ", " + words["check_unsold" if unsold else "check_sold"] + "."
+            else:
+                text = _fill(words["flag_earlier_seen"], count=count, unsold=unsold)
+            return shell("history", text, words["flag_earlier_means_seen"] if unsold else "", _auction_source(row))
+        return shell("history", words["history_first"], words["flag_earlier_means_first"], [source])
     if kind == "mileage":
-        text = words["flag_mileage_diff"].replace("{sheet}", str(item.get("sheet") or "")).replace("{page}", item.get("page") or "")
-        sources = []
-        sheet_src = _verify_evidence_item({"type": "sheet", "quote": str(item.get("sheet") or "")}, row)
-        page_src = _verify_evidence_item({"type": "page", "quote": str(item.get("page") or "")}, row)
-        if sheet_src:
-            sources.append(sheet_src)
-        if page_src:
-            sources.append(page_src)
-        return _claim_shell(level, words["flag_mileage"], text, words["flag_mileage_means"], sources, "code", kind)
+        text = _fill(words["flag_mileage_diff"], sheet=item.get("sheet") or "", page=item.get("page") or "")
+        return shell("mileage", text, words["flag_mileage_means"], _sources_of(row, ("sheet", item.get("sheet")), ("page", item.get("page"))))
     if kind == "grade":
-        text = words["flag_grade_diff"].replace("{sheet}", str(item.get("sheet") or "")).replace("{page}", item.get("page") or "")
-        sources = []
-        sheet_src = _verify_evidence_item({"type": "sheet", "quote": str(item.get("sheet") or "")}, row)
-        page_src = _verify_evidence_item({"type": "page", "quote": str(item.get("page") or "")}, row)
-        if sheet_src:
-            sources.append(sheet_src)
-        if page_src:
-            sources.append(page_src)
-        return _claim_shell(level, words["flag_grade"], text, words["flag_grade_means"], sources, "code", kind)
+        text = _fill(words["flag_grade_diff"], sheet=item.get("sheet") or "", page=item.get("page") or "")
+        return shell("grade", text, words["flag_grade_means"], _sources_of(row, ("sheet", item.get("sheet")), ("page", item.get("page"))))
     if kind == "chassis":
         text = words["flag_model_diff"] if item.get("state") == "model" else words["flag_chassis_diff"]
-        findings = row.get("sheet_findings") or {}
-        quote = str(findings.get("model_type") or findings.get("chassis_digits") or "")
-        sources = []
-        sheet_src = _verify_evidence_item({"type": "sheet", "quote": quote}, row) if quote else None
-        page_src = _verify_evidence_item({"type": "page", "quote": str(row.get("vin") or "")}, row) if row.get("vin") else None
-        if sheet_src:
-            sources.append(sheet_src)
-        if page_src:
-            sources.append(page_src)
-        return _claim_shell(level, words["flag_chassis"], text, words["flag_chassis_means"], sources, "code", kind)
+        return shell("chassis", text, words["flag_chassis_means"], _sources_of(row, ("sheet", findings.get("model_type") or findings.get("chassis_digits")), ("page", row.get("vin"))))
     if kind == "history":
-        text = _flag_text(item.get("flag") or "", rows, lang)
+        flag = str(item.get("flag") or "")
+        facts = (("graded ", "frame"), ("grade ", "grade_change"), ("auction house changed", "house"), ("start price cut", "start_price"))
+        fact = next((name for start, name in facts if flag.startswith(start)), "")
+        text = _flag_text(flag, rows, lang) if fact else ""
         if not text:
             return None
-        quote = ""
-        earlier = row.get("earlier") or []
-        if earlier:
-            quote = " ".join(part for part in ((earlier[0].get("date") or ""), (earlier[0].get("house") or "")) if part)
-        if not quote:
-            quote = row.get("history_missing") or (row.get("grade") or "")
-        source = _verify_evidence_item({"type": "history", "quote": quote}, row) if quote else None
-        if not source and row.get("grade"):
-            source = _verify_evidence_item({"type": "page", "quote": str(row.get("grade") or "")}, row)
-        if not source:
-            source = {"type": "rule", "tag": words["source_rule"], "text": text, "see": "history", "quote": text}
-        return _claim_shell(level, words["flag_history"], text, words["flag_history_means"], [source], "code", kind)
+        if fact == "frame":
+            grade = flag.split(",")[0].replace("graded ", "")
+            return shell(fact, text, "", _sources_of(row, ("sheet", findings.get("grade") if findings.get("grade") == grade else ""), ("page", row.get("grade")))[:1])
+        return shell(fact, text, "", _auction_source(row, words["sheet_grade"] if fact == "grade_change" else ""))
     if kind == "grade_kind":
         repair = item.get("repair") or {}
-        text = words["flag_grade_kind"]
-        sources = []
-        quote = repair.get("text") or repair.get("sign") or ""
-        sheet_src = _verify_evidence_item({"type": "sheet", "quote": quote}, row) if quote else None
-        rule_src = _verify_evidence_item({"type": "rule", "quote": str(item.get("grade") or "")}, row)
-        if sheet_src:
-            sources.append(sheet_src)
-        if rule_src:
-            sources.append(rule_src)
-        return _claim_shell(level, words["flag_grade"], text, words["flag_grade_kind_means"], sources, "code", kind)
+        return shell("grade", words["flag_grade_kind"], words["flag_grade_kind_means"], _sources_of(row, ("sheet", repair.get("sign") or repair.get("text")), ("sheet", item.get("grade"))))
     if kind == "recall":
-        maker = item.get("maker") or {}
-        model = item.get("model") or {}
-        text = words["check_recall_found"].replace("{number}", maker.get("number") or "")
-        sources = []
-        if maker.get("href"):
-            src = _verify_evidence_item({"type": "toyota", "ref": maker.get("href"), "quote": maker.get("href")}, row)
-            if src:
-                sources.append(src)
-        if model.get("href"):
-            src = _verify_evidence_item({"type": "web", "ref": model.get("href"), "quote": model.get("href")}, row)
-            if src:
-                sources.append(src)
-        return _claim_shell(level, words["check_maker_recall"], text, words["flag_history_means"], sources, "code", kind)
+        text = _fill(words["check_recall_found"], number=item.get("number") or "")
+        source = _verify_evidence_item({"type": "toyota", "ref": item.get("href"), "quote": _fill(words["source_search"], number=item.get("number") or "")}, row)
+        return shell("recall", text, "", [source])
     if kind == "hazard":
-        text = _fill(words["flag_hazard"], sign=item.get("sign") or "", where=item.get("where") or "")
-        quote = item.get("sign") or item.get("where") or ""
-        sources = [_verify_evidence_item({"type": "sheet", "quote": quote}, row)] if quote else []
-        sources = [part for part in sources if part]
-        if not sources:
-            sources = [{"type": "sheet", "tag": words["source_sheet"], "text": quote, "see": "sheet", "quote": quote}]
-        return _claim_shell(level, words["flag_hazard_title"], text, words["flag_hazard_means"], sources, "code", kind)
+        sign = item.get("sign") or ""
+        label = _hazard_label(sign)
+        name = words[label] if label else _greek_claim(sign, words)
+        place = _greek_claim(item.get("where"), words)
+        text = _fill(words["flag_hazard"], sign=name, where=place) if place else _fill(words["flag_hazard_plain"], sign=name)
+        return shell("frame" if label == "hazard_frame" else "hazard", text, "", _sources_of(row, ("sheet", sign or item.get("where"))))
     if kind == "use":
-        text = _fill(words["flag_use"], use=item.get("use") or "")
-        quote = str(item.get("use") or "")
-        sources = [_verify_evidence_item({"type": "sheet", "quote": quote}, row)] if quote else []
-        sources = [part for part in sources if part]
-        return _claim_shell(level, words["flag_use_title"], text, words["flag_use_means"], sources, "code", kind)
+        text = _fill(words["flag_use"], use=_use_text(item.get("use"), words))
+        return shell("use", text, words["flag_use_means"], _sources_of(row, ("sheet", item.get("use"))))
     return None
 
 
 def _code_flags(row, findings, words):
-    lang = "el"
     rows = _auction_rows(row.get("earlier"), row)
+    shown = [_present_code_flag(item, words, "el", rows, row) for item in _code_flag_data(row, findings)]
+    return [item for item in shown if item]
+
+
+def _model_claims(row, judgment, words):
+    """The saved claims of the model that pass the evidence check, and how many ever failed it."""
+    saved = judgment.get("items")
+    must_prove = saved is not None
+    if saved is None:
+        saved = (judgment.get("model_flags") or []) + (judgment.get("reasons") or [])
+        must_prove = any(isinstance(item, dict) and item.get("evidence") for item in saved)
     out = []
-    for item in _code_flag_data(row, findings):
-        shown = _present_code_flag(item, words, lang, rows, row)
-        if shown:
-            out.append(shown)
+    removed = int(judgment.get("removed_claims") or 0)
+    for item in saved:
+        if not isinstance(item, dict):
+            continue
+        text = _saved_greek(item, "text_el", "text")
+        means = _plain(item.get("means_el") or item.get("meaning"))
+        sources = []
+        if must_prove:
+            checked = _verify_claim(item, row)
+            if not checked:
+                removed += 1
+                continue
+            sources, means = checked
+        if not text:
+            continue
+        fact, level = _fact_level(item)
+        out.append({
+            "fact": fact,
+            "level": level,
+            "title_el": _greek_claim(_plain(item.get("title_el") or item.get("title")), words),
+            "text_el": _greek_claim(text, words),
+            "means_el": _greek_claim(means, words),
+            "sources": sources,
+            "origin": "model",
+            "kind": "",
+        })
+    return out, removed
+
+
+def _photo_claims(row, judgment, words, used):
+    """Damage in a photo that the sheet does not list, unless a claim already points at that photo."""
+    damage = [item for item in judgment.get("photo_damage") or [] if not isinstance(item, dict) or str(item.get("photo") or "") not in used]
+    text = _photo_damage_text(damage, words) if damage else ""
+    if not text:
+        return []
+    numbers = [str(item.get("photo") or "") for item in damage if isinstance(item, dict)]
+    sources = [_verify_evidence_item({"type": "photo", "ref": number, "quote": number}, row) for number in numbers if number]
+    return [_claim_shell("fault", "check", text, words["flag_photos_means"], sources, "photos")]
+
+
+def _join_claim(into, item):
+    """Put a second claim about the same fact in the row that already states it."""
+    for key in ("text_el", "means_el"):
+        left, right = into[key].strip(), item[key].strip()
+        if right and right not in left:
+            into[key] = (left + ("" if not left or left[-1] in ".;!" else ".") + " " + right).strip()
+    into["level"] = min(into["level"], item["level"], key=LEVELS.index)
+    into["sources"] = into["sources"] + item["sources"]
+
+
+def _quotes(item, kind):
+    return {source.get("quote") for source in item["sources"] if source.get("type") == kind and source.get("quote")}
+
+
+def _merge_facts(claims, code_rows):
+    """One row per fact. The model's text wins, and the order of its answer does not matter."""
+    out = []
+    find = lambda fact: next((row for row in out if row["fact"] == fact), None)
+    for item in sorted(claims, key=lambda row: (LEVELS.index(row["level"]), -len(row["sources"]), not row["title_el"], row["text_el"])):
+        many = item["fact"] in MANY_FACTS
+        same = None if many else find(item["fact"])
+        proof = _quotes(item, "sheet") | _quotes(item, "photo")
+        told = any(_same(item["text_el"], row["text_el"]) or (many and proof and row["fact"] in MANY_FACTS and proof <= _quotes(row, "sheet") | _quotes(row, "photo")) for row in out)
+        if told:
+            continue
+        if same:
+            _join_claim(same, item)
+        else:
+            out.append(dict(item))
+    for item in code_rows:
+        same = None if item["fact"] in MANY_FACTS else find(item["fact"])
+        if item["fact"] == "grade_change":
+            same = find("frame")
+            if same and same["level"] == "good":
+                same = None
+            if same and _quotes(same, "history"):
+                continue
+            if same:
+                level = same["level"]
+                _join_claim(same, item)
+                same["level"] = level
+                continue
+        if item["fact"] == "hazard":
+            signs = re.findall("[%s]{2,}" % JAPANESE, " ".join(_quotes(item, "sheet")))
+            if signs and any(sign in quote for sign in signs for row in out if row["origin"] == "model" for quote in _quotes(row, "sheet")):
+                continue
+        if same and same["origin"] == "model":
+            same["level"] = min(same["level"], item["level"], key=LEVELS.index)
+        elif same:
+            _join_claim(same, item)
+        else:
+            out.append(dict(item))
+    return sorted(out, key=lambda row: (row["level"] == "good", FACTS.index(row["fact"]), LEVELS.index(row["level"]), row["text_el"]))
+
+
+def _why_list(row, judgment, words):
+    """The numbered list of the report, heaviest fact first, and the number of claims without evidence."""
+    claims, removed = _model_claims(row, judgment, words)
+    used = {str(source.get("photo")) for item in claims for source in item["sources"] if source.get("photo")}
+    rows = _merge_facts(claims, _code_flags(row, row.get("sheet_findings"), words) + _photo_claims(row, judgment, words, used))
+    for item in rows:
+        item["sources"] = _source_lines(item["sources"], row, words)
+    return rows, removed
+
+
+def _use_text(value, words):
+    low = str(value or "").lower()
+    for label, marks in (("use_rental", ("rental", "レンタ")), ("use_company", ("company", "business", "taxi", "事業")), ("use_private", ("private", "自家用"))):
+        if any(mark in low for mark in marks):
+            return words[label]
+    return _greek_claim(value, words)
+
+
+def _mark_places(findings, sign):
+    """The places where the sheet reading has exactly this mark."""
+    places = []
+    for item in (findings.get("repaint_or_repair") or []) + (findings.get("hazards") or []) + (findings.get("marks") or []):
+        if isinstance(item, dict) and sign in (str(item.get("sign") or "").split(" (")[0], item.get("code")):
+            places.append(" ".join(str(item.get(key) or "") for key in ("where", "panel", "side")))
+    return places
+
+
+def _capital(text):
+    return text[:1].upper() + text[1:]
+
+
+def _sheet_line(source, row, words):
+    """Sheet evidence as (part, mark). A part that the reading does not give for that mark is left out."""
+    findings = row.get("sheet_findings") or {}
+    quote = source.get("quote") or ""
+    note = next((item for item in row.get("sheet_notes") or [] if item.get("note") == quote and item.get("part")), None)
+    if note:
+        return _capital(note["part"]), note["mark"]
+    text = quote
+    if quote == str(findings.get("use_history") or "") or quote.lower() in ("private", "rental", "company"):
+        text = _use_text(quote, words)
+    elif re.fullmatch(r"[\d\s.,]+(?:km)?", quote) and _km(quote) == _km(findings.get("mileage_km")):
+        text = "{:,}".format(_km(quote)).replace(",", ".") + " " + words["fact_km"]
+    part = str(source.get("ref") or "").strip(" :")
+    if not re.search("[\u0370-\u03ff\u1f00-\u1fff]", part) or re.search("[%s]" % JAPANESE, part) or _bare(part) in _bare(text):
+        return "", text
+    places = _mark_places(findings, quote)
+    asked = set(re.findall(r"\w+", _bare(part)))
+    if places and not any(asked <= set(re.findall(r"\w+", _bare(place))) for place in places):
+        return "", text
+    return _capital(part), text
+
+
+def _auction_line(quote, grades, row, words):
+    """The auctions that the evidence names, written from the saved rows: dates, house, result."""
+    dates = re.findall(r"\d{2}\.\d{2}\.\d{4}", quote)
+    named = [item for item in row.get("earlier") or [] if item.get("date") in dates]
+    if not named:
+        return quote
+    groups = []
+    for item in named:
+        end = " · ".join(part for part in (
+            item.get("house") or "",
+            _fill(words["fact_grade"], grade=item["grade"]) if grades and item.get("grade") else "",
+            words["check_sold"] if item.get("sold") else words["check_unsold"],
+        ) if part)
+        if groups and groups[-1][1] == end:
+            groups[-1][0].append(item["date"])
+        else:
+            groups.append(([item["date"]], end))
+    lines = []
+    for days, end in groups:
+        last = days[-1]
+        others = ", ".join(day[:5] if day[6:] == last[6:] else day for day in days[:-1])
+        lines.append(_join_and([others, last], words) + " · " + end)
+    return " | ".join(lines)
+
+
+def _source_lines(sources, row, words):
+    """One line per source. Sheet quotes share a line, and so do auctions."""
+    out = []
+    for kind in ("sheet", "history"):
+        same = [item for item in sources if item.get("type") == kind]
+        if not same:
+            continue
+        if kind == "history":
+            quote = " ".join(item.get("quote") or item.get("text") or "" for item in same)
+            grades = _bare(words["sheet_grade"])[:4] in _bare(quote + " ".join(item.get("ref") or "" for item in same))
+            text = _auction_line(quote, grades, row, words)
+        else:
+            text = ""
+            box = ""
+            for part, mark in dict.fromkeys(_sheet_line(item, row, words) for item in same):
+                text += (" · " if text else "") + (part + ": " if part and part != box else "") + mark
+                box = part
+            text = text or same[0].get("text") or ""
+        out.append(dict(same[0], text=text, quote=text, ref=""))
+    seen = set()
+    for item in sources:
+        key = (item.get("type"), item.get("href"), item.get("photo"), item.get("text"))
+        if item.get("type") not in ("sheet", "history") and key not in seen:
+            seen.add(key)
+            out.append(item)
     return out
 
 
@@ -2304,12 +2444,20 @@ def _absence_reason(text, tag):
     return any(word in low for word in ("\u03ba\u03b1\u03bc\u03af\u03b1", "\u03b4\u03b5\u03bd \u03c5\u03c0\u03ac\u03c1\u03c7\u03b5\u03b9", "\u03b4\u03b5\u03bd \u03b2\u03c1\u03ad\u03b8\u03b7\u03ba\u03b5", "\u03b4\u03b5\u03bd \u03b4\u03b9\u03b1\u03b2\u03ac\u03c3\u03c4", "\u03c7\u03c9\u03c1\u03af\u03c2 ", "no ", "none ", "nothing ", "without "))
 
 
-def _car_tokens(row, findings):
+def _part_stems(parts):
+    """Word beginnings that name a part of the car, without the words for a side."""
+    stems = {word[:max(3, min(5, len(word) - 1))] for part in parts for word in re.findall(r"\w+", _bare(part)) if len(word) >= 4}
+    return stems - {_bare(word) for word in ("\u03b4\u03b5\u03be\u03b9", "\u03b4\u03b5\u03be", "\u03b1\u03c1\u03b9\u03c3", "\u03b1\u03c1\u03b9\u03c3\u03c4", "\u03bc\u03c0\u03c1\u03bf", "\u03bc\u03c0\u03c1\u03bf\u03c3", "\u03c0\u03b9\u03c3", "\u03c0\u03b9\u03c3\u03c9", "\u03c0\u03bb\u03b1\u03b9")}
+
+
+def _car_tokens(row, findings, notes=()):
     tokens = []
     def add(value):
-        text = str(value or "").strip().lower()
+        text = _bare(value).strip()
         if len(text) >= 4 and text not in ("unreadable", "unknown"):
             tokens.append(text)
+    marks = (findings or {}).get("marks") or []
+    tokens.extend(_part_stems([item.get("part") for item in notes] + [item.get("panel") for item in marks if isinstance(item, dict)]))
     for key in ("title", "color", "grade", "year", "mileage"):
         add(row.get(key))
     if findings:
@@ -2322,7 +2470,6 @@ def _car_tokens(row, findings):
         for item in (findings.get("marks") or []) + (findings.get("repaint_or_repair") or []) + (findings.get("hazards") or []):
             if isinstance(item, dict):
                 add(item.get("panel"))
-                add(item.get("side"))
                 add(item.get("where"))
                 add(item.get("meaning_en"))
             else:
@@ -2340,8 +2487,22 @@ def _car_tokens(row, findings):
 
 
 def _specific_hand(text, tokens):
-    low = (text or "").lower()
+    low = _bare(text)
     return any(token in low for token in tokens)
+
+
+def _sheet_notes(answer, findings):
+    """The notes of the sheet as part, mark and meaning. Kept only when the note and its mark are on the sheet."""
+    known = [_norm(item.get("japanese")) for item in (findings or {}).get("notes") or [] if isinstance(item, dict)]
+    out = []
+    for item in answer.get("sheet_notes") or []:
+        if not isinstance(item, dict):
+            continue
+        note, mark = _norm(item.get("note")), _norm(item.get("mark"))
+        part, means = _greek_only(item, "part"), _greek_only(item, "means_el")
+        if note in known and mark and mark in note and means and not _has_price(part + " " + means):
+            out.append({"note": note, "part": part, "mark": mark, "means_el": means})
+    return out
 
 
 def _greek_only(item, el_key, fallback=""):
@@ -2472,11 +2633,29 @@ def _run_checks(row, on_step=None):
     ]
 
 
+def _empty_judgment(row):
+    return {
+        "title": row.get("title") or "",
+        "title_fixed": False,
+        "verdict_key": "",
+        "verdict_reason_el": "",
+        "story_el": "",
+        "items": [],
+        "by_hand": [],
+        "sheet_text_el": {},
+        "sheet_notes": [],
+        "photo_mismatch": False,
+        "photo_damage": [],
+        "photos_checked": False,
+        "removed_claims": 0,
+        "checks": list(row.get("checks") or []),
+    }
+
+
 def _judge(row):
     findings = row.get("sheet_findings")
     words = _words()
-    code_flags = _code_flag_data(row, findings)
-    presented_flags = _code_flags(row, findings, words)
+    presented_flags = [{key: item[key] for key in ("fact", "level", "text_el")} for item in _code_flags(row, findings, words)]
     presented_checks = [_present_check(item, row, words) for item in row.get("checks") or []]
     car_field = json.dumps({
         "title": row.get("title") or "",
@@ -2499,7 +2678,7 @@ def _judge(row):
     pictures = _photo_bits(row)
     answer = None
     for _ in range(2):
-        judged = ask_ai(prompt, max_tokens=6000, images=pictures)
+        judged = ask_ai(prompt, max_tokens=10000, images=pictures, timeout=300)
         if not judged.get("ok"):
             continue
         try:
@@ -2521,22 +2700,7 @@ def _judge(row):
         if trim and trim.lower() not in (row.get("title") or "").lower():
             title = (head + " " + trim).strip()
             title_fixed = True
-    out = {
-        "title": title,
-        "title_fixed": title_fixed,
-        "verdict_key": "",
-        "story_el": "",
-        "reasons": [],
-        "model_flags": [],
-        "code_flags": code_flags,
-        "by_hand": [],
-        "sheet_text_el": {},
-        "photo_mismatch": False,
-        "photo_damage": [],
-        "photos_checked": bool(pictures),
-        "removed_claims": 0,
-        "checks": list(row.get("checks") or []),
-    }
+    out = dict(_empty_judgment(row), title=title, title_fixed=title_fixed, photos_checked=bool(pictures))
     if not answer:
         return _drop_plate(out)
     try:
@@ -2544,55 +2708,32 @@ def _judge(row):
         if not verdict:
             raise ValueError("bad verdict")
         seen = []
-        reasons = []
+        items = []
         removed = 0
         raw_story = answer.get("story_el") or answer.get("story") or ""
         story = "" if _has_price(raw_story) else _plain(raw_story)
-        for item in (answer.get("reasons") or [])[:3]:
-            raw_text = (item.get("text_el") or item.get("text") or "") if isinstance(item, dict) else str(item or "")
-            greek = _greek_only(item, "text_el", "text")
-            tag = str(item.get("tag") or "") if isinstance(item, dict) else ""
-            if _has_price(raw_text) or _has_price(greek):
-                continue
-            tag = tag if tag in ("price_down", "repair_cost", "risk", "plus") else "risk"
-            if _failed_sale(greek):
-                tag = "risk"
-            if _absence_reason(greek, tag):
-                continue
-            if not greek:
-                continue
-            if any(_same(greek, old) for old in seen):
-                continue
-            checked = _verify_claim(item, row) if isinstance(item, dict) else None
-            if not checked:
-                removed += 1
-                continue
-            sources, means = checked
-            seen.append(greek)
-            reasons.append({"text_el": greek, "means_el": means, "tag": tag, "evidence": item.get("evidence") or [], "sources": sources})
-        model_flags = []
-        for item in answer.get("flags") or []:
+        raw_reason = answer.get("verdict_reason_el") or ""
+        reason = "" if _has_price(raw_reason) or verdict != _verdict_key(answer.get("verdict")) else _plain(raw_reason)
+        for item in answer.get("items") or []:
             if not isinstance(item, dict):
                 continue
-            raw_text = item.get("text_el") or item.get("text") or ""
-            raw_title = item.get("title_el") or item.get("title") or ""
             greek = _greek_only(item, "text_el", "text")
-            title_el = _greek_only(item, "title_el", "title")
-            if _has_price(raw_text) or _has_price(raw_title) or _has_price(greek) or _has_price(title_el):
+            if not greek or _has_price(item.get("text_el") or item.get("text") or "") or any(_same(greek, old) for old in seen):
                 continue
-            if title_fixed and _title_flag({"title_el": title_el, "text_el": greek}):
+            fact, level = _fact_level(item)
+            if level == "good" and _failed_sale(greek):
+                fact, level = "history", "check"
+            if level == "good" and _absence_reason(greek, "plus"):
                 continue
-            if not greek or any(_same(greek, old) for old in seen):
+            if title_fixed and _title_flag({"text_el": greek}):
                 continue
-            checked = _verify_claim(item, row)
-            if not checked:
+            if not _verify_claim(item, row):
                 removed += 1
                 continue
-            sources, means = checked
-            level = item.get("level") if item.get("level") in ("danger", "check", "good") else "check"
             seen.append(greek)
-            model_flags.append({"level": level, "title_el": title_el, "text_el": greek, "means_el": means, "evidence": item.get("evidence") or [], "sources": sources, "origin": "model"})
+            items.append({"fact": fact, "level": level, "text_el": greek, "means_el": _greek_only(item, "means_el", "meaning"), "evidence": item["evidence"]})
         sheet_el = _sheet_greek(answer)
+        sheet_notes = _sheet_notes(answer, findings)
         by_hand = []
         for item in (answer.get("by_hand") or [])[:3]:
             raw_text = (item.get("text_el") or item.get("text") or "") if isinstance(item, dict) else str(item or "")
@@ -2602,7 +2743,7 @@ def _judge(row):
             low = greek.lower()
             if any(word in low for word in ("\u03b1\u03bd\u03ac\u03ba\u03bb\u03b7", "recall", "\u03c0\u03bb\u03b1\u03b9\u03c3\u03af\u03bf\u03c5 \u03c3\u03c4\u03b7 \u03c3\u03b5\u03bb\u03af\u03b4\u03b1", "chassis")):
                 continue
-            if greek and _specific_hand(greek, _car_tokens(row, findings)) and not any(_same(greek, old) for old in seen):
+            if greek and _specific_hand(greek, _car_tokens(row, findings, sheet_notes)) and not any(_same(greek, old) for old in seen):
                 seen.append(greek)
                 by_hand.append({"text_el": greek})
         photos = answer.get("photos") if isinstance(answer.get("photos"), dict) else {}
@@ -2627,11 +2768,12 @@ def _judge(row):
                     check["damage"] = photo_damage
         out.update({
             "verdict_key": verdict,
+            "verdict_reason_el": reason,
             "story_el": story,
-            "reasons": reasons,
-            "model_flags": model_flags,
+            "items": items,
             "by_hand": by_hand,
             "sheet_text_el": sheet_el,
+            "sheet_notes": sheet_notes,
             "photo_mismatch": mismatch,
             "photo_damage": photo_damage,
             "photos_checked": bool(pictures),
@@ -2926,75 +3068,10 @@ def _present_record(record, lang="el"):
         shown_checks.append({"id": "paid_history", "status": "impossible", "number": sheet.get("chassis") or "", "href": ""})
     row["checks_raw"] = list(shown_checks)
     row["earlier"] = history.get("earlier") or row.get("earlier") or []
-    rows = _auction_rows(row["earlier"], page)
     row["checks"] = list(shown_checks)
     row["history_missing"] = history.get("history_missing") or row.get("history_missing") or ""
-    code_flags = []
-    for item in _checked_code_flags(judgment.get("code_flags"), row.get("raw_flags") or []) or _code_flag_data(row, row.get("sheet_findings")):
-        shown = _present_code_flag(item, words, "el", rows, row)
-        if shown:
-            code_flags.append(shown)
-    new_claims = any(isinstance(item, dict) and (item.get("evidence") or item.get("sources") or item.get("means_el")) for item in (judgment.get("reasons") or []) + (judgment.get("model_flags") or []))
-    removed = int(judgment.get("removed_claims") or 0)
-    model_flags = []
-    for item in judgment.get("model_flags") or []:
-        shown = {
-            "level": item.get("level") or "check",
-            "title_el": _saved_greek(item, "title_el", "title"),
-            "text_el": _saved_greek(item, "text_el", "text"),
-            "means_el": _saved_greek(item, "means_el", "meaning"),
-            "origin": "model",
-        }
-        if new_claims or item.get("evidence") or item.get("sources"):
-            checked = _verify_claim(item, row)
-            if not checked:
-                removed += 1
-                continue
-            sources, means = checked
-            shown["means_el"] = means
-            shown["sources"] = sources
-        elif item.get("sources"):
-            shown["sources"] = item.get("sources")
-        model_flags.append(shown)
-    flags = code_flags + model_flags
-    if judgment.get("photo_damage"):
-        damage_text = _photo_damage_text(judgment.get("photo_damage") or [], words)
-        if damage_text:
-            sources = []
-            for damage in judgment.get("photo_damage") or []:
-                photo_no = damage.get("photo") if isinstance(damage, dict) else ""
-                src = _verify_evidence_item({"type": "photo", "ref": photo_no, "quote": photo_no}, row) if photo_no else None
-                if src:
-                    sources.append(src)
-            flags.append({
-                "level": "check",
-                "title_el": words["flag_photos"],
-                "text_el": damage_text,
-                "means_el": words["flag_photos_means"],
-                "sources": sources,
-                "origin": "model",
-            })
-    if len(flags) > 5:
-        photo_flags = [item for item in flags if item.get("title_el") == words["flag_photos"]]
-        kept = [item for item in flags if item.get("title_el") != words["flag_photos"]][: max(0, 5 - len(photo_flags))]
-        flags = kept + photo_flags
-    reasons = []
-    for item in judgment.get("reasons") or []:
-        shown = {
-            "text": _saved_greek(item, "text_el", "text"),
-            "text_el": _saved_greek(item, "text_el", "text"),
-            "means_el": _saved_greek(item, "means_el", "meaning"),
-            "tag": item.get("tag") or "risk",
-        }
-        if new_claims or item.get("evidence") or item.get("sources"):
-            checked = _verify_claim(item, row)
-            if not checked:
-                removed += 1
-                continue
-            sources, means = checked
-            shown["means_el"] = means
-            shown["sources"] = sources
-        reasons.append(shown)
+    row["sheet_notes"] = judgment.get("sheet_notes") or []
+    why, removed = _why_list(row, judgment, words)
     sheet_src = judgment.get("sheet_text_el") or judgment.get("sheet_el") or {}
     if not any((sheet_src or {}).get(key) for key in ("exterior", "interior", "missing", "equipment")):
         sheet_src = judgment.get("sheet_text_en") or judgment.get("sheet_en") or sheet_src
@@ -3023,7 +3100,7 @@ def _present_record(record, lang="el"):
         "verdict_key": verdict_key,
         "yen": None,
         "eur": None,
-        "summary": story or " ".join(item["text"] for item in reasons),
+        "summary": story or " ".join(item["text_el"] for item in why if item["origin"] == "model"),
         "story": story,
         "removed_claims": removed,
         "banzai24": row.get("banzai24") or [],
@@ -3053,8 +3130,7 @@ def _present_record(record, lang="el"):
         "chassis_mismatch": bool(sheet.get("chassis_mismatch")),
         "model_mismatch": bool(sheet.get("model_mismatch")),
         "model_type": sheet.get("model_type") or "",
-        "reasons": reasons,
-        "decision_flags": flags[:5],
+        "why": why,
         "checks": [_present_check(item, {"earlier": history.get("earlier") or [], "history_incomplete": history.get("history_incomplete"), "history_missing": history.get("history_missing") or "", "lot_url": record.get("lot_url") or "", "photo_mismatch": judgment.get("photo_mismatch"), "photo_damage": judgment.get("photo_damage") or []}, words) for item in shown_checks],
         "by_hand": [item for item in by_hand if item],
         "sheet_el": {key: (sheet_src.get(key).get("text_el") if isinstance(sheet_src.get(key), dict) else sheet_src.get(key)) or "" for key in ("exterior", "interior", "missing", "equipment")},
@@ -3211,7 +3287,7 @@ def _run_report(key, car_id, url, lang="el"):
             try:
                 judgment = _judge(row)
             except Exception:
-                judgment = {"title": row.get("title") or "", "verdict_key": "", "story_el": "", "reasons": [], "model_flags": [], "code_flags": _code_flag_data(row, row.get("sheet_findings")), "by_hand": [], "sheet_text_el": {}, "photo_mismatch": False, "photo_damage": [], "photos_checked": False, "removed_claims": 0, "checks": row.get("checks") or []}
+                judgment = _empty_judgment(row)
             record["steps"]["judgment"] = {"done": True, "data": judgment}
             record["checked_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
             if record["checked_at"] and record["checked_at"][-5] in "+-" and ":" not in record["checked_at"][-5:]:
@@ -3463,7 +3539,7 @@ def _ai_open(request, timeout=30):
     return urllib.request.urlopen(request, timeout=timeout)
 
 
-def ask_ai(prompt, max_tokens=16, image=None, media_type="image/jpeg", images=None, search_uses=0):
+def ask_ai(prompt, max_tokens=16, image=None, media_type="image/jpeg", images=None, search_uses=0, timeout=120):
     """One call to the saved provider and model. The key is read from .env and is not returned."""
     key = _ai_key()
     if not key:
@@ -3499,7 +3575,7 @@ def ask_ai(prompt, max_tokens=16, image=None, media_type="image/jpeg", images=No
                     "content-type": "application/json",
                 },
             )
-            with _ai_open(req, timeout=120) as response:
+            with _ai_open(req, timeout=timeout) as response:
                 payload = json.loads(response.read().decode("utf-8", "replace"))
             for part in payload.get("content") or []:
                 if not isinstance(part, dict) or part.get("type") != "web_search_tool_result":
