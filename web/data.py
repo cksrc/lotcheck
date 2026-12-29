@@ -3587,6 +3587,7 @@ def save_costs(values):
     store = _settings_store()
     current = costs()
     saved = {}
+    kept = []
     for key in COST_KEYS:
         raw = incoming.get(key, current.get(key))
         text = str(raw).strip().replace(".", "").replace(",", ".")
@@ -3594,6 +3595,7 @@ def save_costs(values):
             number = float(text)
         except ValueError:
             number = current.get(key)
+            kept.append(key)
         if number is None:
             number = fixtures()["costs"][key]
         saved[key] = int(number) if float(number).is_integer() else number
@@ -3601,6 +3603,7 @@ def save_costs(values):
     _save_settings_store(store)
     out = costs()
     out["ok"] = True
+    out["kept"] = kept
     return out
 
 

@@ -153,6 +153,78 @@ class SettingsTests(unittest.TestCase):
         body = json.loads(SENT[0].data.decode())
         self.assertEqual(body["messages"][0]["content"], default)
 
+    def open_settings(self, p):
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 720})
+        page.goto(self.base + "/settings", wait_until="domcontentloaded")
+        page.wait_for_selector("#costs-save", timeout=15000)
+        return browser, page
+
+    def press(self, page, button, note, words):
+        page.locator(button).click()
+        page.wait_for_function("([id, words]) => document.querySelector(id).textContent === words", arg=[note, words], timeout=15000)
+        for spot in (button, note):
+            self.assertTrue(page.locator(spot).evaluate(
+                "el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }"), spot)
+        shown = [text for text in page.locator(".settings-note").all_inner_texts() if text]
+        self.assertEqual(shown, [words])
+
+    def test_each_save_shows_the_saved_message_next_to_its_button(self):
+        from playwright.sync_api import sync_playwright
+        saved = data.labels()["settings_saved"]
+        with sync_playwright() as p:
+            browser, page = self.open_settings(p)
+            page.locator("#cost-freight_eur").fill("1234")
+            self.press(page, "#costs-save", "#costs-note", saved)
+            self.assertEqual(data.costs()["freight_eur"], 1234)
+            page.locator("#cost-freight_eur").fill("1300")
+            self.assertEqual(page.locator("#costs-note").inner_text(), "")
+            page.locator("#ai-model").select_option("claude-opus-5-6")
+            self.press(page, "#ai-save", "#ai-note", saved)
+            self.assertEqual(data.settings()["ai_model"], "claude-opus-5-6")
+            page.locator("#prompt-text").fill("A changed prompt.")
+            self.press(page, "#prompt-save", "#prompt-note", saved)
+            self.assertEqual(data.settings()["prompts"]["plan"], "A changed prompt.")
+            self.press(page, "#prompt-reset", "#prompt-note", saved)
+            self.assertEqual(data.settings()["prompts"]["plan"], data.fixtures()["prompts"]["plan"])
+            browser.close()
+        self.assertEqual(SENT, [])
+
+    def test_failed_save_shows_the_error_and_keeps_what_was_typed(self):
+        from playwright.sync_api import sync_playwright
+        failed = data.labels()["settings_save_failed"]
+        with sync_playwright() as p:
+            browser, page = self.open_settings(p)
+            page.locator("#cost-freight_eur").fill("1234")
+            page.locator("#prompt-text").fill("A changed prompt.")
+            for answer in ({"status": 500, "json": {}}, {"status": 200, "json": {"ok": False}}, None):
+                def reply(route):
+                    if route.request.method != "POST":
+                        return route.continue_()
+                    return route.fulfill(**answer) if answer else route.abort()
+                page.route("**/api/**", reply)
+                for name in ("costs-save", "ai-save", "prompt-save", "prompt-reset"):
+                    with self.subTest(button=name, answer=answer):
+                        page.locator(".settings-note").evaluate_all("els => els.forEach(el => { el.textContent = ''; })")
+                        self.press(page, "#" + name, "#%s-note" % name.split("-")[0], failed)
+                page.unroute("**/api/**")
+            self.assertEqual(page.locator("#cost-freight_eur").input_value(), "1234")
+            self.assertEqual(page.locator("#prompt-text").input_value(), "A changed prompt.")
+            browser.close()
+        self.assertFalse(os.path.exists(self.settings_path))
+
+    def test_cost_that_is_not_a_number_is_not_called_saved(self):
+        from playwright.sync_api import sync_playwright
+        before = data.costs()["duty_pct"]
+        with sync_playwright() as p:
+            browser, page = self.open_settings(p)
+            page.locator("#cost-freight_eur").fill("1234")
+            page.locator("#cost-duty_pct").fill("abc")
+            self.press(page, "#costs-save", "#costs-note", data.labels()["settings_saved_partly"])
+            browser.close()
+        self.assertEqual(data.costs()["freight_eur"], 1234)
+        self.assertEqual(data.costs()["duty_pct"], before)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1405,6 +1405,31 @@ function costShown(value) {
   return Number.isFinite(n) && Math.abs(n) >= 1000 ? dotted(n) : String(value ?? "");
 }
 
+function settingsNote(id, key, bad) {
+  const note = document.getElementById(id);
+  if (!note) return;
+  note.textContent = key ? t(key) : "";
+  note.className = "settings-note " + (bad ? "settings-bad" : "settings-ok");
+}
+
+async function saveSettings(noteId, path, body, editing) {
+  settingsNote(noteId, "");
+  let reply;
+  try {
+    reply = await api(path, body);
+  } catch (err) {
+    reply = null;
+  }
+  // On failure the page is not drawn again, so what the user typed stays in the fields.
+  if (!reply || !reply.ok) return settingsNote(noteId, "settings_save_failed", true);
+  const partly = (reply.kept || []).length > 0;
+  try {
+    await renderSettings(editing);
+  } finally {
+    settingsNote(noteId, partly ? "settings_saved_partly" : "settings_saved", partly);
+  }
+}
+
 async function renderSettings(openId) {
   const page = document.getElementById("page");
   const data = await api("/api/settings");
@@ -1423,6 +1448,7 @@ async function renderSettings(openId) {
         <div class="settings-actions">
           <button type="button" class="settings-save" id="prompt-save">${t("settings_save")}</button>
           <button type="button" class="settings-quiet" id="prompt-reset">${t("reset")}</button>
+          <span class="settings-note" id="prompt-note" role="status"></span>
         </div>
       </div>`;
     }
@@ -1451,6 +1477,7 @@ async function renderSettings(openId) {
         <div class="settings-actions">
           <button type="button" class="settings-save" id="ai-save">${t("settings_save")}</button>
           <button type="button" class="settings-quiet" id="ai-test">${t("settings_test")}</button>
+          <span class="settings-note" id="ai-note" role="status"></span>
           <span class="settings-ok" id="ai-ok"${data.ai_ok ? "" : " hidden"}>${t("settings_ok")}</span>
           <span class="settings-bad" id="ai-bad" hidden></span>
         </div>
@@ -1460,7 +1487,10 @@ async function renderSettings(openId) {
         <div class="settings-grid">
           ${COST_FIELDS.map(([key, label]) => `<label>${t(label)}<input id="cost-${key}" value="${esc(costShown(costs[key]))}"></label>`).join("")}
         </div>
-        <div><button type="button" class="settings-save" id="costs-save">${t("settings_save")}</button></div>
+        <div class="settings-actions">
+          <button type="button" class="settings-save" id="costs-save">${t("settings_save")}</button>
+          <span class="settings-note" id="costs-note" role="status"></span>
+        </div>
       </section>
       <section class="settings-card settings-prompts">
         <h2>${t("settings_prompts")}</h2>
@@ -1485,19 +1515,21 @@ async function renderSettings(openId) {
     await api("/api/settings/logout", {});
     location.href = "/login";
   });
-  document.getElementById("ai-save").addEventListener("click", async () => {
-    await api("/api/settings", {
+  page.querySelectorAll(".settings-card").forEach((card) => card.addEventListener("input", () => {
+    const note = card.querySelector(".settings-note");
+    if (note) note.textContent = "";
+  }));
+  document.getElementById("ai-save").addEventListener("click", () => {
+    saveSettings("ai-note", "/api/settings", {
       provider: document.getElementById("ai-service").value,
       model: document.getElementById("ai-model").value,
       key: document.getElementById("ai-key").value,
-    });
-    await renderSettings(editing);
+    }, editing);
   });
-  document.getElementById("costs-save").addEventListener("click", async () => {
+  document.getElementById("costs-save").addEventListener("click", () => {
     const values = {};
     COST_FIELDS.forEach(([key]) => { values[key] = document.getElementById("cost-" + key).value; });
-    await api("/api/costs", values);
-    await renderSettings(editing);
+    saveSettings("costs-note", "/api/costs", values, editing);
   });
   document.getElementById("ai-test").addEventListener("click", async () => {
     const result = await api("/api/settings/test", {});
@@ -1509,13 +1541,11 @@ async function renderSettings(openId) {
   page.querySelectorAll("[data-prompt]").forEach((btn) => {
     btn.addEventListener("click", () => renderSettings(btn.getAttribute("data-prompt")));
   });
-  document.getElementById("prompt-save").addEventListener("click", async () => {
-    await api("/api/settings/prompt", { id: editing, text: document.getElementById("prompt-text").value });
-    await renderSettings(editing);
+  document.getElementById("prompt-save").addEventListener("click", () => {
+    saveSettings("prompt-note", "/api/settings/prompt", { id: editing, text: document.getElementById("prompt-text").value }, editing);
   });
-  document.getElementById("prompt-reset").addEventListener("click", async () => {
-    await api("/api/settings/prompt/reset", { id: editing });
-    await renderSettings(editing);
+  document.getElementById("prompt-reset").addEventListener("click", () => {
+    saveSettings("prompt-note", "/api/settings/prompt/reset", { id: editing }, editing);
   });
 }
 
