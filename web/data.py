@@ -31,8 +31,12 @@ def labels(lang="el"):
     return dict(tables.get("el") or {})
 
 
+# Read once: this code fills these sentences, so a label file edited later must not reach it before a restart.
+_WORDS = labels("el")
+
+
 def _words():
-    return labels("el")
+    return _WORDS
 
 
 def _fill(text, **values):
@@ -667,7 +671,7 @@ def _score_car(car, stock_rows, numbers, words):
 
 def ranking():
     numbers = _numbers()
-    words = labels("el")
+    words = _words()
     saved = _stock_store()
     stock_rows = saved.get("rows") if saved else None
     cars = []
@@ -1019,7 +1023,7 @@ def set_bid_price(car_id, sale_eur="", origin=False):
 def bids_page(budget=""):
     bag = basket()
     store = _basket_store()
-    words = labels("el")
+    words = _words()
     rows = []
     for car in bag["cars"]:
         typed = (store.get("prices") or {}).get(car["id"]) or {}
@@ -1121,7 +1125,7 @@ def _report_from_car(car):
         return None
     weights = fixtures()["weights"]
     score = _car_score(car, weights)
-    words = labels("el")
+    words = _words()
     if score >= 80:
         verdict = words["band_high"]
     elif score >= 50:
@@ -1273,6 +1277,7 @@ def _join_and(items, words):
 
 
 def _flag_text(flag, rows, lang="el"):
+    """The sentence for a flag. Empty when the rows cannot fill it."""
     words = _words()
     grades = bot.grade_steps(rows)
     both = _join_and(grades, words) if len(grades) > 1 else ""
@@ -1288,10 +1293,10 @@ def _flag_text(flag, rows, lang="el"):
             text += _fill(words["history_grades_more"], grades=both)
         return text
     if flag.startswith("grade changed"):
-        return _fill(words["history_grade_changed_grades"], grades=both)
+        return _fill(words["history_grade_changed_grades"], grades=both) if both else ""
     if flag.startswith("auction house changed"):
-        before, after = bot.house_steps(rows)[-2:]
-        return _fill(words["history_house_changed"], before=before, after=after)
+        houses = bot.house_steps(rows)
+        return _fill(words["history_house_changed"], before=houses[-2], after=houses[-1]) if len(houses) > 1 else ""
     if flag.startswith("offered "):
         found = re.search(r"offered (\d+) times? before", flag)
         count = int(found.group(1)) if found else 0
@@ -1404,12 +1409,13 @@ def _history_present(saved, page, lang="el"):
     level = saved.get("flag_level") or ""
     if level != "high" and flags:
         level = "medium" if len(earlier) >= 4 or any(flag.startswith(CHANGE_FLAGS) for flag in flags) else "low"
-    for flag in flags:
+    flag_texts = [text for text in (_flag_text(flag, rows, lang) for flag in flags) if text]
+    for text in flag_texts:
         findings.append({
             "chip": "check" if level in ("high", "medium") else "fact",
             "kind": "flag",
             "title": words["history_flag"],
-            "text": _flag_text(flag, rows, lang),
+            "text": text,
         })
     other = []
     link = saved.get("recall") or ""
@@ -1429,7 +1435,7 @@ def _history_present(saved, page, lang="el"):
         "earlier": earlier,
         "history_incomplete": bool(saved.get("history_incomplete")),
         "history_missing": missing,
-        "flags": [_flag_text(flag, rows, lang) for flag in flags],
+        "flags": flag_texts,
         "raw_flags": flags,
         "recall": link,
         "path": list(path),
@@ -2173,6 +2179,8 @@ def _present_code_flag(item, words, lang, rows, row=None):
         return _claim_shell(level, words["flag_chassis"], text, words["flag_chassis_means"], sources, "code", kind)
     if kind == "history":
         text = _flag_text(item.get("flag") or "", rows, lang)
+        if not text:
+            return None
         quote = ""
         earlier = row.get("earlier") or []
         if earlier:
