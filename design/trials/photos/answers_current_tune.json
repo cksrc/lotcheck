@@ -1,0 +1,267 @@
+{
+ "prompt": "current",
+ "half": "TUNE",
+ "model": "claude-opus-5-6",
+ "made": "2026-12-30T01:06:24+02:00",
+ "answers": [
+  {
+   "id": "01a29704-7e41-75ab-aca2-19e32c3472ff",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297ae-c2fb-76ad-8138-2a759cae84a0",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297e5-c7c7-7e90-8069-85b50e0bf888",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297e5-c7d2-718e-829a-1bfc11c95ed9",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29c69-feb7-77c5-b55c-402a05025505",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": [
+      {
+       "what": "possible misalignment or displacement (uneven edge, appears to stick out)",
+       "where": "front bumper, left corner below the left headlight",
+       "photo": 1
+      }
+     ]
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a07d-cbdb-7af0-821e-256685f78aad",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a575-9d1d-74e8-8cde-1d176150d912",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": [
+      {
+       "what": "faint pinkish, blotchy marks (possibly dirt, light scuffing or a reflection; not confirmed as damage)",
+       "where": "right rear door, rear half, and right front door, around and below handle height",
+       "photo": 2
+      }
+     ]
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2ab35-8b7c-7dea-a5f3-081acd5daaad",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2ab35-8b80-7a4d-bf4b-aa168c2debdd",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297ae-c2cd-7c95-a3ca-d239a57d5209",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b86-f394-7125-8132-dd8b68dd591b",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b8c-7229-73d6-956c-eb0fec7ca091",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b8d-5aad-74e6-88e3-bf2b890d88ae",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": [
+      {
+       "what": "light scuffing or whitish marks (could be dirt)",
+       "where": "lower black cladding of the left rear door, ahead of the rear wheel",
+       "photo": 2
+      },
+      {
+       "what": "possible scrape or scuff (could be dirt)",
+       "where": "lower left corner of the rear bumper, just behind the left rear wheel",
+       "photo": 2
+      },
+      {
+       "what": "possible small chip or mark",
+       "where": "right side of the front bumper, below the right headlight",
+       "photo": 1
+      }
+     ]
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29bfb-3df8-7ad1-a4c5-f01bd305db99",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a07d-cb18-7941-811c-8e3e29ceae98",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a124-56a0-75f8-997e-5ef50f58f29d",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a1bf-1694-7ee1-8a8e-b3bd6191ed50",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a200-0cdb-71db-9253-cfcf14bdf6d1",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2b0f6-9e56-774d-bc9f-18e8485e5d13",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": [
+      {
+       "what": "possible light scuffing or dirt marks",
+       "where": "lower edge of rear bumper, left corner behind the rear wheel",
+       "photo": 2
+      },
+      {
+       "what": "possible light haze or yellowing of the lens",
+       "where": "left headlight",
+       "photo": 1
+      }
+     ]
+    },
+    "repaired": []
+   },
+   "calls": 1
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+You inspect a used car for a dealer who wants to know which outside panels were repaired, repainted or replaced. You see two photos. Photo 1 shows the front and one side. Photo 2 shows the back and the other side. There is no auction sheet.
+
+Repairs are often good and hard to see. "Nothing obvious" is not enough. Go through all ten panels one by one and compare each with the panels that touch it. Look for:
+- a small step in colour or brightness at a gap between two panels, on the same side and in the same light
+- metallic or pearl grain that is coarser, finer or darker than on the next panel
+- reflections of lamps and lines that bend, break or turn blurry on one panel but stay sharp on the next
+- orange-peel texture or a dull surface on one panel only
+- a gap that is wider, narrower or uneven compared with the same gap on the other side
+- an edge that sits higher or lower than its neighbour, or paint on trim, rubber or lamps
+
+Do not count: dirt, water, shadow, the blurred areas where the site hid a logo, a two-tone roof, black plastic trim, and bumpers, which are a different material.
+
+Left and right are the car's own sides, as seen by its driver. When the front of the car points to the right of the photo, you see its right side. When the front points to the left, you see its left side.
+
+Return only JSON:
+- panels: an object with exactly these ten names, each with {suspicion, sign}. suspicion is a whole number from 0 to 10: 0 means the panel matches its neighbours in every way, 5 means one sign you can point to, 10 means certain. sign is what you saw, in at most 12 words, or "" for 0. Use the whole scale, and give different numbers to panels that differ.
+  Names: left front fender, right front fender, left front door, right front door, left rear door, right rear door, left rear fender, right rear fender, hood, tailgate.
+- repaired: list of the names with suspicion 5 or more.

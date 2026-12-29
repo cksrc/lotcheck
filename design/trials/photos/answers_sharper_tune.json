@@ -1,0 +1,990 @@
+{
+ "prompt": "sharper",
+ "half": "TUNE",
+ "model": "claude-opus-5-6",
+ "made": "2026-12-30T01:07:51+02:00",
+ "answers": [
+  {
+   "id": "01a29704-7e41-75ab-aca2-19e32c3472ff",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 3,
+      "sign": "Slightly cooler tone than hood edge; may be lighting angle"
+     },
+     "right front fender": {
+      "suspicion": 2,
+      "sign": "Mostly hidden, seen at steep angle; no clear mismatch"
+     },
+     "left front door": {
+      "suspicion": 2,
+      "sign": "Very slight tone difference to fender; gap looks even"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slightly darker than rear door, consistent with light falloff"
+     },
+     "left rear door": {
+      "suspicion": 2,
+      "sign": "Slightly warmer than front door; likely lighting, gaps even"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Tone closely matches rear fender; gaps look even"
+     },
+     "left rear fender": {
+      "suspicion": 1,
+      "sign": "Matches rear door; small visible area limits check"
+     },
+     "right rear fender": {
+      "suspicion": 2,
+      "sign": "Smooth shading, matches door; faint brightness change near lamp"
+     },
+     "hood": {
+      "suspicion": 3,
+      "sign": "Slightly creamier than fender; horizontal surface may explain it"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly duller than rear fender; faces away from lamps"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297ae-c2fb-76ad-8138-2a759cae84a0",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Slightly greyer than front door, but steep angle; probably lighting"
+     },
+     "right front fender": {
+      "suspicion": 2,
+      "sign": "Reflections slightly soft above wheel arch; partly hidden by blur"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Slight brightness difference to fender; reflections otherwise even"
+     },
+     "right front door": {
+      "suspicion": 1,
+      "sign": "Marginally flatter reflections than rear door; gaps look even"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Minor reflection change near rear edge; likely body curve"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Slight reflection waviness near handle; colour matches front door"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Reflections slightly uneven behind wheel arch; blur hides upper part"
+     },
+     "right rear fender": {
+      "suspicion": 2,
+      "sign": "Broken reflections near tail lamp; steep angle limits comparison"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Surface looks slightly hazier than fender; possibly water or dust"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Slightly soft lower reflections; gaps and colour appear consistent"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297e5-c7c7-7e90-8069-85b50e0bf888",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Slightly darker than front door, but seen at a steep angle"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Looks slightly greener and darker than front door; partly blurred"
+     },
+     "left front door": {
+      "suspicion": 4,
+      "sign": "Greyer, grainier surface than the rear fender; may be lighting"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slight tone difference to front fender; reflections look even"
+     },
+     "left rear door": {
+      "suspicion": 3,
+      "sign": "Slightly greyer than rear fender, close match to front door"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Matches front door closely; gaps look even"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Blacker and glossier than rear door; partly blurred, curved surface"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Tone close to rear door; small area visible at an angle"
+     },
+     "hood": {
+      "suspicion": 3,
+      "sign": "Browner, grainier look than fender; likely overhead light reflection"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Tone and gaps look consistent; lower reflections slightly uneven"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297e5-c7d2-718e-829a-1bfc11c95ed9",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Small visible area, dark; tone appears to match left front door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Upper area masked by blur; visible lower part matches door tone"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Reflections continue evenly into rear door; gap looks even"
+     },
+     "right front door": {
+      "suspicion": 3,
+      "sign": "Slightly wavy lamp reflections below mirror, possibly just body curvature"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Tone and gloss match front door; gap looks even"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Minor reflection distortion near rear edge, likely panel shape"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Partly masked by blur; slightly soft reflections above wheel arch"
+     },
+     "right rear fender": {
+      "suspicion": 2,
+      "sign": "Seen at steep angle; no clear colour step at door"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Speckled, slightly hazy surface, most likely water or dust"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Gaps look even; tone matches left rear fender"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29c69-feb7-77c5-b55c-402a05025505",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 4,
+      "sign": "Bumper corner beside it seems to sit out; fender barely visible"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slightly greyer tone than front door, probably due to angle"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Reflections run evenly into rear door; gap looks even"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slight brightness change at rear door gap, likely lighting"
+     },
+     "left rear door": {
+      "suspicion": 2,
+      "sign": "Lower reflections slightly uneven compared with front door"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Reflections slightly softer than front door, weak sign"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Wavy reflections around fuel flap, may be body curvature"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Small visible area; tone matches rear door"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Water drops hide surface; lamp reflections mostly straight"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Tone matches rear fender; visible gaps look even"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a07d-cbdb-7af0-821e-256685f78aad",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 1,
+      "sign": "Mostly hidden at far angle; visible strip matches front door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slightly warmer, brighter than front door; panel angle may explain it"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Tone very close to rear door; gap looks even"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slightly greyer than front fender; matches rear door closely"
+     },
+     "left rear door": {
+      "suspicion": 4,
+      "sign": "Faint uneven mark at rear lower edge near wheel arch"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Tone close to front door; gaps look even"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Slightly brighter than rear door near arch; lighting may explain it"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Minor shade change toward rear door, consistent with curvature"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Brighter than fender, but faces overhead lamps; gap looks even"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly greyer than left rear fender; different angle, gaps look even"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a575-9d1d-74e8-8cde-1d176150d912",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Slightly smoother, greyer than hood edge; probably angle and light"
+     },
+     "right front fender": {
+      "suspicion": 1,
+      "sign": "Only partly visible; no clear mismatch with front door"
+     },
+     "left front door": {
+      "suspicion": 3,
+      "sign": "Slightly flatter, greyer tone than rear door; gaps look even"
+     },
+     "right front door": {
+      "suspicion": 5,
+      "sign": "Cloudy, uneven reflection below handle; duller than front fender"
+     },
+     "left rear door": {
+      "suspicion": 2,
+      "sign": "Very slight brightness change at front door gap"
+     },
+     "right rear door": {
+      "suspicion": 4,
+      "sign": "Faint blotchy, dull patch near front edge; may be dirt"
+     },
+     "left rear fender": {
+      "suspicion": 1,
+      "sign": "Tone close to rear door; small visible area"
+     },
+     "right rear fender": {
+      "suspicion": 2,
+      "sign": "Slightly brighter than rear door; likely from surface curvature"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Slightly warmer tone than left fender; likely due to angle"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Slightly greyer than rear fender; gaps look even"
+     }
+    },
+    "repaired": [
+     "right front door"
+    ]
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 3,
+      "sign": "Slightly wavy reflections above arch; colour matches door and hood"
+     },
+     "right front fender": {
+      "suspicion": 1,
+      "sign": "Mostly hidden by angle; visible part matches front door"
+     },
+     "left front door": {
+      "suspicion": 2,
+      "sign": "Slightly darker than fender, probably due to angle; gaps look even"
+     },
+     "right front door": {
+      "suspicion": 1,
+      "sign": "Reflections continue into rear door; no clear colour step"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Tone and body line continue from front door"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Uneven reflections near handle, probably from surroundings; gaps look even"
+     },
+     "left rear fender": {
+      "suspicion": 1,
+      "sign": "Seen at steep angle; tone matches rear door"
+     },
+     "right rear fender": {
+      "suspicion": 3,
+      "sign": "Small mark below fuel flap; slightly uneven reflections, colour matches door"
+     },
+     "hood": {
+      "suspicion": 4,
+      "sign": "Faint wavy reflections on left half; small dark mark near centre"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Even gaps to lamps and fender; black tone matches"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2ab35-8b7c-7dea-a5f3-081acd5daaad",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Mostly hidden at steep angle; no clear mismatch with door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slightly warmer, smoother tone than door; logo blur hides part"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Tone close to rear door; small, distant view limits check"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Very slight tone difference to front fender; gap looks even"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Slight brightness change at rear fender, probably from curvature"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Matches front door closely; faint shade change towards rear fender"
+     },
+     "left rear fender": {
+      "suspicion": 2,
+      "sign": "Slightly smoother, softer reflections than rear door; probably lighting"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Slightly darker than rear door, consistent with curvature"
+     },
+     "hood": {
+      "suspicion": 3,
+      "sign": "Looks greyer than right fender; angle and water drops may explain"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Faint light marks low on left; probably reflection, gaps look even"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2ab35-8b80-7a4d-bf4b-aa168c2debdd",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 1,
+      "sign": "Mostly hidden by angle; visible strip matches the front door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Looks slightly greyer and grainier than door; blur hides upper edge"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Seen at steep angle; tone matches rear door"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slight brightness change towards fender, probably from lighting"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Tone and gaps match neighbours; fine texture not resolvable"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Tone and gap match front door; slight shading towards rear"
+     },
+     "left rear fender": {
+      "suspicion": 2,
+      "sign": "Fuel flap outline stands out slightly; blur covers lamp area"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Small, angled view; no clear step against rear door"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Brighter than fender, but overexposed by lamps; gap looks even"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly greyer than rear fender; different angle, blur covers left edge"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297ae-c2cd-7c95-a3ca-d239a57d5209",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Slightly darker than door, probably angle; small, oblique view limits check"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slight tone difference to door; partly hidden by blur, inconclusive"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Tone very close to rear door; gap looks even"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Marginally different brightness from rear door, likely lighting"
+     },
+     "left rear door": {
+      "suspicion": 2,
+      "sign": "Faint brightness change towards rear fender, likely body curvature"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Matches front door closely; gaps look even"
+     },
+     "left rear fender": {
+      "suspicion": 4,
+      "sign": "Slightly uneven reflections near fuel lid; partly blurred, not conclusive"
+     },
+     "right rear fender": {
+      "suspicion": 2,
+      "sign": "Slight shade change at door edge, probably curvature"
+     },
+     "hood": {
+      "suspicion": 3,
+      "sign": "Slightly warmer tone than fender; lamp reflections remain mostly sharp"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly different tone from rear fender, likely panel angle"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b86-f394-7125-8132-dd8b68dd591b",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 1,
+      "sign": "Mostly hidden by angle; visible part matches front door"
+     },
+     "right front fender": {
+      "suspicion": 4,
+      "sign": "Broken, wavy lamp reflections near door gap; possibly just panel curvature"
+     },
+     "left front door": {
+      "suspicion": 2,
+      "sign": "Slightly hazier reflections than rear door; gaps look even"
+     },
+     "right front door": {
+      "suspicion": 3,
+      "sign": "Lower skin looks browner, hazier than rear door; may be reflection"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Faint uneven reflection near handle; colour matches neighbours"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Slight tone difference to front door; likely floor reflection"
+     },
+     "left rear fender": {
+      "suspicion": 2,
+      "sign": "Slightly rippled reflections above wheel arch; door gap even"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Seen at steep angle; no clear mismatch with rear door"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Slightly greyer surface than fender; lamp reflections stay straight and sharp"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Mild reflection variation around plate recess; gaps look symmetrical"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b8c-7229-73d6-956c-eb0fec7ca091",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 1,
+      "sign": "Small visible area; shade appears to match front door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slightly brighter, warmer than front door; angle may explain it"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Shade very close to rear door; gap looks even"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slightly greyer than front fender; matches rear door"
+     },
+     "left rear door": {
+      "suspicion": 2,
+      "sign": "Marginally different brightness from rear fender; gap looks even"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Shade close to front door; gap looks even"
+     },
+     "left rear fender": {
+      "suspicion": 4,
+      "sign": "Uneven, wavy reflections near fuel flap; body curve may explain"
+     },
+     "right rear fender": {
+      "suspicion": 2,
+      "sign": "Slight brightness change from rear door, probably from curvature"
+     },
+     "hood": {
+      "suspicion": 1,
+      "sign": "Lamp reflections mostly sharp; visible gaps look even"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly flatter tone than rear fender; gaps look even"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b8d-5aad-74e6-88e3-bf2b890d88ae",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 1,
+      "sign": "Small visible area; colour appears to match front door"
+     },
+     "right front fender": {
+      "suspicion": 2,
+      "sign": "Partly hidden by blur; visible colour close to door and hood"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Colour and reflections appear continuous with neighbouring panels"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Very slight brightness difference from rear door, probably lighting"
+     },
+     "left rear door": {
+      "suspicion": 3,
+      "sign": "Scuffed lower trim nearby; paint slightly different in tone from fender"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Slightly darker than front door, probably panel angle"
+     },
+     "left rear fender": {
+      "suspicion": 4,
+      "sign": "Slightly wavy reflections above wheel arch; tone marginally warmer than door"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Reflections look smooth; tone close to rear door"
+     },
+     "hood": {
+      "suspicion": 1,
+      "sign": "Lamp reflections mostly straight; tone close to fender"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly flatter tone than left rear fender, probably panel angle"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29bfb-3df8-7ad1-a4c5-f01bd305db99",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Slightly bluer than front door, probably curvature and lamp angle"
+     },
+     "right front fender": {
+      "suspicion": 2,
+      "sign": "Slightly brighter than front door; partly hidden by blur"
+     },
+     "left front door": {
+      "suspicion": 3,
+      "sign": "Looks slightly greyer and flatter than rear door"
+     },
+     "right front door": {
+      "suspicion": 1,
+      "sign": "Tone very close to rear door; gap looks even"
+     },
+     "left rear door": {
+      "suspicion": 4,
+      "sign": "Mottled, uneven reflections below handle compared with front door"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Slight tone difference near rear edge, likely body curvature"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Slightly bluer than rear door; reflections wavy near door edge"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Faint tone change at door gap, likely curvature"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Slightly different brightness from fender; lamp reflections remain sharp"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Bluer than rear fender, but faces a different angle"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a07d-cb18-7941-811c-8e3e29ceae98",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Seen at steep angle; no clear colour step to front door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slightly brighter than front door; curvature may explain it, top edge blurred"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Tone matches rear door; gap looks even"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slightly greyer than fender; gap to rear door even"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Matches front door; slight shading change towards rear fender"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Faint warm tint low down, probably floor line reflection"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Slight shading change around fuel flap; lighting could explain it"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Small visible area; tone and gap match rear door"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Slightly different brightness from fender, consistent with its flatter angle"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Slightly greyer than rear fender, consistent with angle; gaps look even"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a124-56a0-75f8-997e-5ef50f58f29d",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 1,
+      "sign": "Small, angled view; tone appears to match front door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slightly pinker lower area than door; may be lighting angle"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Colour and reflections continue evenly into rear door"
+     },
+     "right front door": {
+      "suspicion": 2,
+      "sign": "Slight tone shift near fender gap; reflections remain smooth"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Matches front door; slight brightness change toward rear fender"
+     },
+     "right rear door": {
+      "suspicion": 1,
+      "sign": "Tone close to front door; strongly angled view limits check"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Slightly warmer tone than rear door; curvature may explain it"
+     },
+     "right rear fender": {
+      "suspicion": 2,
+      "sign": "Bright glare near tail lamp; no clear colour step"
+     },
+     "hood": {
+      "suspicion": 4,
+      "sign": "Looks greyer than right fender; upward angle may explain it"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly pinker than upper surfaces; gaps look even"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a1bf-1694-7ee1-8a8e-b3bd6191ed50",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 3,
+      "sign": "Slightly warmer tone than front door; may be curvature or lighting"
+     },
+     "right front fender": {
+      "suspicion": 2,
+      "sign": "Mostly hidden by angle; visible strip looks consistent with front door"
+     },
+     "left front door": {
+      "suspicion": 2,
+      "sign": "Slight brightness difference from fender; reflections smooth, gaps look even"
+     },
+     "right front door": {
+      "suspicion": 1,
+      "sign": "Tone and reflections closely match rear door; no clear step"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Matches front door; handle line and lower trim align"
+     },
+     "right rear door": {
+      "suspicion": 3,
+      "sign": "Slightly greyer than rear fender at the wheel-arch gap"
+     },
+     "left rear fender": {
+      "suspicion": 2,
+      "sign": "Slight shade change behind rear door, probably from body curve"
+     },
+     "right rear fender": {
+      "suspicion": 4,
+      "sign": "Slightly warmer, brighter than rear door; reflections soft above arch"
+     },
+     "hood": {
+      "suspicion": 3,
+      "sign": "Soft, patchy reflections; slightly warmer than fender, possibly overhead lighting"
+     },
+     "tailgate": {
+      "suspicion": 2,
+      "sign": "Slightly flatter tone than rear fender; gaps look even"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a200-0cdb-71db-9253-cfcf14bdf6d1",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 1,
+      "sign": "Mostly hidden by angle; visible strip matches door"
+     },
+     "right front fender": {
+      "suspicion": 3,
+      "sign": "Slightly darker than front door; upper edge partly masked by blur"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Seen at steep angle; no clear mismatch with rear door"
+     },
+     "right front door": {
+      "suspicion": 4,
+      "sign": "Looks slightly greyer and flatter than fender; may be reflection"
+     },
+     "left rear door": {
+      "suspicion": 2,
+      "sign": "Slight brightness change at rear fender gap, likely curvature"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Reflections slightly wavy compared with front door"
+     },
+     "left rear fender": {
+      "suspicion": 3,
+      "sign": "Soft, uneven reflections above wheel arch compared with rear door"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Small visible area; tone matches rear door"
+     },
+     "hood": {
+      "suspicion": 2,
+      "sign": "Greyer than fender, but consistent with wall reflection"
+     },
+     "tailgate": {
+      "suspicion": 1,
+      "sign": "Gaps look even; lamp reflections mostly clean"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2b0f6-9e56-774d-bc9f-18e8485e5d13",
+   "answer": {
+    "panels": {
+     "left front fender": {
+      "suspicion": 2,
+      "sign": "Small, distant view; tone appears to match front door"
+     },
+     "right front fender": {
+      "suspicion": 4,
+      "sign": "Slightly warmer, flatter white than hood; angle may explain it"
+     },
+     "left front door": {
+      "suspicion": 1,
+      "sign": "Tone and gap to rear door look consistent"
+     },
+     "right front door": {
+      "suspicion": 3,
+      "sign": "Small marks near lower front edge, possibly water or chips"
+     },
+     "left rear door": {
+      "suspicion": 1,
+      "sign": "Reflections smooth, colour close to rear fender"
+     },
+     "right rear door": {
+      "suspicion": 2,
+      "sign": "Steep angle limits check; no clear step to front door"
+     },
+     "left rear fender": {
+      "suspicion": 2,
+      "sign": "Faint shade change near door gap, likely from curvature"
+     },
+     "right rear fender": {
+      "suspicion": 1,
+      "sign": "Barely visible; no mismatch seen at rear door"
+     },
+     "hood": {
+      "suspicion": 4,
+      "sign": "Cooler, bluer pearl tone than right fender; lighting may explain it"
+     },
+     "tailgate": {
+      "suspicion": 3,
+      "sign": "Slightly creamier, flatter tone than left rear fender"
+     }
+    },
+    "repaired": []
+   },
+   "calls": 1
+  }
+ ]
+}

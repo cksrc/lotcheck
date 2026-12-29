@@ -1,0 +1,234 @@
+{
+ "prompt": "current",
+ "half": "HOLD",
+ "model": "claude-opus-5-6",
+ "made": "2026-12-30T01:06:47+02:00",
+ "answers": [
+  {
+   "id": "01a2969b-2f75-73b0-ac84-1d7e971a6e27",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2974c-3a9b-70b4-9c11-bc80362d7d89",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297ae-c2e2-772c-abcf-57a8c30bbbe9",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a297e5-c7cd-750f-afff-b707a32907b4",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b56-6f41-7280-8602-e98722e7ac01",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29b8d-5bad-75c1-bc00-8dc421b18fbb",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a07d-cc01-788d-854b-9073dd631d94",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a575-9e58-71d8-a990-1933997a156f",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a649-cb05-79b5-92f1-6e992f1b607f",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2aabd-9bdc-7619-865a-cb85ee7652e0",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a296ce-739d-7693-9371-9a5c99d45a29",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29708-2ece-7c57-a821-2a4af72b9dd3",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29c32-28b0-73e4-8c01-178446ae925f",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29c32-2949-7f2a-883d-ae813316eb55",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a29ca9-a5cb-7eb5-b86f-a25e59b2dc73",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a084-1b45-74fd-8d33-357a92faf961",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": [
+      {
+       "what": "small dark mark, possibly a chip, small dent or dirt (not certain from the photo)",
+       "where": "lower part of the left front door, just above the chrome trim",
+       "photo": 1
+      }
+     ]
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a0ed-6b78-7676-887e-fbda5e5636e7",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a1c7-4a40-7269-b330-217143544b06",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2a610-1771-7d2e-999f-d885f6fa8a88",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  },
+  {
+   "id": "01a2ac4a-f10b-7c8e-8740-3b9ce2187033",
+   "answer": {
+    "photos": {
+     "colour_mismatch": false,
+     "unlisted_damage": []
+    },
+    "repaired": []
+   },
+   "calls": 1
+  }
+ ]
+}

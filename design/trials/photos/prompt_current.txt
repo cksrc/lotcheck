@@ -1,0 +1,5 @@
+You see two photos of one used car. Photo 1 shows the front and one side. Photo 2 shows the back and the other side. There is no auction sheet.
+
+Return only JSON, with these fields:
+- photos: {colour_mismatch: true or false, unlisted_damage: list of {what, where, photo}}. Name each damage, where it is, and the photo number.
+- repaired: list of the panels that look repaired or repainted. Use only these names: left front fender, right front fender, left front door, right front door, left rear door, right rear door, left rear fender, right rear fender, hood, tailgate. Left and right are the car's own sides, as seen by its driver. Return an empty list when no panel looks repaired or repainted.

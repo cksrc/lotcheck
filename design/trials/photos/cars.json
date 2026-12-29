@@ -1,0 +1,873 @@
+{
+ "split_written": "2026-12-30T01:02:09+02:00",
+ "rule": "Each group is sorted by the sha256 of the car id. Odd places go to TUNE, even places to HOLD. Written before any model call of this trial.",
+ "cars": [
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a29704-7e41-75ab-aca2-19e32c3472ff",
+   "title": "TOYOTA YARIS CROSS, 1.0F L",
+   "year": "2021.07",
+   "color": "WHITE",
+   "house": "TAA Hyogo",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a297ae-c2fb-76ad-8138-2a759cae84a0",
+   "title": "TOYOTA HARRIER, HYBRID Z LEATHER PACKAGE",
+   "year": "2024",
+   "color": "BLACK",
+   "house": "U Osaka",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a297e5-c7c7-7e90-8069-85b50e0bf888",
+   "title": "TOYOTA HARRIER, HYBRID Z LEATHER PACKAGE",
+   "year": "2024",
+   "color": "BLACK",
+   "house": "U Osaka",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a297e5-c7d2-718e-829a-1bfc11c95ed9",
+   "title": "TOYOTA HARRIER, HYBRID Z LEATHER PACKAGE",
+   "year": "2024",
+   "color": "BLACK",
+   "house": "U Osaka",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a29c69-feb7-77c5-b55c-402a05025505",
+   "title": "TOYOTA HARRIER, G",
+   "year": "2021",
+   "color": "BLACK",
+   "house": "U Nagoya",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a2a07d-cbdb-7af0-821e-256685f78aad",
+   "title": "TOYOTA YARIS CROSS, HYBRID G",
+   "year": "2021",
+   "color": "WHITE",
+   "house": "HAA Kobe",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a2a575-9d1d-74e8-8cde-1d176150d912",
+   "title": "TOYOTA YARIS CROSS, HYBRID Z",
+   "year": "2023.11",
+   "color": "WHITE",
+   "house": "TAA Yokohama",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+   "title": "TOYOTA HARRIER, PHEV Z 4WD",
+   "year": "2023.04",
+   "color": "Black",
+   "house": "TAA Yokohama",
+   "page_grade": "4.5",
+   "saved": true,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a2ab35-8b7c-7dea-a5f3-081acd5daaad",
+   "title": "TOYOTA HARRIER, HYBRID G 2WD",
+   "year": "2024.02",
+   "color": "SILVER",
+   "house": "HAA Kobe",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "TUNE",
+   "marks": {},
+   "id": "01a2ab35-8b80-7a4d-bf4b-aa168c2debdd",
+   "title": "TOYOTA HARRIER, HYBRID G 4WD",
+   "year": "2024.07",
+   "color": "WHITE",
+   "house": "HAA Kobe",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "right front fender": "W2",
+    "left front door": "W2",
+    "right front door": "W2",
+    "left rear door": "XX",
+    "left rear fender": "W2"
+   },
+   "id": "01a297ae-c2cd-7c95-a3ca-d239a57d5209",
+   "title": "TOYOTA YARIS CROSS, G",
+   "year": "2021",
+   "color": "WHITE",
+   "house": "U Osaka",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "left front fender": "XX",
+    "hood": "XX",
+    "left front door": "W2"
+   },
+   "id": "01a29b86-f394-7125-8132-dd8b68dd591b",
+   "title": "TOYOTA YARIS CROSS, Z",
+   "year": "2022",
+   "color": "BLACK",
+   "house": "U Tokyo",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "left front fender": "XX",
+    "hood": "W2"
+   },
+   "id": "01a29b8c-7229-73d6-956c-eb0fec7ca091",
+   "title": "TOYOTA YARIS CROSS, HYBRID Z",
+   "year": "2022",
+   "color": "WHITE",
+   "house": "U Osaka",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "tailgate": "XX"
+   },
+   "id": "01a29b8d-5aad-74e6-88e3-bf2b890d88ae",
+   "title": "TOYOTA YARIS CROSS, HYBRID X",
+   "year": "2022",
+   "color": "BEIGE",
+   "house": "U Osaka",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "left front fender": "W2",
+    "left front door": "XX",
+    "left rear door": "XX",
+    "left rear fender": "W2"
+   },
+   "id": "01a29bfb-3df8-7ad1-a4c5-f01bd305db99",
+   "title": "TOYOTA YARIS CROSS, Z URBANO",
+   "year": "2025",
+   "color": "GRAY",
+   "house": "U Osaka",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "left front fender": "XX",
+    "left front door": "XX",
+    "left rear door": "XX",
+    "left rear fender": "W2"
+   },
+   "id": "01a2a07d-cb18-7941-811c-8e3e29ceae98",
+   "title": "TOYOTA YARIS CROSS, Z",
+   "year": "2023",
+   "color": "WHITE",
+   "house": "HAA Kobe",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "hood": "XX"
+   },
+   "id": "01a2a124-56a0-75f8-997e-5ef50f58f29d",
+   "title": "TOYOTA C-HR, G",
+   "year": "2017",
+   "color": "GRAY",
+   "house": "U Kyushu",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "left front door": "W2",
+    "left rear door": "W2",
+    "left rear fender": "W2",
+    "right front door": "W2",
+    "right rear door": "W2"
+   },
+   "id": "01a2a1bf-1694-7ee1-8a8e-b3bd6191ed50",
+   "title": "TOYOTA HARRIER, ELEGANCE",
+   "year": "2016.01",
+   "color": "WHITE",
+   "house": "TAA Yokohama",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "right front door": "W2"
+   },
+   "id": "01a2a200-0cdb-71db-9253-cfcf14bdf6d1",
+   "title": "TOYOTA HARRIER",
+   "year": "2014",
+   "color": "BLACK",
+   "house": "HAA Kobe",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "TUNE",
+   "marks": {
+    "left rear fender": "XX"
+   },
+   "id": "01a2b0f6-9e56-774d-bc9f-18e8485e5d13",
+   "title": "TOYOTA AQUA, G",
+   "year": "2018",
+   "color": "White",
+   "house": "Honda AA Tokyo",
+   "page_grade": "R",
+   "saved": true,
+   "photo_numbers": [
+    1,
+    4
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a2969b-2f75-73b0-ac84-1d7e971a6e27",
+   "title": "TOYOTA HARRIER, Z LEATHER PACKAGE",
+   "year": "2023",
+   "color": "WHITE",
+   "house": "HAA Kobe",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a2974c-3a9b-70b4-9c11-bc80362d7d89",
+   "title": "TOYOTA YARIS CROSS, Z",
+   "year": "2023.12",
+   "color": "WHITE",
+   "house": "TAA Hyogo",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a297ae-c2e2-772c-abcf-57a8c30bbbe9",
+   "title": "TOYOTA HARRIER, HYBRID Z LEATHER PACKAGE",
+   "year": "2024",
+   "color": "BLACK",
+   "house": "U Osaka",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a297e5-c7cd-750f-afff-b707a32907b4",
+   "title": "TOYOTA HARRIER, HYBRID Z LEATHER PACKAGE",
+   "year": "2024",
+   "color": "BLACK",
+   "house": "U Osaka",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a29b56-6f41-7280-8602-e98722e7ac01",
+   "title": "TOYOTA HARRIER, PREMIUM METAL AND LEATHER PACKAGE",
+   "year": "2017",
+   "color": "WHITE",
+   "house": "U Kyushu",
+   "page_grade": "5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a29b8d-5bad-75c1-bc00-8dc421b18fbb",
+   "title": "TOYOTA YARIS CROSS, HYBRID Z",
+   "year": "2021",
+   "color": "BLUE",
+   "house": "HAA Kobe",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a2a07d-cc01-788d-854b-9073dd631d94",
+   "title": "TOYOTA YARIS CROSS, HYBRID Z",
+   "year": "2021",
+   "color": "WHITE",
+   "house": "HAA Kobe",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a2a575-9e58-71d8-a990-1933997a156f",
+   "title": "TOYOTA YARIS CROSS, HYBRID Z",
+   "year": "2023.09",
+   "color": "RED",
+   "house": "TAA Yokohama",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a2a649-cb05-79b5-92f1-6e992f1b607f",
+   "title": "TOYOTA YARIS CROSS, Z",
+   "year": "2023",
+   "color": "WHITE",
+   "house": "HAA Kobe",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "clean",
+   "half": "HOLD",
+   "marks": {},
+   "id": "01a2aabd-9bdc-7619-865a-cb85ee7652e0",
+   "title": "TOYOTA YARIS CROSS, HYBRID Z 4WD",
+   "year": "2022.07",
+   "color": "SILVER",
+   "house": "TAA Yokohama",
+   "page_grade": "4.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "hood": "W3"
+   },
+   "id": "01a296ce-739d-7693-9371-9a5c99d45a29",
+   "title": "TOYOTA YARIS CROSS, 4WD HYBRID Z",
+   "year": "2020",
+   "color": "BLACK",
+   "house": "U Tokyo",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "left front fender": "W2",
+    "left front door": "XX",
+    "left rear door": "W2"
+   },
+   "id": "01a29708-2ece-7c57-a821-2a4af72b9dd3",
+   "title": "TOYOTA YARIS CROSS, Z",
+   "year": "2022",
+   "color": "WHITE",
+   "house": "U Nagoya",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "left front door": "XX",
+    "left rear door": "W2"
+   },
+   "id": "01a29c32-28b0-73e4-8c01-178446ae925f",
+   "title": "TOYOTA YARIS CROSS, HYBRID X",
+   "year": "2023",
+   "color": "BLUE",
+   "house": "U Nagoya",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "tailgate": "XX"
+   },
+   "id": "01a29c32-2949-7f2a-883d-ae813316eb55",
+   "title": "TOYOTA YARIS CROSS, G",
+   "year": "2024",
+   "color": "WHITE",
+   "house": "U Nagoya",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "left front fender": "XX"
+   },
+   "id": "01a29ca9-a5cb-7eb5-b86f-a25e59b2dc73",
+   "title": "TOYOTA HARRIER, HYBRID ELEGANCE 4WD",
+   "year": "2017.12",
+   "color": "BLACK",
+   "house": "TAA Yokohama",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "left rear door": "XX",
+    "left rear fender": "W2"
+   },
+   "id": "01a2a084-1b45-74fd-8d33-357a92faf961",
+   "title": "TOYOTA HARRIER, HYBRID ELEGANCE 4WD",
+   "year": "2014.11",
+   "color": "GRAY",
+   "house": "TAA Yokohama",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "left rear door": "W3",
+    "left rear fender": "W2"
+   },
+   "id": "01a2a0ed-6b78-7676-887e-fbda5e5636e7",
+   "title": "TOYOTA HARRIER, ELEGANCE",
+   "year": "2014",
+   "color": "WHITE",
+   "house": "U Okayama",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "tailgate": "W2"
+   },
+   "id": "01a2a1c7-4a40-7269-b330-217143544b06",
+   "title": "TOYOTA HARRIER, 4WD HYBRID ELEGANCE",
+   "year": "2014",
+   "color": "BLACK",
+   "house": "HAA Kobe",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "left front fender": "W2",
+    "left front door": "W3",
+    "left rear door": "W3"
+   },
+   "id": "01a2a610-1771-7d2e-999f-d885f6fa8a88",
+   "title": "TOYOTA C-HR, 4WD G-T",
+   "year": "2019",
+   "color": "GRAY",
+   "house": "U Nagoya",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  },
+  {
+   "group": "marked",
+   "half": "HOLD",
+   "marks": {
+    "left front fender": "XX",
+    "hood": "XX",
+    "left front door": "W2",
+    "left rear door": "W2"
+   },
+   "id": "01a2ac4a-f10b-7c8e-8740-3b9ce2187033",
+   "title": "TOYOTA HARRIER, HYBRID G LEATHER PACKAGE",
+   "year": "2020",
+   "color": "OTHER",
+   "house": "U Okayama",
+   "page_grade": "3.5",
+   "saved": false,
+   "photo_numbers": [
+    1,
+    2
+   ],
+   "photo_px": [
+    "1024x768",
+    "1024x768"
+   ]
+  }
+ ]
+}
