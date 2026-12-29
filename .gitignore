@@ -6,6 +6,7 @@ web/favourites.json
 web/basket.json
 web/reports/
 web/stock.json
+web/stock_site/
 web/settings.json
 __pycache__/
 .venv/
