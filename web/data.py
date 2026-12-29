@@ -1255,18 +1255,6 @@ def _earlier_row(row):
     }
 
 
-def _earlier_line(item, words):
-    price = _yen_shown(item.get("price"))
-    if item.get("price_kind") == "last" and price:
-        price_text = words["check_price_bid"].replace("{price}", price)
-    elif price:
-        price_text = words["check_price_start"].replace("{price}", price)
-    else:
-        price_text = ""
-    sold = words["check_sold"] if item.get("sold") else words["check_unsold"]
-    return " · ".join(part for part in (item.get("date"), item.get("house"), price_text, sold) if part)
-
-
 def _join_and(items, words):
     items = [item for item in items if item]
     if not items:
@@ -1361,7 +1349,7 @@ def _auction_table(history, page, words, unread=False):
     for item in _auction_rows(history.get("earlier"), page):
         own = "status" not in item
         date, house = _auction_bits(item.get("where"))
-        bid = _yen(item.get("last_bid"))
+        bid, start = _yen(item.get("last_bid")), _yen(item.get("start_price"))
         if own:
             today = __import__("datetime").date.today().strftime("%d.%m.%Y")
             result, tone = words["auction_today"] if date == today else words["auction_this"], "own"
@@ -1369,7 +1357,7 @@ def _auction_table(history, page, words, unread=False):
             result, tone = (words["auction_sold"], "sold") if item.get("sold") else (words["auction_unsold"], "unsold")
         rows.append({
             "id": "auction-%d" % (len(rows) + 1), "date": item.get("date") or date, "house": item.get("house") or house, "grade": item.get("grade") or "",
-            "bid": "" if own else _yen_dots(bid) if bid else words["auction_bid_unknown"],
+            "bid": "" if own else _yen_dots(bid) if bid else _fill(words["auction_bid_start"], price=_yen_dots(start)) if start else words["auction_bid_unknown"],
             "result": result, "tone": tone, "url": "" if own else item.get("url") or "",
         })
     note = []
@@ -2268,11 +2256,14 @@ def _photo_claims(row, judgment, words, used):
     """Damage in a photo that the sheet does not list, unless a claim already points at that photo."""
     damage = [item for item in judgment.get("photo_damage") or [] if not isinstance(item, dict) or str(item.get("photo") or "") not in used]
     text = _photo_damage_text(damage, words) if damage else ""
+    out = []
+    if judgment.get("photo_mismatch"):
+        out.append(_claim_shell("fault", "check", words["check_photos_mismatch"], "", [], "photos"))
     if not text:
-        return []
+        return out
     numbers = [str(item.get("photo") or "") for item in damage if isinstance(item, dict)]
     sources = [_verify_evidence_item({"type": "photo", "ref": number, "quote": number}, row) for number in numbers if number]
-    return [_claim_shell("fault", "check", text, words["flag_photos_means"], sources, "photos")]
+    return out + [_claim_shell("fault", "check", text, words["flag_photos_means"], sources, "photos")]
 
 
 def _join_claim(into, item):
@@ -2705,7 +2696,7 @@ def _judge(row):
     findings = row.get("sheet_findings")
     words = _words()
     presented_flags = [{key: item[key] for key in ("fact", "level", "text_el")} for item in _code_flags(row, findings, words)]
-    presented_checks = [_present_check(item, row, words) for item in row.get("checks") or []]
+    presented_checks = [_present_check(item, words, _maker_name(row.get("path"))) for item in row.get("checks") or [] if item.get("id") in OUTSIDE_CHECKS]
     car_field = json.dumps({
         "title": row.get("title") or "",
         "year": row.get("year") or "",
@@ -3024,63 +3015,43 @@ def _new_record(car_id, url):
     }
 
 
-def _present_check(check, report, words, lang="el"):
-    item = dict(check)
-    kind = item.get("id")
+def _maker_name(path):
+    return urllib.parse.unquote(path[0]).title() if path else ""
+
+
+OUTSIDE_CHECKS = ("maker_recall", "model_recall", "chassis_web", "mileage", "paid_history")
+
+
+def _present_check(check, words, maker=""):
+    """One row of the outside checks. The finding is "found", "clean", or plain text when the check gave no answer."""
+    kind = check["id"]
+    outcome = check.get("outcome")
+    number = check.get("number") or words["check_unknown"]
+    answer = outcome if outcome in ("found", "none") else ""
+    finding = {"found": "finding_found", "none": "finding_clean"}.get(answer, "finding_no_answer")
+    name = words["check_%s%s" % (kind, "_name" if kind in ("mileage", "paid_history") else "")]
     if kind == "maker_recall":
-        number = item.get("number") or words["check_unknown"]
-        outcome = item.get("outcome")
+        if maker:
+            name = _fill(words["check_maker_recall_named"], maker=maker)
         key = {"need": "check_recall_need", "none": "check_recall_none", "found": "check_recall_found", "paste": "check_recall_paste"}.get(outcome)
-        item["result"] = words[key].replace("{number}", number) if key else words["check_failed"]
+        result = _fill(words[key], number=number) if key else words["check_failed"]
     elif kind in ("model_recall", "chassis_web"):
-        outcome = item.get("outcome")
-        if outcome in ("none", "found", "cut"):
-            label = {"none": words["check_outcome_none"], "found": words["check_outcome_found"], "cut": words["check_outcome_cut"]}[outcome]
-            fact = item.get("fact") or ""
-            item["result"] = _fill(words["check_outcome_fact"], label=label, fact=fact) if fact else label
-        elif item.get("status") == "done":
-            item["result"] = item.get("result_el") or item.get("result") or item.get("result_en") or ""
+        label = {"none": "check_outcome_none", "found": "check_outcome_found", "cut": "check_outcome_cut"}.get(outcome)
+        fact = check.get("fact") or ""
+        if label:
+            result = fact if outcome == "found" and fact else " ".join(part for part in (words[label], fact) if part)
+        elif check.get("status") == "done" and not outcome:
+            # Older reports have the text of the search without its outcome.
+            result = check.get("result_el") or check.get("result") or check.get("result_en") or ""
+            finding = "finding_read"
         else:
-            item["result"] = words["check_failed"]
-    elif kind == "similar":
-        if item.get("status") != "done":
-            item["result"] = words["check_failed"]
-        elif item.get("low") is None:
-            item["result"] = words["check_similar_few"].replace("{count}", str(item.get("sold_count") or 0))
-        else:
-            money = lambda n: "¥" + "{:,.0f}".format(n).replace(",", " ")
-            text = words["check_similar_line"].replace("{count}", str(item.get("sold_count") or 0)).replace("{low}", money(item["low"])).replace("{high}", money(item["high"]))
-            if item.get("capped"):
-                text += " " + words["check_similar_capped"]
-            item["result"] = text
-    elif kind == "earlier":
-        earlier = report.get("earlier") or []
-        lines = " | ".join(_earlier_line(part, words) for part in earlier)
-        if report.get("history_incomplete"):
-            date = report.get("history_missing") or ""
-            text = words["history_missing"].replace("{date}", date) if date else words["history_incomplete"]
-            item["result"] = (text + " " + lines).strip() if lines else text
-        elif not earlier:
-            item["result"] = words["history_first"]
-        else:
-            item["result"] = lines
-    elif kind == "mileage":
-        item["result"] = words["check_mileage"]
-    elif kind == "paid_history":
-        number = item.get("number") or report.get("chassis") or words["check_unknown"]
-        item["result"] = _fill(words["check_paid_history"], number=number)
-        item["status"] = "impossible"
-    elif kind == "photos":
-        if item.get("status") == "done":
-            mismatch = bool(item.get("colour_mismatch") if "colour_mismatch" in item else report.get("photo_mismatch"))
-            text = words["check_photos_mismatch"] if mismatch else words["check_photos_same"]
-            damage = _photo_damage_text(item.get("damage") or report.get("photo_damage") or [], words)
-            if damage:
-                text += " " + damage
-            item["result"] = text
-        else:
-            item["result"] = words["check_photos_wait"]
-    return item
+            result = words["check_failed"]
+    else:
+        result = words["check_mileage"] if kind == "mileage" else words["check_paid_history"]
+        finding = "finding_impossible"
+    # A web search that found nothing has no page to show. The link is only the last page it opened.
+    href = "" if kind in ("model_recall", "chassis_web") and outcome == "none" else check.get("href") or ""
+    return {"id": kind, "name": name, "status": check.get("status") or "", "result": result, "finding": answer, "finding_el": words[finding], "href": href}
 
 
 def _fact_line(report, lang="el"):
@@ -3112,7 +3083,7 @@ def _present_record(record, lang="el"):
     row = dict(page)
     row.update(_history_present(history, page) if history else {})
     row.update(sheet)
-    shown_checks = [item for item in (judgment.get("checks") or checks_step.get("checks") or []) if item.get("id") != "similar"]
+    shown_checks = [item for item in (judgment.get("checks") or checks_step.get("checks") or []) if item.get("id") in OUTSIDE_CHECKS]
     if not any(item.get("id") == "paid_history" for item in shown_checks):
         shown_checks.append({"id": "paid_history", "status": "impossible", "number": sheet.get("chassis") or "", "href": ""})
     row["checks_raw"] = list(shown_checks)
@@ -3180,7 +3151,7 @@ def _present_record(record, lang="el"):
         "model_mismatch": bool(sheet.get("model_mismatch")),
         "model_type": sheet.get("model_type") or "",
         "why": why,
-        "checks": [_present_check(item, {"earlier": history.get("earlier") or [], "history_incomplete": history.get("history_incomplete"), "history_missing": history.get("history_missing") or "", "lot_url": record.get("lot_url") or "", "photo_mismatch": judgment.get("photo_mismatch"), "photo_damage": judgment.get("photo_damage") or []}, words) for item in shown_checks],
+        "checks": [_present_check(item, words, _maker_name(history.get("path"))) for item in shown_checks],
         "by_hand": [item for item in by_hand if item],
         "sheet_el": {key: (sheet_src.get(key).get("text_el") if isinstance(sheet_src.get(key), dict) else sheet_src.get(key)) or "" for key in ("exterior", "interior", "missing", "equipment")},
         "checked_at": record.get("checked_at") or "",

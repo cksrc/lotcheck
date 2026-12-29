@@ -23,8 +23,8 @@ class AuctionNoteTests(unittest.TestCase):
         self.assertEqual(self.table(attempt("01.12.2026", house="U Tokyo", grade="4"))["note"], "")
 
     def test_a_bid_that_banzai24_does_not_show_is_not_a_price(self):
-        rows = self.table(attempt("01.12.2026", bid=""), attempt("08.12.2026", bid="¥0"))["rows"]
-        self.assertEqual([row["bid"] for row in rows], [WORDS["auction_bid_unknown"]] * 2 + [""])
+        rows = self.table(attempt("01.12.2026", bid=""), attempt("08.12.2026", bid="¥0", start=""))["rows"]
+        self.assertEqual([row["bid"] for row in rows], [WORDS["auction_bid_start"].replace("{price}", "¥300.000"), WORDS["auction_bid_unknown"], ""])
 
     def test_first_time_only_when_the_history_is_complete(self):
         self.assertEqual(self.table()["note"], WORDS["history_first"])

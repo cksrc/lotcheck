@@ -1069,10 +1069,8 @@ async function renderReport() {
   const auctionCard = `<section class="report-card" id="history"><h2>${esc(t("auctions_title"))}</h2>${auctionRows ? `<div class="checks-wrap"><table class="checks auctions"><thead><tr>${["date", "house", "grade", "bid", "result"].map((key) => `<th scope="col">${esc(t("auction_" + key))}</th>`).join("")}<td></td></tr></thead><tbody>${auctionRows}</tbody></table></div>` : ""}${auctions.note ? `<p class="table-note">${esc(auctions.note)}</p>` : ""}</section>`;
   const checks = (report.checks || []).map((item) => {
     const href = typeof item.href === "string" && /^https?:\/\//.test(item.href) ? item.href : "";
-    const status = item.status === "done" || item.status === "failed" || item.status === "impossible" ? item.status : "failed";
-    const names = { maker_recall: "check_maker_recall", model_recall: "check_model_recall", chassis_web: "check_chassis_web", photos: "check_photos", similar: "check_similar", earlier: "check_earlier", mileage: "check_mileage_name", paid_history: "check_paid_history_name" };
-    const earlierClass = item.id === "earlier" && (report.earlier || []).length ? " history-row" : "";
-    return `<tr class="check-row${earlierClass}"><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
+    const tone = item.finding === "found" || item.finding === "none" ? "check-finding finding-" + item.finding : "check-plain";
+    return `<tr class="check-row" data-check="${esc(item.id)}"><th scope="row">${esc(item.name)}</th><td>${esc(shown(item.result || ""))}</td><td><span class="${tone}">${esc(item.finding_el)}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
   }).join("");
   const hand = (report.by_hand || []).map((item) => `<li>${esc(item)}</li>`).join("");
   const verdictKey = report.verdict_key || "";
@@ -1106,7 +1104,7 @@ async function renderReport() {
       ${why ? `<section class="report-card why" id="why"><div class="why-head"><h2>${esc(t("why_title"))}</h2><span>${esc(t("why_order"))}</span></div><ol class="why-list">${why}</ol></section>` : ""}
       ${sheet}
       ${auctionCard}
-      <section class="report-card"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks"><thead><tr><th>${esc(t("checks_what"))}</th><th>${esc(t("checks_result"))}</th><th>${esc(t("checks_status"))}</th><th>${esc(t("checks_source"))}</th></tr></thead><tbody>${checks}</tbody></table></div></section>
+      <section class="report-card" id="checks"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks outside"><thead><tr><th scope="col">${esc(t("checks_what"))}</th><th scope="col">${esc(t("checks_result"))}</th><th scope="col">${esc(t("checks_finding"))}</th><td></td></tr></thead><tbody>${checks}</tbody></table></div><p class="table-note">${esc(t("checks_note"))}</p></section>
       ${hand ? `<section class="report-card"><h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul></section>` : ""}
       <div class="report-actions">
         ${lotOk ? `<a class="btn-quiet" href="${esc(report.lot_url)}" target="_blank" rel="noopener">${t("open_banzai")}</a>` : ""}

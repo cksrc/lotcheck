@@ -690,7 +690,13 @@ main.page { flex: 1; }
 .checks .group-frame th { color: #991B1B; border-color: #991B1B; }
 .checks .group-body th { color: #92400E; border-color: #92400E; }
 .sheet-fact.marked, .checks .marked th, .checks .marked td { background: #FEF9C3; }
-.auctions td:last-child { width: 70px; font-weight: 700; }
+.outside thead th:first-child { width: 30%; }
+.outside thead th:nth-child(3) { width: 150px; }
+.check-finding { display: inline-block; min-width: 96px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 700; }
+.finding-found { background: #FEF3C7; color: #92400E; }
+.finding-none { background: #DCFCE7; color: #166534; }
+.check-plain { font-size: 15px; color: #4B5563; }
+.outside td:last-child, .auctions td:last-child { width: 70px; font-weight: 700; }
 .auction-result { display: inline-block; min-width: 96px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 700; background: #E5E7EB; color: #374151; }
 .auction-result.tone-own { background: #DBEAFE; color: #1E40AF; }
 .table-note { margin: 0; font-size: 16px; color: #4B5563; }
@@ -721,11 +727,10 @@ main.page { flex: 1; }
 .why-claim { font-size: 18px; font-weight: 700; }
 .why-detail { font-size: 16px; }
 .why-level { min-width: 92px; box-sizing: border-box; text-align: center; }
-.why-level, .check-status { flex: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; }
-.level-danger, .status-failed { background: #FEE2E2; color: #991B1B; }
+.why-level { flex: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.level-danger { background: #FEE2E2; color: #991B1B; }
 .level-check, .level-cost { background: #FEF3C7; color: #92400E; }
-.level-good, .status-done { background: #DCFCE7; color: #166534; }
-.status-impossible { background: #E5E7EB; color: #374151; }
+.level-good { background: #DCFCE7; color: #166534; }
 .checks-wrap { overflow-x: auto; }
 .checks { width: 100%; border-collapse: collapse; font-size: 16px; }
 .checks th, .checks td { border-bottom: 1px solid #E3E6EB; padding: 14px 10px; text-align: left; vertical-align: middle; }

@@ -167,7 +167,8 @@ class FullCheckTests(unittest.TestCase):
         self.assertEqual(recall["status"], "failed")
         self.assertIn("recall-search", recall["href"])
         text = self.page_text()
-        self.assertIn("Απέτυχε", text)
+        self.assertEqual(recall["finding"], "")
+        self.assertIn(LABELS["el"]["finding_no_answer"], text)
         self.assertNotIn("Καμία ανοιχτή ανάκληση", text)
 
     def test_mileage_mismatch_flag_appears(self):
@@ -390,7 +391,7 @@ class FullCheckTests(unittest.TestCase):
         self.assertIn("paid_history", ids)
         paid = next(item for item in report["checks"] if item["id"] == "paid_history")
         self.assertEqual(paid["status"], "impossible")
-        self.assertIn(report["chassis"], paid["result"])
+        self.assertEqual(paid["result"], LABELS["el"]["check_paid_history"])
         self.assertTrue(any(LABELS["el"]["hand_delivery_km"] == item or LABELS["el"]["hand_delivery_km"] in str(item) for item in report.get("by_hand") or []))
         text = self.page_text()
         self.assertIn(LABELS["el"]["check_paid_history_name"], text)
