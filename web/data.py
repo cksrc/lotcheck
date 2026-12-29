@@ -1274,11 +1274,7 @@ def _join_and(items, words):
 
 def _flag_text(flag, rows, lang="el"):
     words = _words()
-    grades = []
-    for row in rows:
-        grade = row.get("grade") or ""
-        if grade and (not grades or grades[-1] != grade):
-            grades.append(grade)
+    grades = bot.grade_steps(rows)
     both = _join_and(grades, words) if len(grades) > 1 else ""
     if flag.startswith("graded "):
         grade = flag.split(",")[0].replace("graded ", "")
@@ -1292,13 +1288,10 @@ def _flag_text(flag, rows, lang="el"):
             text += _fill(words["history_grades_more"], grades=both)
         return text
     if flag.startswith("grade changed"):
-        if both:
-            return _fill(words["history_grade_changed_grades"], grades=both)
-        if "per banzai24" in flag:
-            return words["history_grade_changed_site"]
-        return words["history_grade_changed"]
+        return _fill(words["history_grade_changed_grades"], grades=both)
     if flag.startswith("auction house changed"):
-        return words["history_house_changed"]
+        before, after = bot.house_steps(rows)[-2:]
+        return _fill(words["history_house_changed"], before=before, after=after)
     if flag.startswith("offered "):
         found = re.search(r"offered (\d+) times? before", flag)
         count = int(found.group(1)) if found else 0
@@ -1331,18 +1324,51 @@ def _history_data(url, on_check=None):
         "history_note": note or "",
         "raw_flags": list(flags),
         "flag_level": level,
-        "flag_grades": [row.get("grade") or "" for row in rows],
         "recall": _recall_link(car),
         "path": list(car.get("path") or []),
         "vin": car.get("vin") or "",
     }
 
 
-def _history_present(saved, lang="el"):
+CHANGE_FLAGS = ("grade changed", "auction house changed")
+
+
+def _auction_rows(earlier, page):
+    """Every auction of the car, oldest first, with the auction on its page. An undated page row goes last."""
+    own = {"grade": page.get("grade") or "", "where": page.get("where") or ""}
+    return sorted(list(earlier or []) + [own], key=lambda row: bot.when(row) or ("9999" if row is own else ""))
+
+
+def _checked_flags(raw_flags, rows):
+    """Saved flags with the two change flags made again from the rows. Older files hold unsupported ones."""
+    kept = [str(flag) for flag in raw_flags or [] if not str(flag).startswith(CHANGE_FLAGS)]
+    grade_flags = [flag for flag in kept if flag.startswith("grade")]
+    went_up = any(flag.startswith("grade went") for flag in kept)
+    changes = [flag for flag in bot.change_flags(rows) if not (went_up and flag.startswith("grade changed"))]
+    return grade_flags + changes + [flag for flag in kept if flag not in grade_flags]
+
+
+def _checked_code_flags(saved, raw_flags):
+    """Saved code flags without the change flags that the rows do not support."""
+    grade_changed = any(flag.startswith(("grade changed", "grade went")) for flag in raw_flags)
+    out = []
+    for item in saved or []:
+        if item.get("joined_grade") and not grade_changed:
+            item = dict(item, joined_grade=False)
+        flag = str(item.get("flag") or "")
+        if item.get("kind") == "history" and flag.startswith(CHANGE_FLAGS):
+            kind = next(name for name in CHANGE_FLAGS if flag.startswith(name))
+            if not any(known.startswith(kind) for known in raw_flags):
+                continue
+        out.append(item)
+    return out
+
+
+def _history_present(saved, page, lang="el"):
     words = _words()
     earlier = list(saved.get("earlier") or [])
-    flags = list(saved.get("raw_flags") or [])
-    rows = [{"grade": grade} for grade in saved.get("flag_grades") or []]
+    rows = _auction_rows(earlier, page)
+    flags = _checked_flags(saved.get("raw_flags"), rows)
     note = saved.get("history_note") or ""
     missing = saved.get("history_missing") or ""
     findings = []
@@ -1376,6 +1402,8 @@ def _history_present(saved, lang="el"):
             "text": " · ".join(bits),
         })
     level = saved.get("flag_level") or ""
+    if level != "high" and flags:
+        level = "medium" if len(earlier) >= 4 or any(flag.startswith(CHANGE_FLAGS) for flag in flags) else "low"
     for flag in flags:
         findings.append({
             "chip": "check" if level in ("high", "medium") else "fact",
@@ -1403,14 +1431,9 @@ def _history_present(saved, lang="el"):
         "history_missing": missing,
         "flags": [_flag_text(flag, rows, lang) for flag in flags],
         "raw_flags": flags,
-        "flag_grades": list(saved.get("flag_grades") or []),
         "recall": link,
         "path": list(path),
     }
-
-
-def _history_block(url, lang="el", on_check=None):
-    return _history_present(_history_data(url, on_check), lang)
 
 
 def fill_prompt(template, fields):
@@ -2207,7 +2230,7 @@ def _present_code_flag(item, words, lang, rows, row=None):
 
 def _code_flags(row, findings, words):
     lang = "el"
-    rows = [{"grade": grade} for grade in row.get("flag_grades") or []]
+    rows = _auction_rows(row.get("earlier"), row)
     out = []
     for item in _code_flag_data(row, findings):
         shown = _present_code_flag(item, words, lang, rows, row)
@@ -2888,18 +2911,18 @@ def _present_record(record, lang="el"):
     checks_step = dict((steps.get("checks") or {}).get("data") or {})
     judgment = dict((steps.get("judgment") or {}).get("data") or {})
     row = dict(page)
-    row.update(_history_present(history) if history else {})
+    row.update(_history_present(history, page) if history else {})
     row.update(sheet)
     shown_checks = [item for item in (judgment.get("checks") or checks_step.get("checks") or []) if item.get("id") != "similar"]
     if not any(item.get("id") == "paid_history" for item in shown_checks):
         shown_checks.append({"id": "paid_history", "status": "impossible", "number": sheet.get("chassis") or "", "href": ""})
     row["checks_raw"] = list(shown_checks)
     row["earlier"] = history.get("earlier") or row.get("earlier") or []
-    rows = [{"grade": grade} for grade in history.get("flag_grades") or []]
+    rows = _auction_rows(row["earlier"], page)
     row["checks"] = list(shown_checks)
     row["history_missing"] = history.get("history_missing") or row.get("history_missing") or ""
     code_flags = []
-    for item in judgment.get("code_flags") or _code_flag_data(row, row.get("sheet_findings")):
+    for item in _checked_code_flags(judgment.get("code_flags"), row.get("raw_flags") or []) or _code_flag_data(row, row.get("sheet_findings")):
         shown = _present_code_flag(item, words, "el", rows, row)
         if shown:
             code_flags.append(shown)
@@ -3075,8 +3098,9 @@ def _working_row(record, lang="el"):
     row = dict((steps.get("page") or {}).get("data") or {})
     history = (steps.get("history") or {}).get("data") or {}
     if history:
+        shown = _history_present(history, row)
         row.update(history)
-        row.update(_history_present(history))
+        row.update(shown)
     sheet = (steps.get("sheet") or {}).get("data") or {}
     if sheet:
         row.update(sheet)
@@ -3135,7 +3159,6 @@ def _run_report(key, car_id, url, lang="el"):
                     "history_note": "unread",
                     "raw_flags": [],
                     "flag_level": "",
-                    "flag_grades": [],
                     "recall": "",
                     "path": [],
                     "vin": "",

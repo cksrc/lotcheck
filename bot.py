@@ -5,7 +5,7 @@ Run:  uv run python bot.py        (needs TELEGRAM_BOT_TOKEN in the environment o
 Login: uv run python web/app.py, then open http://127.0.0.1:8770/login
 Standard library only.
 """
-import atexit, html, json, os, re, sqlite3, statistics, sys, time, urllib.error, urllib.parse, urllib.request
+import atexit, html, json, os, re, sqlite3, statistics, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK_EVERY_S = int(os.environ.get("CHECK_EVERY_HOURS", "4")) * 3600
@@ -242,9 +242,6 @@ def parse_detail(body):
     m = re.search(r'href="/[a-z]{2}/([^/?"]+)/([^/?"]+)\?', body)
     lot["path"] = (m.group(1), m.group(2)) if m else None
     lot["vin"] = lot.get("body number/vin", "")
-    v = re.search(r"Auction venue has been changed since the previous auction\s*(\d+)", body)
-    lot["site_venue_changes"] = int(v.group(1)) if v else 0
-    lot["site_grade_changed"] = "Grade has been changed since previous auction" in body
     return lot
 
 
@@ -370,10 +367,9 @@ def history_text(car, rows, note):
     if len(rows) == 1:
         out.append("No earlier auctions of this car found.")
     else:
-        grades = [r.get("grade") or "?" for r in rows]
+        grades = grade_steps(rows)
         out.append("Seen at auction %d times." % len(rows))
-        out.append("Grade changed: " + " > ".join(g for i, g in enumerate(grades) if i == 0 or g != grades[i - 1])
-                   if len(set(grades)) > 1 else "Grade stayed %s." % grades[0])
+        out.append("Grade changed: " + " > ".join(grades) if len(grades) > 1 else "Grade stayed %s." % (grades[0] if grades else "?"))
         starts = [r["start price"] for r in rows if r.get("start price")]
         if len(starts) > 1 and starts[0] != starts[-1]:
             out.append("Start price went from %s to %s." % (starts[0], starts[-1]))
@@ -460,22 +456,55 @@ def gnum(g):
     return float(g) if re.fullmatch(r"\d+(\.\d+)?", g or "") else None
 
 
+def auction_house(row):
+    """The house in a lot's "Lot 1, House, date time" line."""
+    return re.sub(r"^Lot \S+, | ?\d{2}\.\d{2}\.\d{4}.*$|,$", "", row.get("where") or "").strip(", ")
+
+
+def _plain_value(value):
+    """A grade or house for comparing. Empty when there is nothing readable, so it never counts as a change."""
+    text = re.sub(r"[^\w.]+|_", " ", unicodedata.normalize("NFKC", str(value or ""))).strip(" .").casefold()
+    if text in ("", "unreadable", "unread", "unknown", "hidden", "none", "n a", "\u03b4\u03c5\u03c3\u03b1\u03bd\u03ac\u03b3\u03bd\u03c9\u03c3\u03c4\u03bf"):
+        return ""
+    return "%g" % gnum(text) if gnum(text) is not None else text
+
+
+def _steps(values):
+    """The readable values in order, without repeats in a row."""
+    out = []
+    for value in values:
+        if _plain_value(value) and (not out or _plain_value(out[-1]) != _plain_value(value)):
+            out.append(str(value).strip())
+    return out
+
+
+def grade_steps(rows):
+    return _steps(r.get("grade") for r in rows)
+
+
+def house_steps(rows):
+    return _steps(auction_house(r) for r in rows)
+
+
+def change_flags(rows):
+    """What differs between the auctions themselves. banzai24's own change notes are not evidence."""
+    grades, houses = grade_steps(rows), house_steps(rows)
+    return ((["grade changed between auctions (%s)" % " > ".join(grades)] if len(grades) > 1 else [])
+            + (["auction house changed (%s)" % " > ".join(houses)] if len(houses) > 1 else []))
+
+
 def flags_for(car, rows):
     """Fixed rules over the car and its probable earlier auctions (oldest first, car last). Returns (level, [flag])."""
     flags = []
     earlier = [r for r in rows if r is not car]
-    now, grades = gnum(car.get("grade")), [r.get("grade") or "?" for r in rows]
+    now = gnum(car.get("grade"))
     if car.get("grade") in ("R", "RA"):
         flags.append(("high", "graded %s, accident repair recorded" % car["grade"]))
     worse = [r for r in earlier if (gnum(r.get("grade")) is not None and now is not None and gnum(r["grade"]) < now)
              or (r.get("grade") in ("R", "RA", "X") and now is not None)]
     if worse:
         flags.append(("high", "grade went UP, was %s on %s" % (worse[-1]["grade"], when(worse[-1])[:10])))
-    elif len(set(grades)) > 1 or car.get("site_grade_changed"):
-        flags.append(("medium", "grade changed between auctions" + (" (%s)" % " > ".join(grades) if len(set(grades)) > 1 else ", per banzai24")))
-    houses = {re.sub(r"^Lot \S+, | ?\d{2}\.\d{2}\.\d{4}.*$|,$", "", r.get("where", "")).strip(", ") for r in rows} - {""}
-    if len(houses) > 1 or car.get("site_venue_changes"):
-        flags.append(("medium", "auction house changed" + (" (%s)" % ", ".join(sorted(houses)) if len(houses) > 1 else ", per banzai24")))
+    flags += [("medium", flag) for flag in change_flags(rows) if not (worse and flag.startswith("grade changed"))]
     if len(earlier) >= 4:
         flags.append(("medium", "offered %d times before" % len(earlier)))
     elif earlier:
