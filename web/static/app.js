@@ -1010,7 +1010,6 @@ async function renderReport() {
     ? `<section class="report-card report-photos"><div class="report-photos-head"><h2>${esc(t("photos_title"))}</h2><span>${photos.length} · ${esc(t("photos_zoom"))}</span></div><div class="report-photos-strip">${shownPhotos.map((src, index) => `<button type="button" class="photo-open" data-photo="${index}" aria-label="${esc(t("photo_n", { n: index + 1 }))}"><img src="${esc(photoSrc(src))}" alt=""></button>`).join("")}${extraPhotos ? `<button type="button" class="photo-open photo-more" data-photo="6" aria-label="${esc(t("photos_all"))}">+${extraPhotos}</button>` : ""}</div></section>`
     : "";
   const chassis = report.chassis || "";
-  const sheetText = report.sheet_el || {};
   const findings = report.sheet_findings || {};
   const mileage = String(report.mileage || "").replace(/\s*km\s*$/i, " " + t("fact_km")).trim();
   const factLine = [
@@ -1027,15 +1026,20 @@ async function renderReport() {
     const yen = text.match(/^([\d\s.,]+)\s*JP¥$/);
     return yen ? "¥" + yen[1].trim() : text;
   };
-  const sheetBody = report.sheet_error || !report.sheet_read
-    ? `<p class="sheet-unread">${esc(t("sheet_unread"))}</p>`
-    : `<div class="chassis-row"><strong>${esc(t("sheet_chassis"))}</strong><span id="chassis-number">${esc(chassis)}</span>${chassis ? `<button type="button" class="btn-quiet" id="copy-chassis">${esc(t("sheet_copy"))}</button>` : ""}</div>
-      <p><strong>${esc(t("sheet_exterior_name"))}</strong> ${esc(sheetText.exterior || "")}</p>
-      <p><strong>${esc(t("sheet_interior_name"))}</strong> ${esc(sheetText.interior || "")}</p>
-      <p><strong>${esc(t("sheet_missing"))}</strong> ${esc(sheetText.missing || "")}</p>
-      <p><strong>${esc(t("sheet_equipment"))}</strong> ${esc(sheetText.equipment || "")}</p>`;
-  const sheet = typeof report.sheet_url === "string" && report.sheet_url.startsWith("https://banzai24.com/")
-    ? `<details class="report-card sheet-fold" id="sheet"><summary><span>${esc(t("sheet_title"))}</span><span class="sheet-machine">${esc(t("sheet_machine"))}</span></summary><div class="sheet-layout"><img class="sheet-image" src="${esc(photoSrc(report.sheet_url))}" alt="${esc(t("sheet_title"))}"><div class="sheet-findings">${sheetBody}</div></div></details>`
+  const sheetFacts = (report.sheet_facts || []).map((item) => {
+    const long = item.key === "equipment" ? " wide" : "";
+    const copyButton = item.key === "chassis" && chassis ? ` <button type="button" class="copy-chassis" id="copy-chassis">${esc(t("sheet_copy"))}</button>` : "";
+    return `<div class="sheet-fact${long}" id="${esc(item.id)}"><dt>${esc(item.name)}</dt><dd><span${item.key === "chassis" ? ` id="chassis-number"` : ""}>${esc(item.value)}</span>${copyButton}</dd></div>`;
+  }).join("");
+  const sheetRows = (report.sheet_table || []).map((group) => `<tr class="sheet-group group-${esc(group.key)}"><th colspan="3" scope="colgroup">${esc(t("sheet_group_" + group.key))}</th></tr>` +
+    group.rows.map((item) => `<tr class="sheet-line" id="${esc(item.id)}"><th scope="row">${esc(item.part)}</th><td class="sheet-mark" lang="ja">${esc(item.mark)}</td><td>${esc(item.means)}</td></tr>`).join("")).join("");
+  const sheetUnread = report.sheet_error || !report.sheet_read;
+  const sheetTable = sheetUnread ? "" : `<h3>${esc(t("sheet_table"))}</h3>` + (sheetRows
+    ? `<div class="checks-wrap"><table class="checks sheet-table"><thead><tr><th scope="col">${esc(t("sheet_part"))}</th><th scope="col">${esc(t("sheet_mark"))}</th><th scope="col">${esc(t("sheet_means"))}</th></tr></thead><tbody>${sheetRows}</tbody></table></div>`
+    : `<p>${esc(t("sheet_table_empty"))}</p>`);
+  const sheetImage = typeof report.sheet_url === "string" && report.sheet_url.startsWith("https://banzai24.com/") ? photoSrc(report.sheet_url) : "";
+  const sheet = sheetImage || !sheetUnread
+    ? `<details class="report-card sheet-fold" id="sheet" open><summary><span>${esc(t("sheet_title"))}</span>${sheetUnread ? "" : `<span class="sheet-machine">${esc(t("sheet_machine"))}</span>`}</summary><div class="sheet-layout">${sheetImage ? `<button type="button" class="sheet-open" id="sheet-open" aria-label="${esc(t("sheet_title") + ", " + t("photos_zoom"))}"><img class="sheet-image" src="${esc(sheetImage)}" alt=""><span>${esc(t("photos_zoom"))}</span></button>` : ""}${sheetUnread ? `<p class="sheet-unread">${esc(t("sheet_unread"))}</p>` : `<dl class="sheet-facts">${sheetFacts}</dl>`}</div>${sheetTable}</details>`
     : "";
   const shown = (value) => String(value || "").replace(/(\d)\s*km\b/gi, "$1 " + t("fact_km"));
   const sourceHtml = (item) => (item.sources || []).map((source) => {
@@ -1045,7 +1049,7 @@ async function renderReport() {
     let link = "";
     if (see === "photo" && photo) link = `<button type="button" class="claim-see" data-see="photo" data-photo="${esc(photo)}">${esc(t("claim_see"))}</button>`;
     else if (see === "history") link = `<button type="button" class="claim-see" data-see="history">${esc(t("claim_see"))}</button>`;
-    else if (see === "sheet") link = `<button type="button" class="claim-see" data-see="sheet">${esc(t("claim_see"))}</button>`;
+    else if (see === "sheet") link = `<button type="button" class="claim-see" data-see="sheet" data-lines="${esc((source.lines || []).join(" "))}">${esc(t("claim_see"))}</button>`;
     else if (see === "page" && href) link = `<a class="claim-see" href="${esc(href)}" target="_blank" rel="noopener">${esc(t("claim_see"))}</a>`;
     else if (see === "url" && href) link = `<a class="claim-see" href="${esc(href)}" target="_blank" rel="noopener">${esc(t("claim_see"))}</a>`;
     return `<div class="claim-source"><span class="claim-tag">${esc(source.tag || "")}</span><span class="claim-evidence">${esc(shown(source.text || source.quote || ""))}</span>${link}</div>`;
@@ -1095,9 +1099,9 @@ async function renderReport() {
       ${photoStrip}
       ${dropped}
       ${why ? `<section class="report-card why" id="why"><div class="why-head"><h2>${esc(t("why_title"))}</h2><span>${esc(t("why_order"))}</span></div><ol class="why-list">${why}</ol></section>` : ""}
+      ${sheet}
       <section class="report-card"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks"><thead><tr><th>${esc(t("checks_what"))}</th><th>${esc(t("checks_result"))}</th><th>${esc(t("checks_status"))}</th><th>${esc(t("checks_source"))}</th></tr></thead><tbody>${checks}</tbody></table></div></section>
       ${hand ? `<section class="report-card"><h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul></section>` : ""}
-      ${sheet}
       <div class="report-actions">
         ${lotOk ? `<a class="btn-quiet" href="${esc(report.lot_url)}" target="_blank" rel="noopener">${t("open_banzai")}</a>` : ""}
         <button type="button" class="btn-quiet" id="print-report">${t("print")}</button>
@@ -1118,6 +1122,8 @@ async function renderReport() {
     if (text && navigator.clipboard) await navigator.clipboard.writeText(text);
   });
   bindPhotoCarousel(photos.map(photoSrc));
+  const openSheet = document.getElementById("sheet-open");
+  if (openSheet) openSheet.addEventListener("click", () => openPhotoCarousel([sheetImage], 0));
   page.querySelectorAll("[data-see]").forEach((node) => {
     node.addEventListener("click", (event) => {
       const kind = node.getAttribute("data-see");
@@ -1128,7 +1134,10 @@ async function renderReport() {
         const fold = document.getElementById("sheet");
         if (fold) {
           fold.open = true;
-          fold.scrollIntoView({ behavior: "smooth", block: "start" });
+          fold.querySelectorAll(".marked").forEach((line) => line.classList.remove("marked"));
+          const lines = (node.getAttribute("data-lines") || "").split(" ").map((line) => line && document.getElementById(line)).filter(Boolean);
+          lines.forEach((line) => line.classList.add("marked"));
+          (lines[0] || fold).scrollIntoView({ behavior: "smooth", block: lines[0] ? "center" : "start" });
         }
       } else if (kind === "history") {
         const table = document.getElementById("history");

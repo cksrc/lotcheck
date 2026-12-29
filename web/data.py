@@ -7,6 +7,7 @@ from xml.sax.saxutils import escape
 import listing as live
 import login
 import search
+import sheet as sheet_block
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -2377,7 +2378,7 @@ def _source_lines(sources, row, words):
                 text += (" · " if text else "") + (part + ": " if part and part != box else "") + mark
                 box = part
             text = text or same[0].get("text") or ""
-        out.append(dict(same[0], text=text, quote=text, ref=""))
+        out.append(dict(same[0], text=text, quote=text, ref="", pieces=[(item.get("ref") or "", item.get("quote") or "") for item in same]))
     seen = set()
     for item in sources:
         key = (item.get("type"), item.get("href"), item.get("photo"), item.get("text"))
@@ -3138,6 +3139,14 @@ def _present_record(record, lang="el"):
         "prompt_earlier": bool(record.get("prompt_stamp") and record.get("prompt_stamp") != _prompt_stamp()),
     }
     out["facts"] = _fact_line(out)
+    out["sheet_facts"] = sheet_block.facts(out, words, lambda value: _use_text(value, words)) if out["sheet_read"] else []
+    out["sheet_table"] = sheet_block.table(out["sheet_findings"], row["sheet_notes"], words) if out["sheet_read"] else []
+    for item in why:
+        for source in item["sources"]:
+            pieces = source.pop("pieces", [])
+            if source.get("see") == "sheet":
+                found = [line for ref, text in pieces for line in sheet_block.lines_for(ref, text, out["sheet_table"], out["sheet_facts"], out["sheet_findings"])]
+                source["lines"] = list(dict.fromkeys(found))
     if page.get("car_id"):
         _report_cars[page["car_id"]] = {
             "id": page["car_id"],
