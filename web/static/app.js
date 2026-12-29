@@ -876,18 +876,8 @@ async function renderBids() {
       <section class="budget-bar">
         <label for="budget">${t("budget")}</label>
         <input id="budget" inputmode="numeric" value="${esc(state.budgetText)}">
-        <button type="button" id="run-bids">${t("bids_run")}</button>
       </section>
       <section class="plan-card" id="plan-card" hidden></section>
-      <section class="ranking-card">
-        <h2>${t("bids_taken")}</h2>
-        <div class="bids-taken">
-          <div><strong>${t("bids_history")}</strong><div>${t("bids_history_text")}</div></div>
-          <div><strong>${t("bids_market")}</strong><div>${t("bids_market_text")}</div></div>
-          <div><strong>${t("bids_own")}</strong><div>${t("bids_own_text")}</div></div>
-          <div><strong>${t("bids_costs")}</strong><div>${t("bids_costs_text")}</div></div>
-        </div>
-      </section>
     </div>`;
   page.querySelectorAll("[data-basket-remove]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -904,9 +894,8 @@ async function renderBids() {
       await renderBids();
     });
   });
-  document.getElementById("run-bids").addEventListener("click", async () => {
-    state.budgetText = document.getElementById("budget").value;
-    await renderBids();
+  document.getElementById("budget").addEventListener("input", (event) => {
+    state.budgetText = event.target.value;
   });
 }
 

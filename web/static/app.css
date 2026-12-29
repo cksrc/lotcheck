@@ -353,16 +353,6 @@ main.page { flex: 1; }
   color: #111827;
   background: #FFFFFF;
 }
-.budget-bar button {
-  min-height: 56px;
-  padding: 0 28px;
-  border: 0;
-  border-radius: 12px;
-  background: #2563EB;
-  color: #FFFFFF;
-  font-size: 18px;
-  font-weight: 700;
-}
 .plan-card {
   background: #FFFFFF;
   border: 2px solid #15803D;
@@ -1001,8 +991,6 @@ main.page { flex: 1; }
   color: #4B5563;
 }
 .basket-panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-.bids-taken { display: flex; flex-wrap: wrap; gap: 14px; }
-.bids-taken > div { flex: 1 1 200px; background: #F5F6F8; border-radius: 14px; padding: 14px 16px; }
 .favourites-empty {
   margin: 0;
   padding: 18px 8px;
