@@ -142,6 +142,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(data.set_bid_price(body.get("id") or "", body.get("sale_eur") or "", body.get("origin")))
         if parsed.path == "/api/report":
             return self.send_json(data.request_report(body.get("id") or "", body.get("url") or "", recheck=bool(body.get("recheck"))))
+        if parsed.path == "/api/stock/site":
+            return self.send_json(data.read_site_stock())
         if parsed.path == "/api/stock":
             return self.send_json(data.replace_stock(body.get("file_name") or "", body.get("content_b64") or ""))
         if parsed.path == "/api/login":

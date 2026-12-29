@@ -100,6 +100,15 @@ This list will grow as each screen is built. The back end will later replace the
 - Input: none.
 - Output: `{ "sample": bool, "file_name", "file_date", "file_count", "in_stock", "on_the_way", "sold", "sold_since", "avg_days", "fastest_model", "fastest_days", "most_model", "most_count", "running_out_model", "running_out_left" }`. Sample values come from the fixtures. If a later sample file was chosen, `file_name` is that name.
 
+`site` is `{ "source", "count", "in_stock", "on_the_way", "read_at", "read_today" }`, the last reading of the dealer's own site. `site_only` is true when no Excel was uploaded and the numbers come from that reading. The site writes no sales, so sold, days and running out have no value then.
+
+### `read_site_stock()`
+
+- Input: none. It reads the two lists of `carpin.com.cy`, cars in stock and arriving cars, and no other address. Every fact is on the list cards, so no car page is opened.
+- Output: the same shape as `stock()`. `ok: false` with `stock_site_today` when today was already read, or `stock_site_failed` when the site did not answer. The last copy stays.
+- One dated copy per day in `web/stock_site/`: `<day>.xlsx` has the columns of the Excel upload plus one for in stock or on the way, and `<day>.json` holds the time, the request count and the other sites the pages link to. Miles are changed to kilometres.
+- Quick score, when no Excel was uploaded: the need uses the cars held, on the way included, with `need_sold_per_month` (1) as the assumed sales per model. Speed stays unknown, 0.5.
+
 ### `stock_template()`
 
 - Input: none.
@@ -202,6 +211,7 @@ When there is no valid saved token, every `/api/` call except `/api/labels` and 
 - `GET /api/basket` → `basket()`
 - `POST /api/basket` → `add_to_basket(id)`, and `/remove`, `/clear`, `/top`, `/favourites` under the same path
 - `POST /api/report` → `request_report(id)`
+- `POST /api/stock/site` → `read_site_stock()`
 - `POST /api/stock` → `replace_stock(file_name)`
 - `POST /api/login` → `login_start(phone)`
 - `POST /api/login/code` → `login_code(code)`

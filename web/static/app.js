@@ -1309,9 +1309,39 @@ async function takeStockFile(file) {
   }
 }
 
+function stockSiteHtml(site) {
+  const when = checkedWhen(site.read_at);
+  return `<section class="stock-card stock-site">
+    <h2>${t("stock_site")}</h2>
+    ${site.count ? `<strong>${esc(t("stock_site_counts", site))}</strong>` : ""}
+    <div class="stock-now">
+      <div>${esc(site.count ? t("stock_site_source", { source: site.source, when }) : t("stock_site_none", { source: site.source }))}</div>
+      ${site.read_today ? `<span>${t("stock_site_today")}</span>` : `<button type="button" class="stock-template" id="stock-site-read">${t("stock_site_read")}</button>`}
+    </div>
+    <p class="stock-err" id="stock-site-note" role="status" hidden></p>
+  </section>`;
+}
+
+async function readStockSite(event) {
+  event.target.disabled = true;
+  const note = document.getElementById("stock-site-note");
+  note.hidden = false;
+  note.textContent = t("stock_site_reading");
+  let error = "stock_site_failed";
+  try {
+    const out = await api("/api/stock/site", {});
+    error = out.ok ? "" : out.errors[0].key;
+  } catch (failure) {
+    console.error(failure);
+  }
+  await renderStock();
+  showNotice(error ? t(error) : "");
+}
+
 async function renderStock() {
   const page = document.getElementById("page");
   const stock = await api("/api/stock");
+  const unknown = stock.site_only ? ["\u2014", t("stock_site_no_sales")] : null;
   const sample = stock.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   page.innerHTML = `
     <div class="stock-page">
@@ -1328,19 +1358,20 @@ async function renderStock() {
         </div>
         <p class="stock-err" id="stock-err"${(stock.errors || []).length ? "" : " hidden"}>${esc((stock.errors || []).map((item) => t(item.key, item)).join(" "))}</p>
         <div class="stock-now">
-          <div><strong>${t("stock_now")}</strong> ${esc(t("stock_file", { name: stock.file_name, date: stock.file_date, count: stock.file_count }))}</div>
+          <div><strong>${t("stock_now")}</strong> ${esc(stock.site_only ? t("stock_no_file") : t("stock_file", { name: stock.file_name, date: stock.file_date, count: stock.file_count }))}</div>
           <button type="button" class="stock-template" id="stock-template"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 11l5 5 5-5"></path><path d="M5 20h14"></path></svg>${t("stock_template")}</button>
         </div>
       </section>
+      ${stockSiteHtml(stock.site)}
       <section class="stock-card">
         <h2>${t("stock_shows")}</h2>
         <div class="stock-tiles">
           ${stockTile(t("stock_in"), stock.in_stock, t("stock_on_way", { count: stock.on_the_way }))}
-          ${stockTile(t("stock_sold"), stock.sold, t("stock_since", { date: stock.sold_since }))}
-          ${stockTile(t("stock_days"), t("stock_days_n", { count: stock.avg_days }), t("stock_after"))}
-          ${stockTile(t("stock_fast"), stock.fastest_model, t("stock_days_n", { count: stock.fastest_days }))}
+          ${stockTile(t("stock_sold"), ...(unknown || [stock.sold, t("stock_since", { date: stock.sold_since })]))}
+          ${stockTile(t("stock_days"), ...(unknown || [t("stock_days_n", { count: stock.avg_days }), t("stock_after")]))}
+          ${stockTile(t("stock_fast"), ...(unknown || [stock.fastest_model, t("stock_days_n", { count: stock.fastest_days })]))}
           ${stockTile(t("stock_most"), stock.most_model, t("stock_cars_n", { count: stock.most_count }))}
-          ${stockTile(t("stock_low"), stock.running_out_model, t("stock_left", { count: stock.running_out_left }))}
+          ${stockTile(t("stock_low"), ...(unknown || [stock.running_out_model, t("stock_left", { count: stock.running_out_left })]))}
         </div>
       </section>
       <a class="stock-next" href="/cars">${t("to_cars")}</a>
@@ -1360,6 +1391,8 @@ async function renderStock() {
     takeStockFile(event.dataTransfer && event.dataTransfer.files[0]);
   });
   document.getElementById("stock-template").addEventListener("click", stockTemplate);
+  const siteRead = document.getElementById("stock-site-read");
+  if (siteRead) siteRead.addEventListener("click", readStockSite);
 }
 
 async function render() {

@@ -1097,7 +1097,8 @@ main.page { flex: 1; }
   gap: 16px;
 }
 .stock-tile {
-  flex: 1 1 180px;
+  flex: 1 1 30%;
+  min-width: 180px;
   background: #F5F6F8;
   border-radius: 14px;
   padding: 18px;

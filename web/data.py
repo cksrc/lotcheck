@@ -1,5 +1,5 @@
 """One data layer for the LotCheck front end. Search, ranking, favourites, and the Full check use live pages. Other screens still use sample data."""
-import hashlib, json, math, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request, zipfile
+import hashlib, json, math, os, re, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -8,6 +8,7 @@ import listing as live
 import login
 import search
 import sheet as sheet_block
+import site_stock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -51,6 +52,8 @@ def stock_line():
     row = stock()
     if row.get("sample"):
         return fixtures()["stock_line"]
+    if row["site_only"]:
+        return {"count": row["site"]["count"], "file_date": row["site"]["read_at"][:10]}
     return {"count": row.get("file_count") or 0, "file_date": row.get("file_date") or ""}
 
 
@@ -92,14 +95,87 @@ def _stock_store():
     return raw
 
 
+def _site_folder():
+    return os.path.join(os.path.dirname(STOCK_FILE), "stock_site")
+
+
+def _site_store():
+    """The newest dated copy of the dealer's site: the Excel file, and beside it when and how it was read."""
+    folder = _site_folder()
+    days = sorted(name[:-5] for name in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d-\d\d\.xlsx", name)) if os.path.isdir(folder) else []
+    if not days:
+        return None
+    meta = _read_json(os.path.join(folder, days[-1] + ".json")) or {}
+    with open(os.path.join(folder, days[-1] + ".xlsx"), "rb") as f:
+        rows, _ = _read_stock_xlsx(f.read())
+    return {"day": days[-1], "read_at": meta.get("read_at") or days[-1], "rows": rows or []}
+
+
+def _site_shown(saved):
+    if not saved:
+        return {"source": site_stock.HOST, "count": 0, "read_at": "", "read_today": False}
+    stats = _stock_stats(saved["rows"])
+    return {
+        "source": site_stock.HOST,
+        "count": len(saved["rows"]),
+        "in_stock": stats["in_stock"],
+        "on_the_way": stats["on_the_way"],
+        "read_at": saved["read_at"],
+        "read_today": saved["day"] == __import__("datetime").date.today().isoformat(),
+    }
+
+
+_site_lock = threading.Lock()
+
+
+def _site_xlsx(cars):
+    import openpyxl
+    names = fixtures()["stock_site"]
+    book = openpyxl.Workbook()
+    page = book.active
+    page.append(_stock_headers() + [names["status_header"]])
+    for car in cars:
+        page.append([car["model"], car["year"], car["mileage"], car["colour"], car["fuel"], car["gearbox"], car["price"], "", "", "", names[car["status"]]])
+    out = BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
+def read_site_stock(open_page=None):
+    """One read of the dealer's site per day. A day that was read stays as it is."""
+    with _site_lock:
+        saved = _site_store()
+        if saved and _site_shown(saved)["read_today"]:
+            return dict(stock(), ok=False, errors=[{"key": "stock_site_today"}])
+        try:
+            found = site_stock.read(open_page)
+        except (OSError, ValueError, site_stock.SiteError) as failure:
+            print("stock site:", failure)
+            return dict(stock(), ok=False, errors=[{"key": "stock_site_failed"}])
+        now = __import__("datetime").datetime.now().astimezone()
+        path = os.path.join(_site_folder(), now.date().isoformat())
+        os.makedirs(_site_folder(), exist_ok=True)
+        _write_json(path + ".json", {
+            "source": site_stock.HOST, "read_at": now.isoformat(timespec="seconds"), "requests": found["requests"],
+            "count": len(found["cars"]), "unread": found["unread"], "left_out": found["left_out"],
+        })
+        with open(path + ".xlsx", "wb") as f:
+            f.write(_site_xlsx(found["cars"]))
+    return stock()
+
+
 def stock():
     saved = _stock_store()
-    if saved:
+    site = _site_store()
+    if saved or site:
+        saved = saved or {"rows": site["rows"]}
         stats = _stock_stats(saved.get("rows") or [])
         stats.update({
             "file_name": saved.get("file_name") or "",
             "file_date": saved.get("file_date") or "",
             "file_count": len(saved.get("rows") or []),
+            "site": _site_shown(site),
+            "site_only": not saved.get("file_name"),
             "sample": False,
             "errors": saved.get("errors") or [],
             "ok": True,
@@ -108,6 +184,8 @@ def stock():
     data = fixtures()
     row = dict(data["stock"])
     row.pop("template_headers", None)
+    row["site"] = _site_shown(None)
+    row["site_only"] = False
     row["sample"] = True
     row["errors"] = []
     row["ok"] = True
@@ -187,8 +265,8 @@ def _parse_stock_date(value):
 
 
 def _stock_stats(rows):
-    in_stock = [row for row in rows if row.get("landed") and not row.get("sold")]
-    on_way = [row for row in rows if not row.get("landed")]
+    in_stock = [row for row in rows if (row.get("landed") or row.get("status") == "in_stock") and not row.get("sold")]
+    on_way = [row for row in rows if not row.get("landed") and row.get("status") != "in_stock"]
     sold = [row for row in rows if row.get("sold")]
     days = []
     by_model_days = {}
@@ -209,8 +287,8 @@ def _stock_stats(rows):
     counts = {}
     for row in in_stock:
         name = row.get("model") or ""
-        counts[name] = counts.get(name, 0) + 1
-    most_model = max(counts, key=lambda name: (counts[name], name)) if counts else ""
+        counts[name] = counts.get(name, 0) or len(_stock_for_title(name, in_stock))
+    most_model = max(counts, key=lambda name: (counts[name], -len(name), name)) if counts else ""
     running_model = min(counts, key=lambda name: (counts[name], name)) if counts else ""
     sold_dates = sorted(row.get("sold") for row in sold if row.get("sold"))
     return {
@@ -243,6 +321,8 @@ def _read_stock_xlsx(content):
     if missing:
         return None, [{"key": "stock_missing", "name": missing[0]}]
     index = {name: header.index(name) for name in headers}
+    names = fixtures()["stock_site"]
+    status_at = header.index(names["status_header"]) if names["status_header"] in header else None
     rows = []
     errors = []
     for number, raw in enumerate(rows_iter, start=2):
@@ -267,6 +347,8 @@ def _read_stock_xlsx(content):
             "landed": landed,
             "sold": sold,
         })
+        if status_at is not None and _cell_text(cells[status_at]) == names["in_stock"]:
+            rows[-1]["status"] = "in_stock"
     return rows, errors
 
 
@@ -563,13 +645,37 @@ def _model_key(text):
     return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
 
 
+# Words that make another car of the same name: a Yaris Cross is not a Yaris.
+OTHER_CAR = {"cross", "touring", "prado", "fielder", "axio"}
+
+
+def _other_car(words):
+    return {word for word in words if word in OTHER_CAR or (word == "sport" and "crown" in words)}
+
+
+def _joined(words):
+    """The first words of a name as one text, so C-HR and CHR read the same: toyota, toyotachr."""
+    return {"".join(words[:count]) for count in range(1, len(words) + 1)}
+
+
 def _stock_for_title(title, rows):
-    key = _model_key(title)
+    """The dealer's cars of the same model. Whole words only: a CX-3 is not a CX-30."""
+    lot = _model_key(title).split()
+    name = _model_key((title or "").partition(",")[0]).split()
+    if len(name) > 1 and name[1].startswith(name[0]) and name[1] != name[0]:
+        name[1] = name[1][len(name[0]):]
+        lot[1] = name[1]
     matched = []
     for row in rows:
-        model = _model_key(row.get("model"))
-        if model and (model in key or key in model or all(part in key for part in model.split() if part not in ("toyota", "honda", "nissan"))):
-            matched.append(row)
+        model = _model_key(row.get("model")).split()
+        if not model or _other_car(model) != _other_car(lot):
+            continue
+        for shift in (0, 1):
+            # An own file may leave the make out.
+            wanted, seen = name[shift:], lot[shift:]
+            if wanted and ("".join(wanted) in _joined(model) or "".join(model) in _joined(seen)):
+                matched.append(row)
+                break
     return matched
 
 
@@ -598,7 +704,7 @@ def _grade_part(grade, numbers):
     return table[nearest], False
 
 
-def _score_car(car, stock_rows, numbers, words):
+def _score_car(car, stock_rows, numbers, words, site_rows=None):
     year_text = str(car.get("year") or "")
     year_match = re.match(r"(\d{4})", year_text)
     year = int(year_match.group(1)) if year_match else None
@@ -620,12 +726,7 @@ def _score_car(car, stock_rows, numbers, words):
         if sold:
             per_month = len(sold) / max(1, len(months))
             cover = len(held) / per_month if per_month else numbers["need_cover_none"]
-            if cover <= numbers["need_cover_full"]:
-                need = 1.0
-            elif cover >= numbers["need_cover_none"]:
-                need = 0.0
-            else:
-                need = (numbers["need_cover_none"] - cover) / (numbers["need_cover_none"] - numbers["need_cover_full"])
+            need = _span(cover, numbers["need_cover_full"], numbers["need_cover_none"])
             need_unknown = False
             days = []
             for row in sold:
@@ -650,12 +751,19 @@ def _score_car(car, stock_rows, numbers, words):
             if not sold:
                 need = numbers["need_unknown"]
                 need_unknown = True
+    elif site_rows is not None:
+        # The site shows what is held and no sales, so the monthly sales are an assumption from the settings.
+        cover = len(_stock_for_title(car.get("title") or "", site_rows)) / numbers["need_sold_per_month"]
+        need = _span(cover, numbers["need_cover_full"], numbers["need_cover_none"])
+        need_unknown = False
     parts = {"need": need, "speed": speed, "grade": grade_part, "cond": cond}
     weights = fixtures()["weights"]
     score = _car_score(parts, weights)
     weakest = min(parts, key=lambda key: parts[key])
-    if need_unknown or speed_unknown or grade_unknown:
+    if need_unknown or grade_unknown:
         why = words["score_why_unknown"]
+    elif speed_unknown:
+        why = words["score_why_no_sales"]
     else:
         why = words["score_why_" + weakest]
     car["need"] = need
@@ -675,10 +783,12 @@ def ranking():
     words = _words()
     saved = _stock_store()
     stock_rows = saved.get("rows") if saved else None
+    site = None if saved else _site_store()
+    site_rows = site["rows"] if site else None
     cars = []
     for lot in search.session()["cars"]:
         car = _with_saved_verdict(_live_row(lot))
-        cars.append(_score_car(car, stock_rows, numbers, words))
+        cars.append(_score_car(car, stock_rows, numbers, words, site_rows))
     cars.sort(key=lambda car: (-(car.get("score") or 0), car.get("id") or ""))
     cars.sort(key=lambda car: car.get("verdict_key") == "avoid")
     return {
@@ -776,6 +886,7 @@ NUMBER_DEFAULTS = {
     "need_cover_full": 1.0,
     "need_cover_none": 4.0,
     "need_unknown": 0.5,
+    "need_sold_per_month": 1.0,
     "speed_fast_days": 20.0,
     "speed_slow_days": 90.0,
     "speed_unknown": 0.5,

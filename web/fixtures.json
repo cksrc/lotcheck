@@ -1556,6 +1556,11 @@
     ],
     "lot_url": "https://banzai24.com/en"
   },
+  "stock_site": {
+    "status_header": "Κατάσταση",
+    "in_stock": "Στο στοκ",
+    "arriving": "Στον δρόμο"
+  },
   "stock": {
     "file_name": "carpin_cars.xlsx",
     "file_date": "2 Νοε",
