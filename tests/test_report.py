@@ -1,5 +1,5 @@
 """F1. Live car report from a saved banzai24 car page. The owner's token file is not used."""
-import json, os, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
+import json, os, sys, tempfile, threading, time, unittest, unittest.mock, urllib.error, urllib.request
 from http.server import ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,12 +15,37 @@ import pages
 
 ANSWERS = json.load(open(os.path.join(pages.RECORDED, "car-answers.json"), encoding="utf-8"))
 INDEX = json.load(open(os.path.join(pages.RECORDED, "history-index.json"), encoding="utf-8"))
+SOLD = {
+    "url": "https://banzai24.com/en/car/JP/01a29d07-7f65-7a62-9357-1eac9bfd912e",
+    "id": "01a29d07-7f65-7a62-9357-1eac9bfd912e",
+    "title": "TOYOTA AQUA, CROSSOVER GRAM",
+    "year": "2018.09",
+    "mileage": "150 975 km",
+    "color": "White",
+    "grade": "3.5",
+    "auction": "ARAI Bayside",
+    "photos": 9,
+}
+SHARE = {
+    "url": "https://banzai24.com/en/car/share/01a2ac82-e001-712b-b8d4-4d1d50dece27",
+    "car_url": "https://banzai24.com/en/car/JP/01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+    "id": "01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+    "title": "TOYOTA HARRIER, PHEV Z 4WD",
+    "year": "2023.04",
+    "mileage": "17 000 km",
+    "color": "Black",
+    "grade": "4.5",
+    "auction": "TAA Yokohama",
+    "photos": 14,
+}
+# Only the share page was saved. It shows the same car, so it also stands in for the car's own page.
+SAVED = {**INDEX, SHARE["url"]: "share.html", SHARE["car_url"]: "share.html"}
 DOWNLOADS = []
 
 
 def saved_download(url, token=None):
     DOWNLOADS.append(url)
-    name = INDEX.get(url)
+    name = SAVED.get(url)
     if not name:
         raise AssertionError("no saved page for this car address")
     return pages.load(name)
@@ -162,6 +187,97 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(body["status"], "missing")
         self.assertEqual(DOWNLOADS, [])
 
+    def test_paste_check_names_the_problem(self):
+        cases = (
+            (ANSWERS["url"], ""),
+            (SOLD["url"], ""),
+            ("https://example.com/en/car/JP/" + ANSWERS["id"], "wrong_site"),
+            ("https://banzai24.com.example.com/en/car/JP/" + ANSWERS["id"], "wrong_site"),
+            ("http://banzai24.com/en/car/JP/" + ANSWERS["id"], "wrong_site"),
+            ("", "wrong_site"),
+            ("https://banzai24.com/", "not_car"),
+            ("https://banzai24.com/en/TOYOTA/AQUA", "not_car"),
+            ("https://banzai24.com/en/car/JP/not-an-id", "not_car"),
+            ("https://banzai24.com/en/car/share/not-an-id", "not_car"),
+            ("https://banzai24.com/en/car/share/", "not_car"),
+            ("https://example.com/en/car/share/" + SHARE["id"], "wrong_site"),
+        )
+        for url, problem in cases:
+            status, body = self.post("/api/lot-url", {"url": url})
+            self.assertEqual(status, 200)
+            self.assertEqual((body["ok"], body["error"]), (not problem, problem), url)
+        self.assertEqual(DOWNLOADS, [])
+
+    def test_paste_bar_shows_the_matching_message(self):
+        words = data.labels()
+        self.assertNotEqual(words["cars_wrong_site"], words["cars_not_car"])
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/cars", wait_until="domcontentloaded")
+            page.wait_for_selector("#one-link", timeout=15000)
+            for url, label in (("https://example.com/car", "cars_wrong_site"),
+                               ("https://banzai24.com/en/TOYOTA/AQUA", "cars_not_car")):
+                page.fill("#one-link", url)
+                with page.expect_response("**/api/lot-url"):
+                    page.click("#one-go")
+                page.wait_for_function("text => document.getElementById('one-err').textContent === text", arg=words[label])
+                self.assertTrue(page.locator("#one-err").is_visible())
+            self.assertEqual(DOWNLOADS, [])
+            page.fill("#one-link", ANSWERS["url"])
+            page.click("#one-go")
+            page.wait_for_url("**/report?url=*")
+            page.wait_for_selector("h1", timeout=15000)
+            self.assertIn(ANSWERS["title"], page.locator("#page").inner_text())
+            browser.close()
+
+    def test_sold_car_link_gives_a_report(self):
+        self.assertRegex(pages.load(INDEX[SOLD["url"]]), r">Sold<")
+        report = self.wait_report({"url": SOLD["url"]})
+        self.assertEqual(report["status"], "ready")
+        self.assertFalse(report["sample"])
+        for key in ("title", "year", "mileage", "color", "grade", "auction"):
+            self.assertEqual(report[key], SOLD[key], key)
+        self.assertEqual(report["car_id"], SOLD["id"])
+        self.assertEqual(len(report["photos"]), SOLD["photos"])
+        self.assertEqual(DOWNLOADS[0], SOLD["url"])
+
+    def test_share_link_leads_to_its_car(self):
+        status, body = self.post("/api/lot-url", {"url": SHARE["url"]})
+        self.assertEqual((status, body), (200, {"ok": True, "error": "", "url": SHARE["car_url"]}))
+        self.assertEqual(DOWNLOADS, [SHARE["url"]])
+        report = self.wait_report({"url": body["url"]})
+        self.assertEqual(report["status"], "ready")
+        self.assertEqual(report["car_id"], SHARE["id"])
+        self.assertEqual(report["lot_url"], SHARE["car_url"])
+        for key in ("title", "year", "mileage", "color", "grade", "auction"):
+            self.assertEqual(report[key], SHARE[key], key)
+        self.assertEqual(len(report["photos"]), SHARE["photos"])
+
+    def test_share_link_opens_the_report_from_the_paste_bar(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/cars", wait_until="domcontentloaded")
+            page.wait_for_selector("#one-link", timeout=15000)
+            page.fill("#one-link", SHARE["url"])
+            page.click("#one-go")
+            page.wait_for_url("**/report?url=*" + SHARE["id"])
+            page.wait_for_selector("h1", timeout=15000)
+            self.assertIn(SHARE["title"], page.locator("#page").inner_text())
+            browser.close()
+
+    def test_share_link_without_a_car_is_refused(self):
+        def offline(url, token=None):
+            raise urllib.error.URLError("offline")
+        ended = lambda url, token=None: pages.load("car-removed.html")
+        for download, problem in ((ended, "removed"), (offline, "unreachable")):
+            with unittest.mock.patch.object(banzai, "download", download):
+                status, body = self.post("/api/lot-url", {"url": SHARE["url"]})
+            self.assertEqual((status, body["ok"], body["error"]), (200, False, problem))
+
     def test_removed_car_gives_a_clear_message(self):
         report = self.wait_report({"url": ANSWERS["removed_url"]})
         self.assertEqual(report["status"], "missing")
@@ -181,7 +297,7 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(pages.holds_secret(pages.load("car.html")))
         self.assertFalse(pages.holds_secret(pages.load("car-removed.html")))
         self.assertFalse(pages.holds_secret(json.dumps(ANSWERS)))
-        for name in sorted(set(INDEX.values())):
+        for name in sorted(set(SAVED.values())):
             self.assertFalse(pages.holds_secret(pages.load(name)), name)
 
 

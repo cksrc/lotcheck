@@ -394,6 +394,14 @@ async function renderCars() {
   renderSearchList();
 }
 
+const LINK_ERRORS = {
+  wrong_site: "cars_wrong_site",
+  not_car: "cars_not_car",
+  removed: "report_removed",
+  unreachable: "listing_err_unreachable",
+  signed_out: "listing_err_signed_out",
+};
+
 function bindCars() {
   document.querySelectorAll("[data-pick-btn]").forEach((btn) => {
     btn.addEventListener("click", (ev) => {
@@ -489,14 +497,16 @@ function bindCars() {
   });
   document.getElementById("one-go").addEventListener("click", async () => {
     const url = document.getElementById("one-link").value.trim();
-    const res = await api("/api/lot-url", { url });
+    const button = document.getElementById("one-go");
+    button.disabled = true;
+    const res = await api("/api/lot-url", { url }).finally(() => { button.disabled = false; });
     const err = document.getElementById("one-err");
     if (!res.ok) {
       err.hidden = false;
-      err.textContent = t("cars_bad_link");
+      err.textContent = t(LINK_ERRORS[res.error] || "cars_wrong_site");
       return;
     }
-    location.href = "/report?url=" + encodeURIComponent(url);
+    location.href = "/report?url=" + encodeURIComponent(res.url);
   });
 }
 

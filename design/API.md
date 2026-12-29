@@ -188,7 +188,7 @@ When there is no valid saved token, every `/api/` call except `/api/labels` and 
 - `POST /api/search-url` → `{ "url": search_url(form) }`
 - `POST /api/find` → `find_cars(url)` or `find_cars(urls)`. The body may also send the form and the search list that produced those addresses.
 - `POST /api/search/clear` → `clear_search()`
-- `POST /api/lot-url` → `{ "ok": lot_url_ok(url) }`
+- `POST /api/lot-url` → `{ "ok", "error", "url" }`. From `open_link(url)`. `url` is the car page address: a `/car/share/<share id>` link is read once, signed in, and answered with the address of its car. `error` is `wrong_site`, `not_car`, or empty. A share link can also give `removed`, `unreachable` or `signed_out`.
 - `POST /api/favourites` → `add_favourite(id)`
 - `POST /api/favourites/remove` → `remove_favourite(id)`
 - `POST /api/report` → `request_report(id)`

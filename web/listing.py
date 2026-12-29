@@ -4,13 +4,22 @@ import html, json, re, urllib.error
 import banzai
 import login
 
+SITE = "https://banzai24.com/"
 LOT = re.compile(r"^https://banzai24\.com/[a-z]{2}/car/[A-Z]{2}/[0-9a-f-]{36}/?$")
+SHARE = re.compile(r"^https://banzai24\.com/([a-z]{2})/car/share/([0-9a-f-]{36})/?$")
 PHOTO = re.compile(r"https://banzai24\.com/api/image-service/[^\"'\s]+")
 FIELDS = ("year", "mileage", "color", "engine", "grade", "body number/vin", "start price", "final price", "last bid")
 
 
 def lot_url_ok(url):
     return isinstance(url, str) and bool(LOT.match(url.strip()))
+
+
+def link_problem(url):
+    """Why a pasted link is refused: wrong_site, not_car, or empty when it is a car or share page."""
+    if not isinstance(url, str) or not url.strip().startswith(SITE):
+        return "wrong_site"
+    return "" if lot_url_ok(url) or SHARE.match(url.strip()) else "not_car"
 
 
 def _clean(text):
@@ -90,6 +99,37 @@ def _fields(page):
         "color": out.get("color") or "",
         "grade": out.get("grade") or "",
     }
+
+
+def open_link(url):
+    """The car page address behind a pasted link. Only a share link needs a request.
+
+    A share id is not a car id. The share page shows the car without a redirect, and its data names the car
+    under "lot-share-<share id>". An ended share leads to a page without that entry.
+    """
+    problem = link_problem(url)
+    if problem:
+        return {"ok": False, "error": problem, "url": url}
+    wanted = url.strip()
+    share = SHARE.match(wanted)
+    if not share:
+        return {"ok": True, "error": "", "url": wanted}
+    saved = login.saved_token()
+    if not saved:
+        return {"ok": False, "error": "signed_out", "url": url}
+    try:
+        page = banzai.download(wanted, saved["token"])
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return {"ok": False, "error": "unreachable", "url": url}
+    lang, share_id = share.groups()
+    data = _nuxt(page) or []
+    for item in data:
+        lot = _resolve(data, item.get("lot-share-" + share_id)) if isinstance(item, dict) else None
+        if isinstance(lot, dict):
+            car = "%s%s/car/%s/%s" % (SITE, lang, _resolve(data, lot.get("countryISO")), _resolve(data, lot.get("id")))
+            if lot_url_ok(car):
+                return {"ok": True, "error": "", "url": car}
+    return {"ok": False, "error": "removed", "url": url}
 
 
 def listing(url):

@@ -500,8 +500,8 @@ def clear_search():
     return cars_form()
 
 
-def lot_url_ok(url):
-    return live.lot_url_ok(url)
+def open_link(url):
+    return live.open_link(url)
 
 
 def listing(url):

@@ -121,8 +121,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/search/clear":
             return self.send_json(data.clear_search())
         if parsed.path == "/api/lot-url":
-            url = body.get("url") or ""
-            return self.send_json({"ok": data.lot_url_ok(url), "url": url})
+            return self.send_json(data.open_link(body.get("url") or ""))
         if parsed.path == "/api/favourites":
             return self.send_json(data.add_favourite(body.get("id") or ""))
         if parsed.path == "/api/favourites/remove":
