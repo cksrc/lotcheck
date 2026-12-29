@@ -1505,17 +1505,20 @@ def _accident_grade(value):
     return text in ("R", "RA") or text.startswith("R/")
 
 
-def _force_verdict(row, verdict):
-    key = _verdict_key(verdict)
-    if key != "buy":
-        return key
+def _buy_stop(row):
+    """The label of the fact that forbids a "buy" verdict. Empty when nothing does."""
     findings = row.get("sheet_findings") or {}
     grade = findings.get("grade") or findings.get("grade_overall") or row.get("grade") or ""
     if _accident_grade(grade) or _accident_grade(row.get("grade")):
-        return "careful"
-    if findings.get("repaint_or_repair") or findings.get("repairs") or row.get("chassis_mismatch") or row.get("model_mismatch"):
-        return "careful"
-    return key
+        return "stop_grade"
+    if findings.get("repaint_or_repair") or findings.get("repairs"):
+        return "stop_repair"
+    return "stop_chassis" if row.get("chassis_mismatch") or row.get("model_mismatch") else ""
+
+
+def _force_verdict(row, verdict):
+    key = _verdict_key(verdict)
+    return "careful" if key == "buy" and _buy_stop(row) else key
 
 
 def _unread(value):
@@ -3120,14 +3123,14 @@ def _present_record(record, lang="el"):
         sheet_src = judgment.get("sheet_text_en") or judgment.get("sheet_en") or sheet_src
     sheet_src = sheet_src if isinstance(sheet_src, dict) else {}
     by_hand = [_saved_greek(item, "text_el", "text") if isinstance(item, dict) else str(item) for item in judgment.get("by_hand") or []]
-    delivery = words["hand_delivery_km"]
-    if delivery and delivery not in by_hand:
-        by_hand.append(delivery)
     force_row = dict(page)
     force_row.update(sheet)
     force_row["grade"] = page.get("grade") or ""
     verdict_key = _force_verdict(force_row, judgment.get("verdict_key") or "")
     verdict = {"buy": words["verdict_buy"], "careful": words["verdict_careful"], "avoid": words["verdict_avoid"]}.get(verdict_key, "")
+    # The model gives the reason of its own verdict. When code lowered the verdict, the reason is the fact that did it.
+    stop = _buy_stop(force_row) if verdict_key == "careful" else ""
+    reason = _plain(judgment.get("verdict_reason_el")) or (words[stop] if stop else "")
     title = judgment.get("title") or row.get("title") or ""
     story = _plain(judgment.get("story_el") or judgment.get("story") or "")
     out = {
@@ -3142,6 +3145,7 @@ def _present_record(record, lang="el"):
         "facts": "",
         "verdict": verdict,
         "verdict_key": verdict_key,
+        "verdict_reason": reason,
         "yen": None,
         "eur": None,
         "summary": story or " ".join(item["text_el"] for item in why if item["origin"] == "model"),

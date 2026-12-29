@@ -292,7 +292,8 @@ class FullCheckTests(unittest.TestCase):
         self.assertNotIn("Το φύλλο γράφει κάτι που δεν υπάρχει.", blob)
         self.assertGreaterEqual(report.get("removed_claims") or 0, 1)
         text = self.page_text()
-        self.assertIn("ισχυρισμοί αφαιρέθηκαν, χωρίς στοιχείο", text)
+        count = report["removed_claims"]
+        self.assertIn(data._fill(LABELS["el"]["claims_removed_one" if count == 1 else "claims_removed"], n=count), text)
         self.assertNotIn("Το φύλλο γράφει κάτι που δεν υπάρχει.", text)
 
     def test_claim_with_missing_photo_number_is_removed(self):
@@ -393,10 +394,8 @@ class FullCheckTests(unittest.TestCase):
         paid = next(item for item in report["checks"] if item["id"] == "paid_history")
         self.assertEqual(paid["status"], "impossible")
         self.assertEqual(paid["result"], LABELS["el"]["check_paid_history"])
-        self.assertTrue(any(LABELS["el"]["hand_delivery_km"] == item or LABELS["el"]["hand_delivery_km"] in str(item) for item in report.get("by_hand") or []))
         text = self.page_text()
         self.assertIn(LABELS["el"]["check_paid_history_name"], text)
-        self.assertIn(LABELS["el"]["hand_delivery_km"], text)
         self.assertIn(LABELS["el"]["flag_paint_found"].split("{")[0], text)
 
     def test_hazard_and_rental_flags_come_from_the_sheet(self):

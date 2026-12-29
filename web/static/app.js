@@ -547,9 +547,11 @@ function eyeLink(href) {
   return `<a class="eye-link" href="${href}" aria-label="${esc(t("open_report"))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 5c5.2 0 9.3 3.4 10.8 7-1.5 3.6-5.6 7-10.8 7S2.7 15.6 1.2 12C2.7 8.4 6.8 5 12 5zm0 2.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 2.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></svg></a>`;
 }
 
-function heartButton(id) {
+function heartButton(id, named) {
   const on = state.favouriteIds.includes(id);
-  return `<button type="button" class="heart${on ? " on" : ""}" data-heart="${esc(id)}" aria-pressed="${on ? "true" : "false"}" aria-label="${esc(on ? t("star_on") : t("star_off"))}">${on ? "★" : "☆"}</button>`;
+  const star = on ? "★" : "☆";
+  if (named) return `<button type="button" class="heart named${on ? " on" : ""}" data-heart="${esc(id)}" aria-pressed="${on ? "true" : "false"}">${star} ${esc(t("favourites_title"))}</button>`;
+  return `<button type="button" class="heart${on ? " on" : ""}" data-heart="${esc(id)}" aria-pressed="${on ? "true" : "false"}" aria-label="${esc(on ? t("star_on") : t("star_off"))}">${star}</button>`;
 }
 
 function basketButton(id) {
@@ -1065,15 +1067,14 @@ async function renderReport() {
   const verdictKey = report.verdict_key || "";
   const promptNote = report.prompt_earlier ? `<p class="report-prompt-note" data-prompt-note>${esc(t("report_prompt_earlier"))}</p>` : "";
   const story = report.story ? `<p class="report-story">${esc(report.story)}</p>` : "";
-  const dropped = report.removed_claims ? `<p class="claims-removed">${esc(t("claims_removed", { n: report.removed_claims }))}</p>` : "";
+  const dropped = report.removed_claims ? `<p class="claims-removed">${esc(t(report.removed_claims === 1 ? "claims_removed_one" : "claims_removed", { n: report.removed_claims }))}</p>` : "";
   page.innerHTML = `
     <div class="report-page">
       <div class="report-top">
         <a href="${backHref}">${backLabel}</a>
         ${reportCheckedHtml(report)}
         ${sample}
-        ${heartButton(report.car_id)}
-        ${basketButton(report.car_id)}
+        <span class="report-choices">${heartButton(report.car_id, true)}${basketButton(report.car_id)}</span>
       </div>
       ${promptNote}
       <section class="report-hero">
@@ -1083,19 +1084,22 @@ async function renderReport() {
           ${story}
         </div>
         <div class="report-bid verdict-${esc(verdictKey || "none")}">
+          <div class="verdict-title">${esc(t("verdict_title"))}</div>
           <div class="verdict">${esc(report.verdict || "")}</div>
+          ${report.verdict_reason ? `<div class="verdict-reason">${esc(report.verdict_reason)}</div>` : ""}
           ${bidOk ? `<div class="upto">${t("bid_upto", { yen: "¥" + dotted(report.yen) })}</div>
           <div class="costs">${t("bid_costs", { eur: "€" + dotted(report.eur) })}</div>` : ""}
         </div>
       </section>
       ${photoStrip}
-      ${dropped}
       ${why ? `<section class="report-card why" id="why"><div class="why-head"><h2>${esc(t("why_title"))}</h2><span>${esc(t("why_order"))}</span></div><ol class="why-list">${why}</ol></section>` : ""}
       ${sheet}
       ${auctionCard}
       <section class="report-card" id="checks"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks outside"><thead><tr><th scope="col">${esc(t("checks_what"))}</th><th scope="col">${esc(t("checks_result"))}</th><th scope="col">${esc(t("checks_finding"))}</th><td></td></tr></thead><tbody>${checks}</tbody></table></div><p class="table-note">${esc(t("checks_note"))}</p></section>
-      ${hand ? `<section class="report-card"><h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul></section>` : ""}
+      ${hand || dropped ? `<section class="report-card by-hand" id="hand">${hand ? `<h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul>` : ""}${dropped}</section>` : ""}
       <div class="report-actions">
+        ${basketButton(report.car_id)}
+        ${heartButton(report.car_id, true)}
         ${lotOk ? `<a class="btn-quiet" href="${esc(report.lot_url)}" target="_blank" rel="noopener">${t("open_banzai")}</a>` : ""}
         <button type="button" class="btn-quiet" id="print-report">${t("print")}</button>
       </div>

@@ -131,8 +131,8 @@ class BasketTests(unittest.TestCase):
             page.wait_for_function("() => document.querySelector('[data-basket]').textContent.includes('✓')")
             page.goto(self.base + "/report?id=" + car_id, wait_until="domcontentloaded")
             page.wait_for_selector("[data-basket]", timeout=20000)
-            self.assertIn("✓", page.locator("[data-basket]").inner_text())
-            self.assertEqual(page.locator("[data-heart]").count(), 1)
+            self.assertEqual([text[0] for text in page.locator("[data-basket]").all_inner_texts()], ["✓", "✓"])
+            self.assertEqual(page.locator("[data-heart]").count(), 2)
             browser.close()
         self.assertEqual(self.get("/api/basket")["ids"], [car_id])
 
