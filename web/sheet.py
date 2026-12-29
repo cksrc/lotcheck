@@ -124,6 +124,12 @@ def _mark(sign):
     return text, None
 
 
+def only_surface(signs):
+    """True when every sign is a scratch, a dent or a stone chip."""
+    entries = [_mark(sign)[1] for sign in signs]
+    return bool(entries) and all(entry and (entry.get("family") in ("scratch", "dent", "dent_scratch") or entry["key"] == "chip") for entry in entries)
+
+
 def _agree(key, gender, many, words):
     return words.get("mark_%s_%s%s" % (key, gender, "_many" if many else "")) or words["mark_" + key]
 

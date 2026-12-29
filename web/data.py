@@ -2244,6 +2244,9 @@ def _model_claims(row, judgment, words):
         if not text:
             continue
         fact, level = _fact_level(item)
+        if fact == "frame" and not _buy_stop(row) and sheet_block.only_surface([source["quote"] for source in sources if source["type"] == "sheet"]):
+            # Scratches and dents are not frame damage, so they do not lead the list.
+            fact, level = "cost", "cost"
         out.append({
             "fact": fact,
             "level": level,
@@ -3131,6 +3134,7 @@ def _present_record(record, lang="el"):
     # The model gives the reason of its own verdict. When code lowered the verdict, the reason is the fact that did it.
     stop = _buy_stop(force_row) if verdict_key == "careful" else ""
     reason = _plain(judgment.get("verdict_reason_el")) or (words[stop] if stop else "")
+    reason += "" if not reason or reason[-1] in ".;!" else "."
     title = judgment.get("title") or row.get("title") or ""
     story = _plain(judgment.get("story_el") or judgment.get("story") or "")
     out = {

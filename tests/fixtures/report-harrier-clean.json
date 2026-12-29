@@ -1,0 +1,552 @@
+{
+ "format": 1,
+ "lot_id": "01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+ "lot_url": "https://banzai24.com/en/car/JP/01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+ "checked_at": "2026-12-30T00:38:07+02:00",
+ "prompt_stamp": "4a75812d29ae1d7a5f7a3453c8e6d482d68a604bbbd6a802a170107ec80cf9fb",
+ "steps": {
+  "page": {
+   "done": true,
+   "data": {
+    "car_id": "01a2a5d0-eb98-73d9-97ca-38e10cca76e1",
+    "title": "TOYOTA HARRIER, PHEV Z 4WD",
+    "year": "2023.04",
+    "mileage": "17 000 km",
+    "color": "Black",
+    "grade": "4.5",
+    "auction": "TAA Yokohama",
+    "where": "Lot 12210, TAA Yokohama, 26.12.2026 11:31",
+    "photos": [
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUByD1ZFS",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUB-DPMlo",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUB6Dz46q",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUBmDqAbI",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUBiDlbFf",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUBuDL077",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUBqDrnnK",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUBWDxSQ0",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUBSDPyQJ",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUR2DUgUr",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmURyDzXdW",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUR-DWdB5",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUR6D9iKr",
+     "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmURmDlL7d"
+    ],
+    "sheet_url": "https://banzai24.com/api/image-service/v2_AAECAwQFBgcICQoLDA0ODwrokxFmqnaUC8GYaEpo2tUXeblInE28RSohlYfiEeljYW2hOIFphN6a_ghrnLm8lqft7t_QxwsNE7Ea0CNARpGzY1gxLJwwjGHiWcRmUB2D0A2z",
+    "vin": "AXUP85-00***38",
+    "lot_url": "https://banzai24.com/en/car/JP/01a2a5d0-eb98-73d9-97ca-38e10cca76e1"
+   }
+  },
+  "history": {
+   "done": true,
+   "data": {
+    "earlier": [],
+    "history_incomplete": false,
+    "history_missing": "",
+    "history_note": "",
+    "raw_flags": [],
+    "flag_level": "low",
+    "recall": "https://www.toyota.co.jp/recall-search/dc/search",
+    "path": [
+     "TOYOTA",
+     "HARRIER"
+    ],
+    "vin": "AXUP85-00***38"
+   }
+  },
+  "sheet": {
+   "done": true,
+   "data": {
+    "sheet_read": true,
+    "sheet_error": "",
+    "sheet_findings": {
+     "model_type": "6LA-AXUP85",
+     "chassis_digits": "0001238",
+     "trim": "Z 4WD",
+     "first_registration": "{'value': '04/2023', 'era_assumed': 'Reiwa (R5 = 2023). Το φύλλο γράφει R.'}",
+     "inspection_until": "{'value': '04/2028', 'era_assumed': 'Reiwa (10 = 2028). Το φύλλο δεν γράφει εποχή εδώ.'}",
+     "mileage_km": "17090",
+     "grade": "4.5",
+     "grade_overall": "4.5",
+     "interior_grade": "B",
+     "exterior_grade": "B",
+     "colour": "μαύρο (クロ)",
+     "colour_code": "219",
+     "use_history": "private",
+     "equipment": [
+      "εργοστασιακό navi JBL",
+      "κάμερα οπισθοπορείας",
+      "κουμπί εκκίνησης",
+      "TSS",
+      "BSM",
+      "ψηφιακός εσωτερικός καθρέπτης",
+      "ηλεκτρικό πορτ-μπαγκάζ",
+      "θερμαινόμενα εμπρός καθίσματα",
+      "αεριζόμενα καθίσματα",
+      "TV",
+      "δερμάτινα καθίσματα",
+      "ABS",
+      "αερόσακοι",
+      "ζάντες αλουμινίου",
+      "υδραυλικό τιμόνι (PS)",
+      "ηλεκτρικά παράθυρα",
+      "αυτόματο κιβώτιο (FAT)",
+      "αυτόματος κλιματισμός (AAC)"
+     ],
+     "missing_items": [
+      "βιβλίο εγγύησης (το στέλνουν αργότερα)"
+     ],
+     "marks": [
+      {
+       "panel": "εμπρός προφυλακτήρας",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "παρμπρίζ",
+       "side": "δεξιά",
+       "code": "G",
+       "meaning": "πετριά στο παρμπρίζ"
+      },
+      {
+       "panel": "εμπρός πόρτα",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "εμπρός πόρτα",
+       "side": "δεξιά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "πίσω πόρτα",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "οροφή",
+       "side": "κέντρο",
+       "code": "U1",
+       "meaning": "μικρό βαθούλωμα"
+      },
+      {
+       "panel": "πίσω φτερό",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "καθρέπτης",
+       "side": "δεν γράφει",
+       "code": "A",
+       "meaning": "γρατζουνιά"
+      }
+     ],
+     "repaint_or_repair": [],
+     "hazards": [],
+     "notes": [
+      {
+       "japanese": "★トヨタ認定中古車歴★",
+       "greek": "Ήταν πιστοποιημένο μεταχειρισμένο της Toyota."
+      },
+      {
+       "japanese": "★オークションデビュー★",
+       "greek": "Βγαίνει πρώτη φορά σε δημοπρασία."
+      },
+      {
+       "japanese": "保証書",
+       "greek": "Το βιβλίο εγγύησης το στέλνουν αργότερα."
+      },
+      {
+       "japanese": "充電ケーブル車内",
+       "greek": "Το καλώδιο φόρτισης είναι μέσα στο αυτοκίνητο."
+      },
+      {
+       "japanese": "室内内張傷",
+       "greek": "Έχει γρατζουνιές στην εσωτερική επένδυση."
+      },
+      {
+       "japanese": "シートしわ小",
+       "greek": "Τα καθίσματα έχουν μικρές ζάρες."
+      },
+      {
+       "japanese": "ミラーA",
+       "greek": "Γρατζουνιά στον καθρέπτη."
+      },
+      {
+       "japanese": "キーロック",
+       "greek": "Σημείωση γραφείου, κάτω αριστερά: δυσανάγνωστο."
+      },
+      {
+       "japanese": "[レス]",
+       "greek": "Δεν έχει ρεζέρβα."
+      },
+      {
+       "japanese": "[5] ×4",
+       "greek": "Κάθε τροχός γράφει 5. Το φύλλο δεν εξηγεί τι σημαίνει."
+      }
+     ],
+     "damage": [
+      {
+       "panel": "εμπρός προφυλακτήρας",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "παρμπρίζ",
+       "side": "δεξιά",
+       "code": "G",
+       "meaning": "πετριά στο παρμπρίζ"
+      },
+      {
+       "panel": "εμπρός πόρτα",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "εμπρός πόρτα",
+       "side": "δεξιά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "πίσω πόρτα",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "οροφή",
+       "side": "κέντρο",
+       "code": "U1",
+       "meaning": "μικρό βαθούλωμα"
+      },
+      {
+       "panel": "πίσω φτερό",
+       "side": "αριστερά",
+       "code": "A1",
+       "meaning": "μικρή γρατζουνιά"
+      },
+      {
+       "panel": "καθρέπτης",
+       "side": "δεν γράφει",
+       "code": "A",
+       "meaning": "γρατζουνιά"
+      }
+     ],
+     "repairs": []
+    },
+    "chassis": "AXUP85-0001238",
+    "score": null,
+    "yen": null,
+    "eur": null,
+    "chassis_mismatch": false,
+    "model_type": "6LA-AXUP85",
+    "model_mismatch": false,
+    "recall": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=AXUP85&FRAME_NO=0001238"
+   }
+  },
+  "checks": {
+   "done": true,
+   "data": {
+    "checks": [
+     {
+      "id": "maker_recall",
+      "status": "done",
+      "outcome": "found",
+      "number": "AXUP85-0001238",
+      "href": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=AXUP85&FRAME_NO=0001238"
+     },
+     {
+      "id": "model_recall",
+      "status": "done",
+      "outcome": "found",
+      "fact": "Ανάκληση 07/2025 για τον πίνακα οργάνων. Μπορεί να μείνει σβηστός στο ξεκίνημα. Πιάνει παραγωγή 09/2022 έως 09/2024. Έλεγξε αριθμό πλαισίου: AXUP85-0001001 έως AXUP85-0006871.",
+      "official": true,
+      "href": "https://toyota.jp/recall/2025/0716_2.html"
+     },
+     {
+      "id": "chassis_web",
+      "status": "done",
+      "outcome": "none",
+      "fact": "",
+      "official": false,
+      "href": "https://www.japanesecartrade.com/make-model/toyota-1-harrier+phev-35425-6LA+AXUP85.html"
+     },
+     {
+      "id": "photos",
+      "status": "failed",
+      "href": ""
+     },
+     {
+      "id": "earlier",
+      "status": "done",
+      "href": "https://banzai24.com/en/car/JP/01a2a5d0-eb98-73d9-97ca-38e10cca76e1"
+     },
+     {
+      "id": "mileage",
+      "status": "impossible",
+      "href": ""
+     },
+     {
+      "id": "paid_history",
+      "status": "impossible",
+      "number": "AXUP85-0001238",
+      "href": ""
+     }
+    ]
+   }
+  },
+  "judgment": {
+   "done": true,
+   "data": {
+    "title": "TOYOTA HARRIER, PHEV Z 4WD",
+    "title_fixed": false,
+    "verdict_key": "buy",
+    "verdict_reason_el": "Μόνο μικρά σημάδια στο αμάξωμα",
+    "story_el": "Μαύρο Harrier PHEV του 2023 με μικρές γρατζουνιές, βαθούλωμα στην οροφή και πετριά στο παρμπρίζ. Βγαίνει πρώτη φορά σε δημοπρασία.",
+    "items": [
+     {
+      "fact": "recall",
+      "level": "check",
+      "text_el": "Ανάκληση για τον πίνακα οργάνων. Μπορεί να μείνει σβηστός στο ξεκίνημα.",
+      "means_el": "Ρώτα την Toyota αν έγινε η επισκευή. Αν όχι, κανόνισέ την πριν το πουλήσεις.",
+      "evidence": [
+       {
+        "type": "toyota",
+        "ref": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=AXUP85&FRAME_NO=0001238",
+        "quote": "Βρέθηκε ανάκληση για AXUP85-0001238. Επίσημη πηγή της Toyota."
+       },
+       {
+        "type": "toyota",
+        "ref": "https://toyota.jp/recall/2025/0716_2.html",
+        "quote": "Ανάκληση 07/2025 για τον πίνακα οργάνων. Πιάνει AXUP85-0001001 έως AXUP85-0006871. Επίσημη πηγή της Toyota."
+       }
+      ]
+     },
+     {
+      "fact": "frame",
+      "level": "check",
+      "text_el": "Μικρό βαθούλωμα στην οροφή. Μικρές γρατζουνιές σε πόρτες, προφυλακτήρα και πίσω φτερό.",
+      "means_el": "Δες πρώτα αν το βαθούλωμα βγαίνει χωρίς βαφή. Το φύλλο δεν γράφει βαφή, αλλά μέτρα με παχύμετρο.",
+      "evidence": [
+       {
+        "type": "sheet",
+        "ref": "οροφή",
+        "quote": "U1"
+       },
+       {
+        "type": "sheet",
+        "ref": "εμπρός προφυλακτήρας, αριστερά",
+        "quote": "A1"
+       },
+       {
+        "type": "sheet",
+        "ref": "εμπρός πόρτα, αριστερά",
+        "quote": "A1"
+       },
+       {
+        "type": "sheet",
+        "ref": "εμπρός πόρτα, δεξιά",
+        "quote": "A1"
+       },
+       {
+        "type": "sheet",
+        "ref": "πίσω πόρτα, αριστερά",
+        "quote": "A1"
+       },
+       {
+        "type": "sheet",
+        "ref": "πίσω φτερό, αριστερά",
+        "quote": "A1"
+       }
+      ]
+     },
+     {
+      "fact": "cost",
+      "level": "cost",
+      "text_el": "Πετριά στο παρμπρίζ δεξιά. Γρατζουνιές στον καθρέπτη και στην εσωτερική επένδυση.",
+      "means_el": "Φτιάξε την πετριά πριν ανοίξει. Καθρέπτης και επένδυση θέλουν φρεσκάρισμα πριν τη βιτρίνα.",
+      "evidence": [
+       {
+        "type": "sheet",
+        "ref": "παρμπρίζ",
+        "quote": "G"
+       },
+       {
+        "type": "sheet",
+        "ref": "",
+        "quote": "ミラーA"
+       },
+       {
+        "type": "sheet",
+        "ref": "",
+        "quote": "室内内張傷"
+       }
+      ]
+     },
+     {
+      "fact": "good",
+      "level": "good",
+      "text_el": "17.090 χλμ και βαθμός 4.5. Ήταν πιστοποιημένο μεταχειρισμένο της Toyota.",
+      "means_el": "Το δείχνεις στον πελάτη με το φύλλο. Τα επίσημα χιλιόμετρα τα βλέπεις στα χαρτιά, μετά την αγορά.",
+      "evidence": [
+       {
+        "type": "sheet",
+        "ref": "χιλιόμετρα",
+        "quote": "17090"
+       },
+       {
+        "type": "sheet",
+        "ref": "βαθμός",
+        "quote": "4.5"
+       },
+       {
+        "type": "sheet",
+        "ref": "",
+        "quote": "★トヨタ認定中古車歴★"
+       }
+      ]
+     }
+    ],
+    "by_hand": [
+     {
+      "text_el": "Σημείωση γραφείου κάτω αριστερά: δυσανάγνωστο. Ρώτα τον οίκο δημοπρασιών τι σημαίνει το «キーロック»."
+     },
+     {
+      "text_el": "Κάθε τροχός γράφει 5, χωρίς εξήγηση. Ρώτα αν είναι χιλιοστά πέλματος και δες τα ελαστικά."
+     },
+     {
+      "text_el": "Το φύλλο δεν γράφει ποιος καθρέπτης έχει γρατζουνιά. Ζήτα κοντινή φωτογραφία και από τους δύο."
+     }
+    ],
+    "sheet_text_el": {
+     "exterior": "Βαθμός εξωτερικού B. Η αριστερή πλευρά έχει τις περισσότερες γρατζουνιές.",
+     "interior": "Βαθμός εσωτερικού B. Τα δερμάτινα καθίσματα έχουν μικρές ζάρες.",
+     "missing": "Το βιβλίο εγγύησης το στέλνουν αργότερα. Δεν έχει ρεζέρβα.",
+     "equipment": "Εργοστασιακό navi JBL, θερμαινόμενα εμπρός καθίσματα, αεριζόμενα καθίσματα και ηλεκτρικό πορτ-μπαγκάζ. Έχει και ψηφιακό εσωτερικό καθρέπτη, κάμερα οπισθοπορείας, TSS και BSM."
+    },
+    "sheet_notes": [
+     {
+      "note": "★トヨタ認定中古車歴★",
+      "part": "ιστορικό",
+      "mark": "トヨタ認定中古車歴",
+      "means_el": "ήταν πιστοποιημένο μεταχειρισμένο της Toyota"
+     },
+     {
+      "note": "★オークションデビュー★",
+      "part": "δημοπρασία",
+      "mark": "オークションデビュー",
+      "means_el": "βγαίνει πρώτη φορά"
+     },
+     {
+      "note": "保証書",
+      "part": "βιβλίο εγγύησης",
+      "mark": "保証書",
+      "means_el": "το στέλνουν αργότερα"
+     },
+     {
+      "note": "充電ケーブル車内",
+      "part": "καλώδιο φόρτισης",
+      "mark": "車内",
+      "means_el": "είναι μέσα στο αυτοκίνητο"
+     },
+     {
+      "note": "室内内張傷",
+      "part": "εσωτερική επένδυση",
+      "mark": "傷",
+      "means_el": "έχει γρατζουνιές"
+     },
+     {
+      "note": "シートしわ小",
+      "part": "καθίσματα",
+      "mark": "しわ小",
+      "means_el": "μικρές ζάρες"
+     },
+     {
+      "note": "ミラーA",
+      "part": "καθρέπτης",
+      "mark": "A",
+      "means_el": "γρατζουνιά"
+     },
+     {
+      "note": "キーロック",
+      "part": "σημείωση γραφείου, κάτω αριστερά",
+      "mark": "キーロック",
+      "means_el": "δυσανάγνωστο"
+     },
+     {
+      "note": "[レス]",
+      "part": "ρεζέρβα",
+      "mark": "レス",
+      "means_el": "δεν έχει"
+     },
+     {
+      "note": "[5] ×4",
+      "part": "τροχοί",
+      "mark": "5",
+      "means_el": "το φύλλο δεν εξηγεί το 5"
+     }
+    ],
+    "photo_mismatch": false,
+    "photo_damage": [],
+    "photos_checked": true,
+    "removed_claims": 0,
+    "checks": [
+     {
+      "id": "maker_recall",
+      "status": "done",
+      "outcome": "found",
+      "number": "AXUP85-0001238",
+      "href": "https://www.toyota.co.jp/recall-search/dc/result?FRAME_DIV=AXUP85&FRAME_NO=0001238"
+     },
+     {
+      "id": "model_recall",
+      "status": "done",
+      "outcome": "found",
+      "fact": "Ανάκληση 07/2025 για τον πίνακα οργάνων. Μπορεί να μείνει σβηστός στο ξεκίνημα. Πιάνει παραγωγή 09/2022 έως 09/2024. Έλεγξε αριθμό πλαισίου: AXUP85-0001001 έως AXUP85-0006871.",
+      "official": true,
+      "href": "https://toyota.jp/recall/2025/0716_2.html"
+     },
+     {
+      "id": "chassis_web",
+      "status": "done",
+      "outcome": "none",
+      "fact": "",
+      "official": false,
+      "href": "https://www.japanesecartrade.com/make-model/toyota-1-harrier+phev-35425-6LA+AXUP85.html"
+     },
+     {
+      "id": "photos",
+      "status": "done",
+      "href": "",
+      "colour_mismatch": false,
+      "damage": []
+     },
+     {
+      "id": "earlier",
+      "status": "done",
+      "href": "https://banzai24.com/en/car/JP/01a2a5d0-eb98-73d9-97ca-38e10cca76e1"
+     },
+     {
+      "id": "mileage",
+      "status": "impossible",
+      "href": ""
+     },
+     {
+      "id": "paid_history",
+      "status": "impossible",
+      "number": "AXUP85-0001238",
+      "href": ""
+     }
+    ]
+   }
+  }
+ }
+}
