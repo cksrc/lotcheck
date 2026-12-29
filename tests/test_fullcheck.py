@@ -174,11 +174,12 @@ class FullCheckTests(unittest.TestCase):
     def test_mileage_mismatch_flag_appears(self):
         report = self.wait_report()
         blob = json.dumps(report.get("why"), ensure_ascii=False)
-        self.assertIn("149000", blob)
-        self.assertIn(CAR["mileage"], blob)
+        pages = data._dots(data._km(CAR["mileage"]))
+        self.assertIn("149.000 χλμ", blob)
+        self.assertIn(pages, blob)
         text = self.page_text()
-        self.assertIn("149000", text)
-        self.assertIn(CAR["mileage"].replace(" km", ""), text)
+        self.assertIn("149.000 χλμ", text)
+        self.assertIn(pages, text)
         self.assertIn("χλμ", text)
         self.assertNotIn(" km", text)
 
@@ -409,13 +410,13 @@ class FullCheckTests(unittest.TestCase):
             ANSWERS.update(saved)
         blob = json.dumps(report.get("why"), ensure_ascii=False)
         self.assertIn("冠水", blob)
-        self.assertIn(LABELS["el"]["use_rental"], blob)
+        self.assertIn(LABELS["el"]["flag_use_rental"], blob)
         hazard = next(item for item in report["why"] if item["fact"] == "hazard")
         self.assertIn(LABELS["el"]["hazard_flood"], hazard["text_el"])
         self.assertNotIn("冠水", hazard["text_el"])
         text = self.page_text()
         self.assertIn("冠水", text)
-        self.assertIn(data._fill(LABELS["el"]["flag_use"], use=LABELS["el"]["use_rental"]), text)
+        self.assertIn(LABELS["el"]["flag_use_rental"], text)
 
     def test_clean_sheet_says_grade_does_not_cover_paint(self):
         import data

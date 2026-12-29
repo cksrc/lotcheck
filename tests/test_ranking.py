@@ -267,7 +267,7 @@ class RankingTests(unittest.TestCase):
             page.goto(self.base + "/report?id=" + car_id, wait_until="domcontentloaded")
             page.wait_for_selector("h1", timeout=15000)
             text = page.locator("#page").inner_text()
-            self.assertIn("TOYOTA AQUA, G", text)
+            self.assertIn("Toyota Aqua G", text)
             self.assertNotIn("Ετοιμάζουμε την αναφορά.", text)
             self.assertNotIn("Harrier", text)
             self.assertEqual(page.locator(".sample-tag").count(), 0)

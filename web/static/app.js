@@ -1010,17 +1010,6 @@ async function renderReport() {
     ? `<section class="report-card report-photos"><div class="report-photos-head"><h2>${esc(t("photos_title"))}</h2><span>${photos.length} · ${esc(t("photos_zoom"))}</span></div><div class="report-photos-strip">${shownPhotos.map((src, index) => `<button type="button" class="photo-open" data-photo="${index}" aria-label="${esc(t("photo_n", { n: index + 1 }))}"><img src="${esc(photoSrc(src))}" alt=""></button>`).join("")}${extraPhotos ? `<button type="button" class="photo-open photo-more" data-photo="6" aria-label="${esc(t("photos_all"))}">+${extraPhotos}</button>` : ""}</div></section>`
     : "";
   const chassis = report.chassis || "";
-  const findings = report.sheet_findings || {};
-  const mileage = String(report.mileage || "").replace(/\s*km\s*$/i, " " + t("fact_km")).trim();
-  const factLine = [
-    report.year,
-    mileage,
-    report.color,
-    report.grade ? t("fact_grade", { grade: report.grade }) : "",
-    report.auction,
-    findings.exterior_grade && findings.exterior_grade !== "unreadable" ? t("sheet_exterior") + " " + findings.exterior_grade : "",
-    findings.interior_grade && findings.interior_grade !== "unreadable" ? t("sheet_interior") + " " + findings.interior_grade : "",
-  ].filter(Boolean).join(" · ") || report.facts || "";
   const money = (value) => {
     const text = String(value || "").trim();
     const yen = text.match(/^([\d\s.,]+)\s*JP¥$/);
@@ -1089,8 +1078,8 @@ async function renderReport() {
       ${promptNote}
       <section class="report-hero">
         <div class="report-title">
-          <h1>${esc(report.title)}</h1>
-          <p>${esc(factLine)}</p>
+          <h1>${esc(report.heading || report.title)}</h1>
+          <p>${esc(report.facts || "")}</p>
           ${story}
         </div>
         <div class="report-bid verdict-${esc(verdictKey || "none")}">

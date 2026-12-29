@@ -111,7 +111,7 @@ class WhyListTests(unittest.TestCase):
         frame, history, recall = report["why"]
         self.assertEqual(frame["level"], "danger")
         self.assertIn(data._fill(WORDS["history_grade_accident"], grade="R"), frame["text_el"])
-        self.assertIn(data._fill(WORDS["flag_earlier_seen"], count=4, unsold=4), history["text_el"])
+        self.assertIn(data._fill(WORDS["flag_earlier_none_sold"], count=4), history["text_el"])
         self.assertEqual(recall["means_el"], "")
         self.assertEqual(recall["sources"][0]["href"], RECALL)
 

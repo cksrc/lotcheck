@@ -162,8 +162,8 @@ class ReportTests(unittest.TestCase):
             page.goto(self.base + "/report?url=" + ANSWERS["url"], wait_until="domcontentloaded")
             page.wait_for_selector("h1", timeout=15000)
             pasted = page.locator("#page").inner_text()
-            self.assertIn(ANSWERS["title"], eye)
-            self.assertIn(ANSWERS["title"], pasted)
+            self.assertIn(data._heading(ANSWERS["title"]), eye)
+            self.assertIn(data._heading(ANSWERS["title"]), pasted)
             self.assertIn(ANSWERS["year"], eye)
             self.assertIn("χλμ", eye)
             self.assertNotIn(" km", eye)
@@ -229,7 +229,7 @@ class ReportTests(unittest.TestCase):
             page.click("#one-go")
             page.wait_for_url("**/report?url=*")
             page.wait_for_selector("h1", timeout=15000)
-            self.assertIn(ANSWERS["title"], page.locator("#page").inner_text())
+            self.assertIn(data._heading(ANSWERS["title"]), page.locator("#page").inner_text())
             browser.close()
 
     def test_sold_car_link_gives_a_report(self):
@@ -266,7 +266,7 @@ class ReportTests(unittest.TestCase):
             page.click("#one-go")
             page.wait_for_url("**/report?url=*" + SHARE["id"])
             page.wait_for_selector("h1", timeout=15000)
-            self.assertIn(SHARE["title"], page.locator("#page").inner_text())
+            self.assertIn(data._heading(SHARE["title"]), page.locator("#page").inner_text())
             browser.close()
 
     def test_share_link_without_a_car_is_refused(self):

@@ -88,7 +88,7 @@ class HistoryFlagTests(unittest.TestCase):
     def test_real_grade_change_is_shown(self):
         report = data._present_record(self.changed(grade="4"))
         text = " ".join(report["flags"])
-        self.assertIn("R \u03ba\u03b1\u03b9 4", text)
+        self.assertIn("R, 4 \u03ba\u03b1\u03b9 R", text)
         paint = self.paint(report)
         self.assertIn(WORDS["history_grade_changed"], paint["text_el"])
         self.assertIn("history", {item["type"] for item in paint["sources"]})
