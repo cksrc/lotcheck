@@ -689,7 +689,11 @@ main.page { flex: 1; }
 .checks .sheet-group th { padding: 18px 10px 6px; font-size: 14px; font-weight: 800; color: #374151; border-bottom: 2px solid #374151; }
 .checks .group-frame th { color: #991B1B; border-color: #991B1B; }
 .checks .group-body th { color: #92400E; border-color: #92400E; }
-.sheet-fact.marked, .sheet-line.marked th, .sheet-line.marked td { background: #FEF9C3; }
+.sheet-fact.marked, .checks .marked th, .checks .marked td { background: #FEF9C3; }
+.auctions td:last-child { width: 70px; font-weight: 700; }
+.auction-result { display: inline-block; min-width: 96px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 700; background: #E5E7EB; color: #374151; }
+.auction-result.tone-own { background: #DBEAFE; color: #1E40AF; }
+.table-note { margin: 0; font-size: 16px; color: #4B5563; }
 @media (max-width: 800px) {
   .sheet-layout { grid-template-columns: 1fr; }
 }

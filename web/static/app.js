@@ -1048,7 +1048,7 @@ async function renderReport() {
     const href = typeof source.href === "string" && /^https?:\/\//.test(source.href) ? source.href : "";
     let link = "";
     if (see === "photo" && photo) link = `<button type="button" class="claim-see" data-see="photo" data-photo="${esc(photo)}">${esc(t("claim_see"))}</button>`;
-    else if (see === "history") link = `<button type="button" class="claim-see" data-see="history">${esc(t("claim_see"))}</button>`;
+    else if (see === "history") link = `<button type="button" class="claim-see" data-see="history" data-lines="${esc((source.lines || []).join(" "))}">${esc(t("claim_see"))}</button>`;
     else if (see === "sheet") link = `<button type="button" class="claim-see" data-see="sheet" data-lines="${esc((source.lines || []).join(" "))}">${esc(t("claim_see"))}</button>`;
     else if (see === "page" && href) link = `<a class="claim-see" href="${esc(href)}" target="_blank" rel="noopener">${esc(t("claim_see"))}</a>`;
     else if (see === "url" && href) link = `<a class="claim-see" href="${esc(href)}" target="_blank" rel="noopener">${esc(t("claim_see"))}</a>`;
@@ -1061,13 +1061,18 @@ async function renderReport() {
       : `<div class="why-claim">${esc(shown(item.text_el))}</div>`;
     return `<li class="why-row" data-fact="${esc(item.fact)}"><span class="why-n">${index + 1}</span><div class="claim-body">${claim}${meansHtml(item)}${sourceHtml(item)}</div><span class="why-level level-${esc(item.level)}">${esc(t("level_" + item.level))}</span></li>`;
   }).join("");
+  const auctions = report.auctions || { rows: [], note: "" };
+  const auctionRows = auctions.rows.map((item) => {
+    const source = /^https:\/\/banzai24\.com\//.test(item.url) ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a>` : "";
+    return `<tr class="auction-row" id="${esc(item.id)}"><th scope="row">${esc(item.date)}</th><td>${esc(item.house)}</td><td>${esc(item.grade)}</td><td>${esc(item.bid)}</td><td><span class="auction-result tone-${esc(item.tone)}">${esc(item.result)}</span></td><td>${source}</td></tr>`;
+  }).join("");
+  const auctionCard = `<section class="report-card" id="history"><h2>${esc(t("auctions_title"))}</h2>${auctionRows ? `<div class="checks-wrap"><table class="checks auctions"><thead><tr>${["date", "house", "grade", "bid", "result"].map((key) => `<th scope="col">${esc(t("auction_" + key))}</th>`).join("")}<td></td></tr></thead><tbody>${auctionRows}</tbody></table></div>` : ""}${auctions.note ? `<p class="table-note">${esc(auctions.note)}</p>` : ""}</section>`;
   const checks = (report.checks || []).map((item) => {
     const href = typeof item.href === "string" && /^https?:\/\//.test(item.href) ? item.href : "";
     const status = item.status === "done" || item.status === "failed" || item.status === "impossible" ? item.status : "failed";
     const names = { maker_recall: "check_maker_recall", model_recall: "check_model_recall", chassis_web: "check_chassis_web", photos: "check_photos", similar: "check_similar", earlier: "check_earlier", mileage: "check_mileage_name", paid_history: "check_paid_history_name" };
     const earlierClass = item.id === "earlier" && (report.earlier || []).length ? " history-row" : "";
-    const historyId = item.id === "earlier" ? ` id="history"` : "";
-    return `<tr class="check-row${earlierClass}"${historyId}><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
+    return `<tr class="check-row${earlierClass}"><th scope="row">${esc(t(names[item.id] || "checks_what"))}</th><td>${esc(shown(item.result || ""))}</td><td><span class="check-status status-${status}">${esc(t("status_" + status))}</span></td><td>${href ? `<span class="finding"><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t("checks_source"))}</a></span>` : ""}</td></tr>`;
   }).join("");
   const hand = (report.by_hand || []).map((item) => `<li>${esc(item)}</li>`).join("");
   const verdictKey = report.verdict_key || "";
@@ -1100,6 +1105,7 @@ async function renderReport() {
       ${dropped}
       ${why ? `<section class="report-card why" id="why"><div class="why-head"><h2>${esc(t("why_title"))}</h2><span>${esc(t("why_order"))}</span></div><ol class="why-list">${why}</ol></section>` : ""}
       ${sheet}
+      ${auctionCard}
       <section class="report-card"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks"><thead><tr><th>${esc(t("checks_what"))}</th><th>${esc(t("checks_result"))}</th><th>${esc(t("checks_status"))}</th><th>${esc(t("checks_source"))}</th></tr></thead><tbody>${checks}</tbody></table></div></section>
       ${hand ? `<section class="report-card"><h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul></section>` : ""}
       <div class="report-actions">
@@ -1130,19 +1136,15 @@ async function renderReport() {
       if (kind === "photo") {
         event.preventDefault();
         openPhotoCarousel(photos.map(photoSrc), Math.max(0, Number(node.getAttribute("data-photo") || 1) - 1));
-      } else if (kind === "sheet") {
-        const fold = document.getElementById("sheet");
-        if (fold) {
-          fold.open = true;
-          fold.querySelectorAll(".marked").forEach((line) => line.classList.remove("marked"));
-          const lines = (node.getAttribute("data-lines") || "").split(" ").map((line) => line && document.getElementById(line)).filter(Boolean);
-          lines.forEach((line) => line.classList.add("marked"));
-          (lines[0] || fold).scrollIntoView({ behavior: "smooth", block: lines[0] ? "center" : "start" });
-        }
-      } else if (kind === "history") {
-        const table = document.getElementById("history");
-        if (table) table.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
+      const block = document.getElementById(kind);
+      if (!block) return;
+      if (kind === "sheet") block.open = true;
+      page.querySelectorAll(".marked").forEach((line) => line.classList.remove("marked"));
+      const lines = (node.getAttribute("data-lines") || "").split(" ").map((line) => line && document.getElementById(line)).filter(Boolean);
+      lines.forEach((line) => line.classList.add("marked"));
+      (lines[0] || block).scrollIntoView({ behavior: "smooth", block: lines[0] ? "center" : "start" });
     });
   });
 }

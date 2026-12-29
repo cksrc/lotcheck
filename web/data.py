@@ -1345,6 +1345,54 @@ def _auction_rows(earlier, page):
     return sorted(list(earlier or []) + [own], key=lambda row: bot.when(row) or ("9999" if row is own else ""))
 
 
+def _yen(value):
+    """A saved price as a number, or None."""
+    digits = re.sub(r"[^\d]", "", str(value or ""))
+    return int(digits) if digits else None
+
+
+def _yen_dots(number):
+    return "\u00a5" + "{:,}".format(number).replace(",", ".")
+
+
+def _auction_table(history, page, words, unread=False):
+    """One row per auction of the car, oldest first, and what stayed the same. Only from the saved rows."""
+    rows = []
+    for item in _auction_rows(history.get("earlier"), page):
+        own = "status" not in item
+        date, house = _auction_bits(item.get("where"))
+        bid = _yen(item.get("last_bid"))
+        if own:
+            today = __import__("datetime").date.today().strftime("%d.%m.%Y")
+            result, tone = words["auction_today"] if date == today else words["auction_this"], "own"
+        else:
+            result, tone = (words["auction_sold"], "sold") if item.get("sold") else (words["auction_unsold"], "unsold")
+        rows.append({
+            "id": "auction-%d" % (len(rows) + 1), "date": item.get("date") or date, "house": item.get("house") or house, "grade": item.get("grade") or "",
+            "bid": "" if own else _yen_dots(bid) if bid else words["auction_bid_unknown"],
+            "result": result, "tone": tone, "url": "" if own else item.get("url") or "",
+        })
+    note = []
+    same = lambda key: len(rows) > 1 and len({row[key] for row in rows}) == 1 and rows[0][key]
+    key = "auction_same_both" if same("house") and same("grade") else "auction_same_house" if same("house") else "auction_same_grade" if same("grade") else ""
+    if key:
+        note.append(words[key])
+    starts = [price for price in (_yen(item.get("start_price")) for item in history.get("earlier") or []) if price]
+    if len(starts) > 1 and len(set(starts)) == 1:
+        note.append(_fill(words["auction_start_same"], price=_yen_dots(starts[0])))
+    elif len(starts) > 1 and starts[0] != starts[-1]:
+        note.append(_fill(words["auction_start_moved"], before=_yen_dots(starts[0]), after=_yen_dots(starts[-1])))
+    if unread:
+        note = [words["history_unread"]]
+    elif history.get("history_missing"):
+        note += ([] if len(rows) > 1 else [words["auction_none_seen"]]) + [_fill(words["auction_starts"], date=history["history_missing"])]
+    elif history.get("history_incomplete"):
+        note.append(words["history_incomplete"])
+    elif len(rows) == 1:
+        note.append(words["history_first"])
+    return {"rows": rows, "note": " ".join(note)}
+
+
 def _checked_flags(raw_flags, rows):
     """Saved flags with the two change flags made again from the rows. Older files hold unsupported ones."""
     kept = [str(flag) for flag in raw_flags or [] if not str(flag).startswith(CHANGE_FLAGS)]
@@ -3141,9 +3189,12 @@ def _present_record(record, lang="el"):
     out["facts"] = _fact_line(out)
     out["sheet_facts"] = sheet_block.facts(out, words, lambda value: _use_text(value, words)) if out["sheet_read"] else []
     out["sheet_table"] = sheet_block.table(out["sheet_findings"], row["sheet_notes"], words) if out["sheet_read"] else []
+    out["auctions"] = _auction_table(history, page, words, unread=not history or history.get("history_note") == "unread")
     for item in why:
         for source in item["sources"]:
             pieces = source.pop("pieces", [])
+            if source.get("see") == "history":
+                source["lines"] = [auction["id"] for auction in out["auctions"]["rows"] if auction["date"] and any(auction["date"] in text for _, text in pieces)]
             if source.get("see") == "sheet":
                 found = [line for ref, text in pieces for line in sheet_block.lines_for(ref, text, out["sheet_table"], out["sheet_facts"], out["sheet_findings"])]
                 source["lines"] = list(dict.fromkeys(found))
