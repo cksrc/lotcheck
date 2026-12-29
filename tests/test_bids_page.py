@@ -2,7 +2,7 @@
 import json, os, unittest
 
 from report_page import NEW, WORDS, ReportPage, saved
-import data
+import data, login
 
 
 class BidsPageTests(ReportPage):
@@ -14,6 +14,42 @@ class BidsPageTests(ReportPage):
         self.assertEqual(page.locator("#run-bids, .bids-taken").count(), 0)
         self.assertEqual(page.locator("#page button").all_inner_texts(), [])
         self.assertNotIn("Τι λήφθηκε υπόψη", page.locator("#page").inner_text())
+
+    def open_saved(self):
+        page = self.browse()
+        record = saved(NEW)
+        self.car = record["lot_id"]
+        self.open_report(record)
+        page.wait_for_selector("[data-basket]")
+        return page
+
+    def test_adding_works_after_the_server_was_restarted(self):
+        page = self.open_saved()
+        data._report_cars.clear()
+        page.click("[data-basket]")
+        page.wait_for_selector("[data-basket].on")
+        self.assertEqual(page.locator("[data-basket].on").first.inner_text(), WORDS["basket_in"])
+        with open(data.BASKET, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["ids"], [self.car])
+        self.assertEqual(self.outside, [])
+
+    def test_a_failed_add_shows_why(self):
+        page = self.open_saved()
+        real = data.BASKET
+        data.BASKET = os.path.join(real, "no-folder", "basket.json")
+        page.click("[data-basket]")
+        page.wait_for_selector("#notice")
+        self.assertEqual(page.locator("[role=alert]").inner_text(), WORDS["basket_err_write"])
+        self.assertEqual(page.locator("[data-basket]").first.inner_text(), WORDS["basket_add"])
+        data.BASKET = real
+        data._report_cars.clear()
+        data.clear_saved_reports()
+        page.click("[data-basket]")
+        page.wait_for_function("(text) => document.getElementById('notice').textContent === text", arg=WORDS["basket_err_unknown"])
+        self.assertFalse(os.path.exists(real))
+        os.remove(login.TOKEN_FILE)
+        page.click("[data-basket]")
+        page.wait_for_function("(text) => document.getElementById('notice').textContent === text", arg=WORDS["basket_err_signed_out"])
 
 
 if __name__ == "__main__":

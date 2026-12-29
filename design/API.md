@@ -67,7 +67,14 @@ This list will grow as each screen is built. The back end will later replace the
 ### `add_favourite(car_id)`
 
 - Input: a ranking car id.
-- Output: the same shape as `favourites()`, plus `ok`. An unknown id returns `ok: false` and leaves the saved cars unchanged. Saving the same id twice keeps one row. The saved row keeps the car facts from the live ranking.
+- Output: the same shape as `favourites()`, plus `ok`. An unknown id returns `ok: false` and leaves the saved cars unchanged. Saving the same id twice keeps one row. The saved row keeps the car facts from the live ranking, or from the saved report.
+
+## Calls used by the basket
+
+### `basket()`, `add_to_basket(car_id)`, `add_basket_top(count)`, `add_basket_favourites()`, `remove_from_basket(car_id)`, `clear_basket()`
+
+- Output: `{ "ok", "ids", "cars", "count", "top_x_default", "basket_max", "found", "favourite_count" }`. The basket lives in `web/basket.json`.
+- A change that was not saved has `ok: false` and `error`: `unknown` (no search result, favourite or saved report has this id), `full` (`basket_max` cars are in it) or `write` (the file could not be written). The page shows the reason.
 
 ### `remove_favourite(car_id)`
 
@@ -192,6 +199,8 @@ When there is no valid saved token, every `/api/` call except `/api/labels` and 
 - `POST /api/lot-url` → `{ "ok", "error", "url" }`. From `open_link(url)`. `url` is the car page address: a `/car/share/<share id>` link is read once, signed in, and answered with the address of its car. `error` is `wrong_site`, `not_car`, or empty. A share link can also give `removed`, `unreachable` or `signed_out`.
 - `POST /api/favourites` → `add_favourite(id)`
 - `POST /api/favourites/remove` → `remove_favourite(id)`
+- `GET /api/basket` → `basket()`
+- `POST /api/basket` → `add_to_basket(id)`, and `/remove`, `/clear`, `/top`, `/favourites` under the same path
 - `POST /api/report` → `request_report(id)`
 - `POST /api/stock` → `replace_stock(file_name)`
 - `POST /api/login` → `login_start(phone)`

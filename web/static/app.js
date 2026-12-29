@@ -106,6 +106,32 @@ async function loadBasket() {
   return state.basket;
 }
 
+async function changeBasket(path, body) {
+  let error = "unreachable";
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json();
+    error = data.ok ? "" : data.error || "write";
+  } catch (failure) {
+    console.error(failure);
+  }
+  showNotice(error ? t("basket_err_" + error) : "");
+  if (error !== "unreachable" && error !== "signed_out") await loadBasket();
+  return !error;
+}
+
+function showNotice(text) {
+  let box = document.getElementById("notice");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "notice";
+    box.setAttribute("role", "alert");
+    document.body.appendChild(box);
+  }
+  box.textContent = text;
+  box.hidden = !text;
+}
+
 function fieldRow(id) {
   return (state.cars.main || []).concat(state.cars.more || []).find((f) => f.id === id);
 }
@@ -580,9 +606,7 @@ function bindBasket(root, after) {
     btn.addEventListener("click", async () => {
       const id = btn.getAttribute("data-basket");
       const on = state.basketIds.includes(id);
-      await api(on ? "/api/basket/remove" : "/api/basket", { id });
-      await loadBasket();
-      if (after) await after();
+      if (await changeBasket(on ? "/api/basket/remove" : "/api/basket", { id }) && after) await after();
     });
   });
 }
@@ -724,11 +748,11 @@ async function renderRanking() {
     moreButton.remove();
   });
   document.getElementById("add-favourites-basket").addEventListener("click", async () => {
-    await api("/api/basket/favourites", {});
+    await changeBasket("/api/basket/favourites", {});
     await renderRanking();
   });
   document.getElementById("clear-basket").addEventListener("click", async () => {
-    await api("/api/basket/clear", {});
+    await changeBasket("/api/basket/clear", {});
     await renderRanking();
   });
   document.getElementById("top-x").addEventListener("change", async () => {
@@ -737,7 +761,7 @@ async function renderRanking() {
     if (!Number.isFinite(count) || count < 0) count = 0;
     if (count > found) count = found;
     document.getElementById("top-x").value = String(count);
-    await api("/api/basket/top", { count });
+    await changeBasket("/api/basket/top", { count });
     await renderRanking();
   });
 }
@@ -881,8 +905,7 @@ async function renderBids() {
     </div>`;
   page.querySelectorAll("[data-basket-remove]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      await api("/api/basket/remove", { id: btn.getAttribute("data-basket-remove") });
-      await renderBids();
+      if (await changeBasket("/api/basket/remove", { id: btn.getAttribute("data-basket-remove") })) await renderBids();
     });
   });
   page.querySelectorAll("[data-price]").forEach((btn) => {

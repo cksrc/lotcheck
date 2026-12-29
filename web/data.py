@@ -739,7 +739,7 @@ def add_favourite(car_id):
     wanted = (car_id or "").strip()
     known = {car["id"]: car for car in ranking()["cars"]}
     store = _favourite_store()
-    cached = _report_cars.get(wanted)
+    cached = _report_car(wanted)
     if wanted not in known and wanted not in store["cars"] and not cached:
         out = favourites()
         out["ok"] = False
@@ -833,9 +833,29 @@ def _basket_store():
 def _save_basket(ids, cars, prices=None):
     if prices is None:
         prices = _basket_store().get("prices") or {}
-    with open(BASKET, "w", encoding="utf-8") as f:
-        json.dump({"ids": ids, "cars": cars, "prices": prices}, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    try:
+        with open(BASKET, "w", encoding="utf-8") as f:
+            json.dump({"ids": ids, "cars": cars, "prices": prices}, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    except OSError:
+        return "write"
+    return ""
+
+
+def _report_car(car_id):
+    """A checked car. The memory is empty after a restart, so the saved report is read then."""
+    if car_id not in _report_cars:
+        record = _load_record(car_id)
+        if _record_complete(record):
+            _present_record(record)
+    return _report_cars.get(car_id)
+
+
+def _basket_answer(error):
+    out = basket()
+    if error:
+        out.update({"ok": False, "error": error})
+    return out
 
 
 def _known_car(car_id):
@@ -846,10 +866,7 @@ def _known_car(car_id):
     fav = _favourite_store()["cars"].get(wanted)
     if fav:
         return dict(fav)
-    cached = _report_cars.get(wanted)
-    if cached:
-        return dict(cached)
-    stored = _basket_store()["cars"].get(wanted)
+    stored = _report_car(wanted) or _basket_store()["cars"].get(wanted)
     return dict(stored) if stored else None
 
 
@@ -879,21 +896,16 @@ def add_to_basket(car_id):
     car = _known_car(wanted)
     store = _basket_store()
     if not car:
-        out = basket()
-        out["ok"] = False
-        return out
+        return _basket_answer("unknown")
     ids = store["ids"]
     cars = store["cars"]
     limit = _numbers()["basket_max"]
     if wanted not in ids and len(ids) >= limit:
-        out = basket()
-        out["ok"] = False
-        return out
+        return _basket_answer("full")
     cars[wanted] = car
     if wanted not in ids:
         ids.append(wanted)
-    _save_basket(ids, cars)
-    return basket()
+    return _basket_answer(_save_basket(ids, cars))
 
 
 def remove_from_basket(car_id):
@@ -901,13 +913,18 @@ def remove_from_basket(car_id):
     store = _basket_store()
     ids = [item for item in store["ids"] if item != wanted]
     cars = {key: value for key, value in store["cars"].items() if key != wanted}
-    _save_basket(ids, cars)
-    return basket()
+    return _basket_answer(_save_basket(ids, cars))
 
 
 def clear_basket():
-    _save_basket([], {})
-    return basket()
+    return _basket_answer(_save_basket([], {}))
+
+
+def _add_all(car_ids):
+    error = ""
+    for car_id in car_ids:
+        error = add_to_basket(car_id).get("error") or error
+    return _basket_answer(error)
 
 
 def add_basket_top(count):
@@ -917,15 +934,11 @@ def add_basket_top(count):
     except (TypeError, ValueError):
         wanted = _numbers()["top_x_default"]
     wanted = max(0, min(wanted, len(cars), _numbers()["basket_max"]))
-    for car in cars[:wanted]:
-        add_to_basket(car["id"])
-    return basket()
+    return _add_all([car["id"] for car in cars[:wanted]])
 
 
 def add_basket_favourites():
-    for car_id in _favourite_ids():
-        add_to_basket(car_id)
-    return basket()
+    return _add_all(_favourite_ids())
 
 
 def _cost_numbers():
