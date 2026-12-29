@@ -225,6 +225,41 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(data.costs()["freight_eur"], 1234)
         self.assertEqual(data.costs()["duty_pct"], before)
 
+    def test_cost_text_is_read_as_the_right_number(self):
+        for text, number in (("5,5", 5.5), ("5.5", 5.5), ("5.25", 5.25), ("0,125", 0.125), ("1,500", 1.5),
+                             ("1.500", 1500), ("1.234.567", 1234567), ("1.500,25", 1500.25), ("1500,5", 1500.5),
+                             ("1400", 1400), (" 19 ", 19), ("0", 0), (5.125, 5.125)):
+            with self.subTest(text=text):
+                status, saved = self.post("/api/costs", {"freight_eur": text})
+                self.assertEqual((status, saved["freight_eur"], saved["kept"]), (200, number, []))
+
+    def test_cost_text_that_is_not_a_number_keeps_the_old_value(self):
+        self.post("/api/costs", {"freight_eur": "5,125"})
+        for text in ("abc", "", "1.2.3", "1.5000", "12.34.567", "1.50,5", "1,5,5", "1,500.25", "nan", "inf", "1e3", None):
+            with self.subTest(text=text):
+                status, saved = self.post("/api/costs", {"freight_eur": text})
+                self.assertEqual((status, saved["freight_eur"], saved["kept"]), (200, 5.125, ["freight_eur"]))
+
+    def test_cost_left_out_of_a_save_does_not_change(self):
+        self.post("/api/costs", {"freight_eur": "5,125"})
+        status, saved = self.post("/api/costs", {"duty_pct": "10"})
+        self.assertEqual((status, saved["freight_eur"], saved["duty_pct"], saved["kept"]), (200, 5.125, 10, []))
+
+    def test_costs_survive_repeated_saves_in_the_form(self):
+        from playwright.sync_api import sync_playwright
+        saved = data.labels()["settings_saved"]
+        with sync_playwright() as p:
+            browser, page = self.open_settings(p)
+            for typed, shown, number in (("5,5", "5,5", 5.5), ("5.5", "5,5", 5.5), ("1.500", "1.500", 1500),
+                                         ("1400", "1.400", 1400), ("19", "19", 19), ("1234,125", "1.234,125", 1234.125)):
+                with self.subTest(typed=typed):
+                    page.locator("#cost-freight_eur").fill(typed)
+                    for _ in range(3):
+                        self.press(page, "#costs-save", "#costs-note", saved)
+                        self.assertEqual(page.locator("#cost-freight_eur").input_value(), shown)
+                        self.assertEqual(data.costs()["freight_eur"], number)
+            browser.close()
+
 
 if __name__ == "__main__":
     unittest.main()

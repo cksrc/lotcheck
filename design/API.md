@@ -162,6 +162,7 @@ A saved token is replaced only when a new one arrives. It lasts 7 days and banza
 
 - Input: the eleven cost fields.
 - Output: the same shape as `costs()`, plus `ok`. The values persist with the other settings. A field that is not a number keeps the current value, and `kept` lists those field names.
+- Numbers as text: a comma is the decimal separator, and a dot before each group of exactly three digits marks thousands, so `1.500` is 1500. One dot with one or two digits after it and no comma is a decimal point, so `5.5` and `5,5` are the same. The form shows decimals with a comma.
 
 ## HTTP used by the browser
 

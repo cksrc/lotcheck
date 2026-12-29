@@ -1401,8 +1401,8 @@ const COST_FIELDS = [
 ];
 
 function costShown(value) {
-  const n = Number(value);
-  return Number.isFinite(n) && Math.abs(n) >= 1000 ? dotted(n) : String(value ?? "");
+  const [whole, decimals] = String(value ?? "").split(".");
+  return dotted(whole) + (decimals ? "," + decimals : "");
 }
 
 function settingsNote(id, key, bad) {

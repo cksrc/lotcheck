@@ -1,5 +1,5 @@
 """One data layer for the LotCheck front end. Search, ranking, favourites, and the Full check use live pages. Other screens still use sample data."""
-import hashlib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
+import hashlib, json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 from io import BytesIO
 from urllib.parse import quote
 from xml.sax.saxutils import escape
@@ -3277,6 +3277,8 @@ COST_KEYS = (
     "preparation_eur",
     "min_profit_pct",
 )
+COST_GREEK = re.compile(r"^[+-]?([0-9]{1,3}(\.[0-9]{3})+|[0-9]+)(,[0-9]+)?$")
+COST_POINT = re.compile(r"^[+-]?[0-9]+\.[0-9]{1,2}$")
 
 
 def _settings_store():
@@ -3582,6 +3584,20 @@ def costs():
     return base
 
 
+def _typed_cost(raw):
+    """The number typed in a cost field, or None. 1.500 is 1500, and both 5,5 and 5.5 are five and a half."""
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        number = float(raw)
+    else:
+        text = str(raw).strip()
+        if COST_GREEK.match(text):
+            text = text.replace(".", "").replace(",", ".")
+        elif not COST_POINT.match(text):
+            return None
+        number = float(text)
+    return number if math.isfinite(number) else None
+
+
 def save_costs(values):
     incoming = values if isinstance(values, dict) else {}
     store = _settings_store()
@@ -3590,10 +3606,8 @@ def save_costs(values):
     kept = []
     for key in COST_KEYS:
         raw = incoming.get(key, current.get(key))
-        text = str(raw).strip().replace(".", "").replace(",", ".")
-        try:
-            number = float(text)
-        except ValueError:
+        number = _typed_cost(raw)
+        if number is None:
             number = current.get(key)
             kept.append(key)
         if number is None:
