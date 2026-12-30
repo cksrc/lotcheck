@@ -1132,6 +1132,7 @@ async function renderReport() {
       ${photoStrip}
       ${why ? `<section class="report-card why" id="why"><div class="why-head"><h2>${esc(t("why_title"))}</h2><span>${esc(t("why_order"))}</span></div><ol class="why-list">${why}</ol></section>` : ""}
       ${sheet}
+      <p class="paint-line">${esc(t("paint_sheet_line"))}</p>
       ${auctionCard}
       <section class="report-card" id="checks"><h2>${esc(t("checks_title"))}</h2><div class="checks-wrap"><table class="checks outside"><thead><tr><th scope="col">${esc(t("checks_what"))}</th><th scope="col">${esc(t("checks_result"))}</th><th scope="col">${esc(t("checks_finding"))}</th><td></td></tr></thead><tbody>${checks}</tbody></table></div><p class="table-note">${esc(t("checks_note"))}</p></section>
       ${hand || dropped ? `<section class="report-card by-hand" id="hand">${hand ? `<h2>${esc(t("hand_title"))}</h2><ul class="hand-list">${hand}</ul>` : ""}${dropped}</section>` : ""}

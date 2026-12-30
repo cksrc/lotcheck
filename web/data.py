@@ -2344,7 +2344,8 @@ def _present_code_flag(item, words, lang, rows, row=None):
 def _code_flags(row, findings, words):
     rows = _auction_rows(row.get("earlier"), row)
     shown = [_present_code_flag(item, words, "el", rows, row) for item in _code_flag_data(row, findings)]
-    return [item for item in shown if item]
+    # The paint warning is a fixed line under the sheet. It is not a reason in the list.
+    return [item for item in shown if item and not (item.get("kind") == "paint" and item.get("text_el") in (words["flag_paint_none_line"], words["flag_paint_unread"]))]
 
 
 def _model_claims(row, judgment, words):
@@ -2465,6 +2466,8 @@ def _why_list(row, judgment, words):
     claims, removed = _model_claims(row, judgment, words)
     used = {str(source.get("photo")) for item in claims for source in item["sources"] if source.get("photo")}
     rows = _merge_facts(claims, _code_flags(row, row.get("sheet_findings"), words) + _photo_claims(row, judgment, words, used))
+    drop = {words["flag_paint_none_line"], words["paint_sheet_line"], words["flag_paint_unread"]}
+    rows = [item for item in rows if item.get("text_el") not in drop]
     for item in rows:
         item["sources"] = _source_lines(item["sources"], row, words)
     return rows, removed

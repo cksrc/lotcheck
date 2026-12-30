@@ -381,6 +381,11 @@ class FullCheckTests(unittest.TestCase):
             "sheet_findings": {"grade": "4", "repaint_or_repair": []},
         }
         self.assertEqual(data._force_verdict(clean, "buy"), "buy")
+        repair = {
+            "grade": "4",
+            "sheet_findings": {"grade": "4", "repaint_or_repair": [{"sign": "W2", "where": "door"}]},
+        }
+        self.assertEqual(data._force_verdict(repair, "buy"), "careful")
 
     def test_sheet_prompt_asks_for_hazards_and_report_shows_extra_rows(self):
         report = self.wait_report()
@@ -426,6 +431,9 @@ class FullCheckTests(unittest.TestCase):
         shown = data._present_code_flag(paint, LABELS["el"], "el", [], {**row, "sheet_findings": findings})
         self.assertIsNotNone(shown)
         self.assertEqual(shown["text_el"], LABELS["el"]["flag_paint_none_line"])
+        why = data._why_list({**row, "sheet_findings": findings}, {}, LABELS["el"])[0]
+        self.assertFalse(any(item.get("kind") == "paint" for item in why))
+        self.assertNotIn(LABELS["el"]["flag_paint_none_line"], [item["text_el"] for item in why])
 
     def test_saved_greek_report_has_no_never_word(self):
         report = self.wait_report()

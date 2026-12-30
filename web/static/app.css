@@ -675,6 +675,14 @@ main.page { flex: 1; }
 .sheet-fact.wide dd { font-weight: 400; }
 .copy-chassis { min-height: 32px; padding: 0 10px; margin-left: 6px; border: 2px solid #CBD2DC; border-radius: 8px; background: #FFFFFF; font-size: 13px; font-weight: 600; }
 .sheet-fold h3 { margin: 26px 0 4px; font-size: 18px; font-weight: 700; }
+.paint-line {
+  margin: 0;
+  padding: 16px 20px;
+  background: #FFFFFF;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 600;
+}
 .sheet-table thead th:first-child { width: 38%; }
 .sheet-table thead th:nth-child(2) { width: 16%; }
 .sheet-table .sheet-mark { color: #4B5563; }
