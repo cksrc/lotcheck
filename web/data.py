@@ -3161,6 +3161,21 @@ def _maker_name(path):
 OUTSIDE_CHECKS = ("maker_recall", "model_recall", "chassis_web", "mileage", "paid_history")
 
 
+def _present_photos(judgment, checks, words):
+    """Photo results never read as clean. A clean answer is only that nothing is visible."""
+    photo = next((item for item in (checks or []) if item.get("id") == "photos"), {})
+    checked = bool(judgment.get("photos_checked") or photo.get("status") == "done")
+    damage = judgment.get("photo_damage") or photo.get("damage") or []
+    mismatch = bool(judgment.get("photo_mismatch") or photo.get("colour_mismatch"))
+    if not checked or photo.get("status") == "failed" and not judgment.get("photos_checked"):
+        text = words["photos_failed"]
+        return {"status": "failed", "finding": "", "finding_el": text, "text": text}
+    if mismatch or damage:
+        return {"status": "done", "finding": "found", "finding_el": words["finding_found"], "text": ""}
+    text = words["photos_nothing"]
+    return {"status": "done", "finding": "", "finding_el": text, "text": text}
+
+
 def _present_check(check, words, maker=""):
     """One row of the outside checks. The finding is "found", "clean", or plain text when the check gave no answer."""
     kind = check["id"]
@@ -3168,7 +3183,15 @@ def _present_check(check, words, maker=""):
     number = check.get("number") or words["check_unknown"]
     answer = outcome if outcome in ("found", "none") else ""
     finding = {"found": "finding_found", "none": "finding_clean"}.get(answer, "finding_no_answer")
-    name = words["check_%s%s" % (kind, "_name" if kind in ("mileage", "paid_history") else "")]
+    if kind == "photos":
+        finding = "finding_found" if answer == "found" else "photos_nothing" if answer == "none" else "photos_failed"
+        answer = "found" if answer == "found" else ""
+    name = words.get("check_%s%s" % (kind, "_name" if kind in ("mileage", "paid_history") else ""), kind)
+    if kind == "photos":
+        result = words["photos_failed"] if check.get("status") == "failed" else words["photos_nothing"]
+        if check.get("colour_mismatch") or check.get("damage"):
+            result = words["finding_found"]
+        return {"id": kind, "name": words["photos_title"], "status": check.get("status") or "", "result": result, "finding": answer, "finding_el": words[finding], "href": ""}
     if kind == "maker_recall":
         if maker:
             name = _fill(words["check_maker_recall_named"], maker=maker)
@@ -3310,6 +3333,7 @@ def _present_record(record, lang="el"):
         "model_mismatch": bool(sheet.get("model_mismatch")),
         "model_type": sheet.get("model_type") or "",
         "why": why,
+        "photos_check": _present_photos(judgment, judgment.get("checks") or checks_step.get("checks") or [], words),
         "checks": [_present_check(item, words, _maker_name(history.get("path"))) for item in shown_checks],
         "by_hand": [item for item in by_hand if item],
         "sheet_el": {key: (sheet_src.get(key).get("text_el") if isinstance(sheet_src.get(key), dict) else sheet_src.get(key)) or "" for key in ("exterior", "interior", "missing", "equipment")},

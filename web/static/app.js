@@ -1045,9 +1045,10 @@ async function renderReport() {
   const photos = (report.photos || []).filter((src) => typeof src === "string" && src.startsWith("https://banzai24.com/"));
   const shownPhotos = photos.slice(0, 6);
   const extraPhotos = photos.length - shownPhotos.length;
+  const photoNote = (report.photos_check && report.photos_check.text) ? `<p class="photos-note">${esc(report.photos_check.text)}</p>` : "";
   const photoStrip = photos.length
-    ? `<section class="report-card report-photos"><div class="report-photos-head"><h2>${esc(t("photos_title"))}</h2><span>${photos.length} · ${esc(t("photos_zoom"))}</span></div><div class="report-photos-strip">${shownPhotos.map((src, index) => `<button type="button" class="photo-open" data-photo="${index}" aria-label="${esc(t("photo_n", { n: index + 1 }))}"><img src="${esc(photoSrc(src))}" alt=""></button>`).join("")}${extraPhotos ? `<button type="button" class="photo-open photo-more" data-photo="6" aria-label="${esc(t("photos_all"))}">+${extraPhotos}</button>` : ""}</div></section>`
-    : "";
+    ? `<section class="report-card report-photos"><div class="report-photos-head"><h2>${esc(t("photos_title"))}</h2><span>${photos.length} · ${esc(t("photos_zoom"))}</span></div><div class="report-photos-strip">${shownPhotos.map((src, index) => `<button type="button" class="photo-open" data-photo="${index}" aria-label="${esc(t("photo_n", { n: index + 1 }))}"><img src="${esc(photoSrc(src))}" alt=""></button>`).join("")}${extraPhotos ? `<button type="button" class="photo-open photo-more" data-photo="6" aria-label="${esc(t("photos_all"))}">+${extraPhotos}</button>` : ""}</div>${photoNote}</section>`
+    : (photoNote ? `<section class="report-card report-photos">${photoNote}</section>` : "");
   const chassis = report.chassis || "";
   const money = (value) => {
     const text = String(value || "").trim();

@@ -639,6 +639,7 @@ main.page { flex: 1; }
 }
 .report-photos-head span { font-size: 15px; color: #4B5563; }
 .report-photos-strip { display: flex; gap: 10px; overflow-x: auto; }
+.photos-note { margin: 0; font-size: 16px; color: #4B5563; }
 .report-photos .photo-open {
   flex: 1 1 130px;
   min-width: 110px;
