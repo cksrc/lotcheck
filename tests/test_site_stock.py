@@ -52,7 +52,7 @@ class SiteStockTests(ReportPage):
         again = data.read_site_stock()
         self.assertEqual((again["ok"], again["errors"][0]["key"], len(self.opened)), (False, "stock_site_today", 3))
         names = sorted(os.listdir(self.folder()))
-        self.assertEqual([name[10:] for name in names], [".json", ".xlsx"])
+        self.assertEqual(sorted(name[10:] for name in names if name.endswith((".json", ".xlsx")) and name[:4].isdigit()), [".json", ".xlsx"])
         with open(os.path.join(self.folder(), names[1]), "rb") as f:
             copy = f.read()
         header = [cell.value for cell in openpyxl.load_workbook(BytesIO(copy)).active[1]]
@@ -64,11 +64,16 @@ class SiteStockTests(ReportPage):
     def test_a_failed_read_keeps_the_last_copy(self):
         data.read_site_stock()
         for name in os.listdir(self.folder()):
-            os.rename(os.path.join(self.folder(), name), os.path.join(self.folder(), "2026-12-01" + name[10:]))
+            if name.endswith((".json", ".xlsx")) and name[:4].isdigit():
+                os.rename(os.path.join(self.folder(), name), os.path.join(self.folder(), "2026-12-01" + name[10:]))
+        attempt = os.path.join(self.folder(), "attempt.json")
+        if os.path.isfile(attempt):
+            os.remove(attempt)
         with unittest.mock.patch.object(site_stock, "download", side_effect=OSError("no answer")):
             out = data.read_site_stock()
         self.assertEqual((out["ok"], out["errors"][0]["key"], out["in_stock"]), (False, "stock_site_failed", 4))
-        self.assertEqual(len(os.listdir(self.folder())), 2)
+        self.assertEqual(sorted(name for name in os.listdir(self.folder()) if name.startswith("2026-12-01")), ["2026-12-01.json", "2026-12-01.xlsx"])
+        self.assertTrue(data.stock()["site"]["failed"])
 
     def test_the_quick_score_takes_the_need_only(self):
         numbers, words = data._numbers(), data._words()
@@ -86,9 +91,90 @@ class SiteStockTests(ReportPage):
         page.wait_for_function("(text) => document.getElementById('page').innerText.includes(text)", arg=WORDS["stock_site_today"])
         text = page.locator(".stock-site").inner_text()
         self.assertIn("4 στο στοκ, 3 στον δρόμο.", text)
-        self.assertRegex(text, r"Πηγή: carpin\.com\.cy\. Διαβάστηκε \d+ \S+, .*\d\d:\d\d")
+        self.assertRegex(text, r"Οι αριθμοί είναι από carpin\.com\.cy, \d+ \S+, .*\d\d:\d\d")
+        self.assertIn(WORDS["stock_site_until"], text)
+        self.assertNotIn("Από το site", text)
         self.assertEqual(page.locator("#stock-site-read, .sample-tag").count(), 0)
         self.assertEqual(page.locator(".stock-tile .v").all_inner_texts(), ["4", "—", "—", "—", "MAZDA 2", "—"])
+
+    def test_the_first_opening_reads_once_and_does_not_wait(self):
+        data.SITE_READ_ON_OPEN = True
+        self.addCleanup(setattr, data, "SITE_READ_ON_OPEN", False)
+        started = __import__("time").time()
+        data.maybe_read_site_today()
+        self.assertLess(__import__("time").time() - started, 0.5)
+        self.assertTrue(data.stock()["site"]["reading"] or data.stock()["site"]["read_today"] or not self.opened)
+        for _ in range(50):
+            if data.stock()["site"]["read_today"]:
+                break
+            __import__("time").sleep(0.05)
+        self.assertTrue(data.stock()["site"]["read_today"])
+        self.assertEqual(self.opened, list(PAGES))
+        data.maybe_read_site_today()
+        data.maybe_read_site_today()
+        self.assertEqual(self.opened, list(PAGES))
+
+    def test_a_failed_opening_keeps_the_last_copy_and_does_not_retry(self):
+        data.read_site_stock()
+        for name in os.listdir(self.folder()):
+            if name.endswith((".json", ".xlsx")) and name[:4].isdigit():
+                os.rename(os.path.join(self.folder(), name), os.path.join(self.folder(), "2026-12-01" + name[10:]))
+        attempt = os.path.join(self.folder(), "attempt.json")
+        if os.path.isfile(attempt):
+            os.remove(attempt)
+        data.SITE_READ_ON_OPEN = True
+        self.addCleanup(setattr, data, "SITE_READ_ON_OPEN", False)
+        with unittest.mock.patch.object(site_stock, "download", side_effect=OSError("no answer")):
+            data.maybe_read_site_today()
+            for _ in range(50):
+                if not data.stock()["site"]["reading"]:
+                    break
+                __import__("time").sleep(0.05)
+        shown = data.stock()["site"]
+        self.assertEqual((shown["failed"], shown["in_stock"], shown["read_today"]), (True, 4, False))
+        opened = len(self.opened)
+        data.maybe_read_site_today()
+        self.assertEqual(len(self.opened), opened)
+        page = self.browse()
+        page.goto(self.base + "/stock", wait_until="domcontentloaded")
+        page.wait_for_selector(".stock-site", timeout=15000)
+        text = page.locator(".stock-site").inner_text()
+        self.assertIn(WORDS["stock_site_failed"], text)
+        self.assertIn("4 στο στοκ", text)
+
+    def test_an_uploaded_excel_stays_the_source_when_the_site_is_read(self):
+        import base64
+        data.read_site_stock()
+        with open(os.path.join(self.folder(), [name for name in os.listdir(self.folder()) if name.endswith(".xlsx")][0]), "rb") as f:
+            copy = f.read()
+        upload = data.replace_stock("dealer.xlsx", base64.b64encode(copy).decode())
+        self.assertTrue(upload["ok"])
+        with open(data.STOCK_FILE, "rb") as f:
+            before = f.read()
+        for name in list(os.listdir(self.folder())):
+            if name.endswith((".json", ".xlsx")) and name[:4].isdigit():
+                os.rename(os.path.join(self.folder(), name), os.path.join(self.folder(), "2026-12-01" + name[10:]))
+        if os.path.isfile(os.path.join(self.folder(), "attempt.json")):
+            os.remove(os.path.join(self.folder(), "attempt.json"))
+        data.SITE_READ_ON_OPEN = True
+        self.addCleanup(setattr, data, "SITE_READ_ON_OPEN", False)
+        data.maybe_read_site_today()
+        for _ in range(50):
+            if data.stock()["site"]["read_today"]:
+                break
+            __import__("time").sleep(0.05)
+        with open(data.STOCK_FILE, "rb") as f:
+            self.assertEqual(f.read(), before)
+        self.assertFalse(data.stock()["site_only"])
+        self.assertEqual(data.stock()["file_name"], "dealer.xlsx")
+        numbers, words = data._numbers(), data._words()
+        excel_rows = data._stock_store()["rows"]
+        site_rows = data._site_store()["rows"]
+        car = data._score_car({"title": "TOYOTA YARIS CROSS, HYBRID Z", "grade": "4"}, excel_rows, numbers, words, site_rows)
+        site_only = data._score_car({"title": "TOYOTA YARIS CROSS, HYBRID Z", "grade": "4"}, None, numbers, words, site_rows)
+        self.assertEqual(car["speed"], 0.5)
+        self.assertEqual(site_only["speed"], 0.5)
+        self.assertEqual(car["need"], data._score_car({"title": "TOYOTA YARIS CROSS, HYBRID Z", "grade": "4"}, excel_rows, numbers, words, None)["need"])
 
 
 if __name__ == "__main__":

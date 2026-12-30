@@ -1338,14 +1338,17 @@ async function takeStockFile(file) {
 
 function stockSiteHtml(site) {
   const when = checkedWhen(site.read_at);
+  const note = site.failed ? t("stock_site_failed") : (site.reading ? t("stock_site_reading") : "");
+  const hideButton = site.read_today || site.attempted_today || site.reading;
   return `<section class="stock-card stock-site">
     <h2>${t("stock_site")}</h2>
     ${site.count ? `<strong>${esc(t("stock_site_counts", site))}</strong>` : ""}
     <div class="stock-now">
       <div>${esc(site.count ? t("stock_site_source", { source: site.source, when }) : t("stock_site_none", { source: site.source }))}</div>
-      ${site.read_today ? `<span>${t("stock_site_today")}</span>` : `<button type="button" class="stock-template" id="stock-site-read">${t("stock_site_read")}</button>`}
+      ${hideButton ? `<span>${site.read_today ? t("stock_site_today") : ""}</span>` : `<button type="button" class="stock-template" id="stock-site-read">${t("stock_site_read")}</button>`}
     </div>
-    <p class="stock-err" id="stock-site-note" role="status" hidden></p>
+    <p>${esc(t("stock_site_until"))}</p>
+    <p class="stock-err" id="stock-site-note" role="status"${note ? "" : " hidden"}>${esc(note)}</p>
   </section>`;
 }
 

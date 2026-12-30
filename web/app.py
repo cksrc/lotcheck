@@ -41,6 +41,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
         q = urllib.parse.parse_qs(parsed.query)
+        data.maybe_read_site_today()
         if path.startswith("/api/") and path not in OPEN_GET and self.signed_out():
             return self.send_json(SIGNED_OUT, 401)
         if path == "/api/labels":
@@ -171,6 +172,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     host, port = "127.0.0.1", 8770
+    data.SITE_READ_ON_OPEN = True
     httpd = ThreadingHTTPServer((host, port), Handler)
     print("LotCheck front end: http://%s:%d/cars" % (host, port), flush=True)
     try:

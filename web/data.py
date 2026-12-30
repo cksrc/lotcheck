@@ -103,17 +103,41 @@ def _site_store():
     """The newest dated copy of the dealer's site: the Excel file, and beside it when and how it was read."""
     folder = _site_folder()
     days = sorted(name[:-5] for name in os.listdir(folder) if re.fullmatch(r"\d{4}-\d\d-\d\d\.xlsx", name)) if os.path.isdir(folder) else []
-    if not days:
-        return None
-    meta = _read_json(os.path.join(folder, days[-1] + ".json")) or {}
-    with open(os.path.join(folder, days[-1] + ".xlsx"), "rb") as f:
-        rows, _ = _read_stock_xlsx(f.read())
-    return {"day": days[-1], "read_at": meta.get("read_at") or days[-1], "rows": rows or []}
+    while days:
+        day = days.pop()
+        try:
+            with open(os.path.join(folder, day + ".xlsx"), "rb") as f:
+                rows, _ = _read_stock_xlsx(f.read())
+        except Exception:
+            rows = None
+        if rows is None:
+            continue
+        meta = _read_json(os.path.join(folder, day + ".json")) or {}
+        return {"day": day, "read_at": meta.get("read_at") or day, "rows": rows}
+    return None
+
+
+def _site_today():
+    return __import__("datetime").date.today().isoformat()
+
+
+def _site_attempt():
+    return _read_json(os.path.join(_site_folder(), "attempt.json")) or {}
+
+
+def _site_mark(day, ok):
+    os.makedirs(_site_folder(), exist_ok=True)
+    _write_json(os.path.join(_site_folder(), "attempt.json"), {"day": day, "ok": bool(ok)})
 
 
 def _site_shown(saved):
+    today = _site_today()
+    attempt = _site_attempt()
+    read_today = bool(saved and saved["day"] == today)
+    failed = attempt.get("day") == today and not attempt.get("ok") and not read_today and not _site_reading
     if not saved:
-        return {"source": site_stock.HOST, "count": 0, "read_at": "", "read_today": False}
+        return {"source": site_stock.HOST, "count": 0, "read_at": "", "read_today": False,
+                "reading": _site_reading, "failed": failed, "attempted_today": attempt.get("day") == today}
     stats = _stock_stats(saved["rows"])
     return {
         "source": site_stock.HOST,
@@ -121,11 +145,16 @@ def _site_shown(saved):
         "in_stock": stats["in_stock"],
         "on_the_way": stats["on_the_way"],
         "read_at": saved["read_at"],
-        "read_today": saved["day"] == __import__("datetime").date.today().isoformat(),
+        "read_today": read_today,
+        "reading": _site_reading,
+        "failed": failed,
+        "attempted_today": read_today or attempt.get("day") == today,
     }
 
 
 _site_lock = threading.Lock()
+SITE_READ_ON_OPEN = False
+_site_reading = False
 
 
 def _site_xlsx(cars):
@@ -151,17 +180,53 @@ def read_site_stock(open_page=None):
             found = site_stock.read(open_page)
         except (OSError, ValueError, site_stock.SiteError) as failure:
             print("stock site:", failure)
+            _site_mark(_site_today(), False)
             return dict(stock(), ok=False, errors=[{"key": "stock_site_failed"}])
         now = __import__("datetime").datetime.now().astimezone()
         path = os.path.join(_site_folder(), now.date().isoformat())
         os.makedirs(_site_folder(), exist_ok=True)
+        tmp = path + ".xlsx.tmp"
+        with open(tmp, "wb") as f:
+            f.write(_site_xlsx(found["cars"]))
+        os.replace(tmp, path + ".xlsx")
         _write_json(path + ".json", {
             "source": site_stock.HOST, "read_at": now.isoformat(timespec="seconds"), "requests": found["requests"],
             "count": len(found["cars"]), "unread": found["unread"], "left_out": found["left_out"],
         })
-        with open(path + ".xlsx", "wb") as f:
-            f.write(_site_xlsx(found["cars"]))
+        _site_mark(now.date().isoformat(), True)
     return stock()
+
+
+def maybe_read_site_today(open_page=None):
+    """On the first opening of a day, start one site read. The page does not wait."""
+    global _site_reading
+    if not SITE_READ_ON_OPEN:
+        return
+    today = _site_today()
+    saved = _site_store()
+    if saved and saved["day"] == today:
+        return
+    if _site_attempt().get("day") == today:
+        return
+    with _site_lock:
+        if _site_reading:
+            return
+        saved = _site_store()
+        if saved and saved["day"] == today:
+            return
+        if _site_attempt().get("day") == today:
+            return
+        _site_reading = True
+        _site_mark(today, False)
+
+    def run():
+        global _site_reading
+        try:
+            read_site_stock(open_page)
+        finally:
+            _site_reading = False
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 def stock():
