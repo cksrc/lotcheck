@@ -307,7 +307,8 @@ main.page { flex: 1; }
   align-items: center;
 }
 
-.ranking-page {
+.ranking-page,
+.bids-page {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
