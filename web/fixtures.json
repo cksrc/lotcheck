@@ -7,9 +7,9 @@
   },
   "cars": {
     "country": "JP",
-    "section": "auctions",
+    "section": "archive",
     "found": 46,
-    "search_url": "https://banzai24.com/en/TOYOTA/HARRIER?yearStart=2023&mileageEnd=45000&modelType=AXUP85&source=auctions&countryISO=JP",
+    "search_url": "https://banzai24.com/en/TOYOTA/HARRIER?yearStart=2023&mileageEnd=45000&modelType=AXUP85&source=archive&countryISO=JP",
     "main": [
       {
         "id": "make",

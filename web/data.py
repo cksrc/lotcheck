@@ -538,13 +538,14 @@ def _saved_form():
 def cars_form():
     cars = fixtures()["cars"]
     saved = _saved_form()
-    form = saved or {
+    form = dict(saved or {
         "country": cars["country"],
         "section": cars["section"],
         "main": cars["main"],
         "more": cars["more"],
         "only_new": cars["only_new"],
-    }
+    })
+    form["section"] = cars["section"]
     searches = search.session().get("searches")
     if not isinstance(searches, list):
         searches = []
@@ -628,7 +629,7 @@ def search_url(form):
     add_many("tag", tags)
     for extra in models[1:]:
         add("models", extra.upper().replace(" ", "_"))
-    add("source", form.get("section") or "auctions")
+    add("source", fixtures()["cars"]["section"] or "archive")
     add("countryISO", form.get("country") or "JP")
     return "https://banzai24.com" + path + (("?" + "&".join(query)) if query else "")
 

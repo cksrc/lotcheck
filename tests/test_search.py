@@ -150,6 +150,21 @@ class SearchTests(unittest.TestCase):
             self.assertEqual(page.locator("#f-make").inner_text(), "Όλα")
             browser.close()
 
+    def test_search_uses_japan_sales_history(self):
+        status, cars = self.get("/api/cars")
+        self.assertEqual(status, 200)
+        self.assertEqual(cars["section"], "archive")
+        self.assertIn("source=archive", cars["url"])
+        self.assertNotIn("source=auctions", cars["url"])
+        status, built = self.post("/api/search-url", {
+            "country": "JP", "section": "auctions", "only_new": False,
+            "main": [{"id": "make", "value": "TOYOTA"}, {"id": "model", "value": ["AQUA"]}],
+            "more": [],
+        })
+        self.assertEqual(status, 200)
+        self.assertIn("source=archive", built["url"])
+        self.assertNotIn("source=auctions", built["url"])
+
     def test_cars_page_does_not_show_the_sample_count(self):
         search._session.update(cars=[], found=None, incomplete=False, urls=[], form=None, searches=[])
         from playwright.sync_api import sync_playwright
