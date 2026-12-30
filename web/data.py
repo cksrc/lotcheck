@@ -791,11 +791,14 @@ def ranking():
         cars.append(_score_car(car, stock_rows, numbers, words, site_rows))
     cars.sort(key=lambda car: (-(car.get("score") or 0), car.get("id") or ""))
     cars.sort(key=lambda car: car.get("verdict_key") == "avoid")
+    found = search.session()["found"]
     return {
         "sample": False,
         "scored": True,
         "weights": fixtures()["weights"],
         "more_count": max(0, len(cars) - 20),
+        "found": found,
+        "searched": found is not None,
         "cars": cars,
     }
 

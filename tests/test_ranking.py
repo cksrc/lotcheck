@@ -124,6 +124,58 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(status, 200)
         return body
 
+    def test_no_search_yet_is_not_an_empty_table(self):
+        body = self.ranking()
+        self.assertFalse(body["searched"])
+        self.assertIsNone(body["found"])
+        self.assertEqual(body["cars"], [])
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/ranking", wait_until="domcontentloaded")
+            page.wait_for_selector(".empty-state", timeout=15000)
+            text = page.locator("#page").inner_text()
+            self.assertIn("Δεν έχεις κάνει αναζήτηση ακόμα.", text)
+            self.assertEqual(page.locator(".empty-state a").get_attribute("href"), "/cars")
+            self.assertEqual(page.locator(".empty-state a").inner_text(), "Αναζήτηση")
+            self.assertEqual(page.locator(".weights, .bid-table, .basket-bar").count(), 0)
+            page.locator(".empty-state a").click()
+            page.wait_for_selector("#find", timeout=15000)
+            browser.close()
+
+    def test_a_search_with_no_cars_is_not_the_no_search_message(self):
+        search._session.update(cars=[], found=0, incomplete=False, urls=["https://banzai24.com/"], form=None, searches=[])
+        body = self.ranking()
+        self.assertTrue(body["searched"])
+        self.assertEqual(body["found"], 0)
+        self.assertEqual(body["cars"], [])
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/ranking", wait_until="domcontentloaded")
+            page.wait_for_selector(".bid-table", timeout=15000)
+            text = page.locator("#page").inner_text()
+            self.assertNotIn("Δεν έχεις κάνει αναζήτηση ακόμα.", text)
+            self.assertEqual(page.locator(".weights").count(), 0)
+            self.assertEqual(page.locator("#bid-rows tr").count(), 0)
+            browser.close()
+
+    def test_ranking_with_cars_keeps_the_table_and_the_sliders(self):
+        self.find("small")
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(self.base + "/ranking", wait_until="domcontentloaded")
+            page.wait_for_selector("#bid-rows tr", timeout=15000)
+            self.assertEqual(page.locator("#bid-rows tr").count(), 1)
+            self.assertEqual(page.locator(".weights").count(), 1)
+            self.assertFalse(page.locator("#w-need").is_disabled())
+            self.assertNotIn("Δεν έχεις κάνει αναζήτηση ακόμα.", page.locator("#page").inner_text())
+            browser.close()
+
     def test_ranking_ids_and_facts_match_the_answer_sheet(self):
         self.find("many")
         body = self.ranking()

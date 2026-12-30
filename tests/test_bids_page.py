@@ -6,13 +6,28 @@ import data, login
 
 
 class BidsPageTests(ReportPage):
-    def test_no_analysis_button_and_no_list_of_inputs(self):
+    def test_empty_basket_asks_to_pick_cars(self):
         page = self.browse()
+        page.goto(self.base + "/bids", wait_until="domcontentloaded")
+        page.wait_for_selector(".empty-state", timeout=15000)
+        text = page.locator("#page").inner_text()
+        self.assertIn(WORDS["bids_empty"], text)
+        self.assertEqual(page.locator(".empty-state a").get_attribute("href"), "/ranking")
+        self.assertEqual(page.locator(".empty-state a").inner_text(), WORDS["nav_ranking"])
+        self.assertEqual(page.locator("#budget, .budget-bar, .basket-card, .basket-panel").count(), 0)
+        page.locator(".empty-state a").click()
+        page.wait_for_selector(".ranking-page", timeout=15000)
+
+    def test_no_analysis_button_and_no_list_of_inputs(self):
+        page = self.open_saved()
+        page.click("[data-basket]")
+        page.wait_for_selector("[data-basket].on")
         page.goto(self.base + "/bids", wait_until="domcontentloaded")
         page.wait_for_selector("#budget")
         page.fill("#budget", "50000")
         self.assertEqual(page.locator("#run-bids, .bids-taken").count(), 0)
-        self.assertEqual(page.locator("#page button").all_inner_texts(), [])
+        self.assertGreater(page.locator(".basket-card").count(), 0)
+        self.assertNotIn(WORDS["bids_empty"], page.locator("#page").inner_text())
         self.assertNotIn("Τι λήφθηκε υπόψη", page.locator("#page").inner_text())
 
     def open_saved(self):

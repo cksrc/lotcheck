@@ -661,9 +661,39 @@ async function renderRanking() {
     state.weightsDraft = Object.assign({}, state.ranking.weights);
   }
   const sample = state.ranking.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
+  const cars = state.ranking.cars || [];
+  if (!state.ranking.searched && !cars.length) {
+    page.innerHTML = `
+    <div class="ranking-page">
+      <section class="empty-state">
+        <p>${t("ranking_empty")}</p>
+        <a href="/cars">${t("nav_cars")}</a>
+      </section>
+    </div>`;
+    return;
+  }
   const moreLeft = state.rankingAll ? 0 : state.ranking.more_count;
   const more = moreLeft ? `<button type="button" class="more-cars" id="more-cars">${t("more_cars", { count: moreLeft })}</button>` : "";
   const topDefault = Math.min(bag.top_x_default || 10, bag.found || 0) || (bag.top_x_default || 10);
+  const weights = cars.length ? `
+        <aside class="weights">
+          <h2>${t("weights_title")}</h2>
+          <div class="weight-list">
+            ${["need", "speed", "grade", "cond"].map((key) => `
+              <div class="weight-row">
+                <div class="weight-top"><label for="w-${key}">${t("weight_" + key)}</label><span id="p-${key}"></span></div>
+                <input type="range" id="w-${key}" min="0" max="10" step="1">
+              </div>`).join("")}
+          </div>
+          <div class="apply-hint" id="apply-hint" hidden>${t("apply_hint")}</div>
+          <button type="button" class="btn-apply" id="apply-weights">${t("apply")}</button>
+          <button type="button" class="btn-reset" id="reset-weights">${t("reset")}</button>
+          <div class="bands">
+            <div class="band"><i style="background:#15803D"></i>${t("band_high")}</div>
+            <div class="band"><i style="background:#B45309"></i>${t("band_mid")}</div>
+            <div class="band"><i style="background:#B91C1C"></i>${t("band_low")}</div>
+          </div>
+        </aside>` : "";
   page.innerHTML = `
     <div class="ranking-page">
       <div class="ranking-head">
@@ -697,50 +727,35 @@ async function renderRanking() {
           </div>
           ${more}
         </section>
-        <aside class="weights">
-          <h2>${t("weights_title")}</h2>
-          <div class="weight-list">
-            ${["need", "speed", "grade", "cond"].map((key) => `
-              <div class="weight-row">
-                <div class="weight-top"><label for="w-${key}">${t("weight_" + key)}</label><span id="p-${key}"></span></div>
-                <input type="range" id="w-${key}" min="0" max="10" step="1">
-              </div>`).join("")}
-          </div>
-          <div class="apply-hint" id="apply-hint" hidden>${t("apply_hint")}</div>
-          <button type="button" class="btn-apply" id="apply-weights">${t("apply")}</button>
-          <button type="button" class="btn-reset" id="reset-weights">${t("reset")}</button>
-          <div class="bands">
-            <div class="band"><i style="background:#15803D"></i>${t("band_high")}</div>
-            <div class="band"><i style="background:#B45309"></i>${t("band_mid")}</div>
-            <div class="band"><i style="background:#B91C1C"></i>${t("band_low")}</div>
-          </div>
-        </aside>
+        ${weights}
       </div>
     </div>`;
   renderRankingRows();
-  paintWeights();
-  const slidersOff = !state.ranking.scored;
-  ["need", "speed", "grade", "cond"].forEach((key) => {
-    const slider = document.getElementById("w-" + key);
-    slider.disabled = slidersOff;
-    slider.addEventListener("input", (ev) => {
-      state.weightsDraft[key] = Number(ev.target.value);
+  if (cars.length) {
+    paintWeights();
+    const slidersOff = !state.ranking.scored;
+    ["need", "speed", "grade", "cond"].forEach((key) => {
+      const slider = document.getElementById("w-" + key);
+      slider.disabled = slidersOff;
+      slider.addEventListener("input", (ev) => {
+        state.weightsDraft[key] = Number(ev.target.value);
+        paintWeights();
+      });
+    });
+    document.getElementById("apply-weights").disabled = slidersOff;
+    document.getElementById("reset-weights").disabled = slidersOff;
+    document.getElementById("apply-weights").addEventListener("click", () => {
+      state.weightsApplied = Object.assign({}, state.weightsDraft);
+      renderRankingRows();
       paintWeights();
     });
-  });
-  document.getElementById("apply-weights").disabled = slidersOff;
-  document.getElementById("reset-weights").disabled = slidersOff;
-  document.getElementById("apply-weights").addEventListener("click", () => {
-    state.weightsApplied = Object.assign({}, state.weightsDraft);
-    renderRankingRows();
-    paintWeights();
-  });
-  document.getElementById("reset-weights").addEventListener("click", () => {
-    state.weightsDraft = Object.assign({}, state.ranking.weights);
-    state.weightsApplied = Object.assign({}, state.ranking.weights);
-    renderRankingRows();
-    paintWeights();
-  });
+    document.getElementById("reset-weights").addEventListener("click", () => {
+      state.weightsDraft = Object.assign({}, state.ranking.weights);
+      state.weightsApplied = Object.assign({}, state.ranking.weights);
+      renderRankingRows();
+      paintWeights();
+    });
+  }
   const moreButton = document.getElementById("more-cars");
   if (moreButton) moreButton.addEventListener("click", () => {
     state.rankingAll = true;
@@ -883,6 +898,16 @@ async function renderBids() {
   const sample = data.sample ? `<span class="sample-tag">${t("sample")}</span>` : "";
   const money = {};
   (data.rows || []).forEach((row) => { money[row.id] = row; });
+  if (!(bag.cars || []).length) {
+    page.innerHTML = `
+    <div class="bids-page">
+      <section class="empty-state">
+        <p>${t("bids_empty")}</p>
+        <a href="/ranking">${t("nav_ranking")}</a>
+      </section>
+    </div>`;
+    return;
+  }
   const cards = (bag.cars || []).map((car) => {
     const sub = [car.year, car.mileage].filter(Boolean).join(" · ");
     const row = money[car.id] || {};
